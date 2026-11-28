@@ -1,0 +1,55 @@
+"""Functional planar movement, respecting acceleration, braking and turning."""
+import numpy as np
+from .fatigue import effective_body
+
+
+def advance(position, velocity, target, dt, body, fatigue, xp=np):
+    """One time step of movement toward target with bounded acceleration.
+
+    Movement may continue during reaction delay by passing a distant target
+    along the current direction; callers can also command braking.
+    Direction changes are rate limited, not instantaneous.
+    """
+    position,velocity,target=map(xp.asarray,(position,velocity,target))
+    b = effective_body(body,fatigue)
+    offset = target-position
+    distance = xp.linalg.norm(offset)
+    direction = offset/xp.maximum(distance,1e-8)
+    speed = xp.linalg.norm(velocity)
+    axis_limit = b.max_speed*xp.sqrt(direction[0]**2 + (b.lateral_speed_fraction*direction[1])**2)
+    desired_speed = xp.minimum(axis_limit,xp.sqrt(2*b.braking*distance))
+    heading = xp.arctan2(velocity[1],velocity[0])
+    target_heading = xp.arctan2(direction[1],direction[0])
+    delta = xp.arctan2(xp.sin(target_heading-heading),xp.cos(target_heading-heading))
+    turn = xp.clip(delta,-b.turn_rate*dt,b.turn_rate*dt)
+    turned = xp.stack((xp.cos(heading+turn),xp.sin(heading+turn)))
+    desired_direction = xp.where(speed>.15,turned,direction)
+    # Brake when target lies behind current momentum.
+    desired_speed = xp.where(speed>.15,desired_speed*xp.maximum(.15,xp.cos(delta)),desired_speed)
+    desired = desired_direction*desired_speed
+    change = desired-velocity
+    decelerating = xp.dot(velocity,change)<0
+    limit = xp.where(decelerating,b.braking,b.acceleration)
+    dv = change*xp.minimum(1.,limit*dt/xp.maximum(xp.linalg.norm(change),1e-8))
+    next_velocity = velocity+dv
+    next_position = position+(velocity+next_velocity)*(.5*dt)
+    # Approximate workload by speed and muscular effort relative to limits.
+    effort = xp.clip((.55*xp.linalg.norm(next_velocity)/xp.maximum(b.max_speed,1e-6)
+                     +.45*xp.linalg.norm(dv)/xp.maximum(limit*dt,1e-8))*xp.sqrt(body.mass/78.),0.,1.)
+    return next_position,next_velocity,effort
+
+
+def reach_radius(ball_z, body, fatigue, xp=np):
+    """Horizontal racket-reach envelope at a given contact height."""
+    b = effective_body(body,fatigue)
+    shoulder = b.height*b.shoulder_height_fraction
+    shoulder_level = xp.clip(ball_z,b.height*b.crouch_shoulder_fraction,shoulder+b.jump_height)
+    vertical = xp.abs(ball_z-shoulder_level)
+    radius = b.wingspan/2+b.racket_reach
+    valid = (ball_z >= b.height*b.min_contact_fraction) & (vertical <= radius)
+    return xp.where(valid,xp.sqrt(xp.maximum(0.,radius**2-vertical**2)), -1.)
+
+
+def can_reach(position,ball_position,body,fatigue,xp=np):
+    radius = reach_radius(ball_position[2],body,fatigue,xp)
+    return (radius>=0) & (xp.linalg.norm(ball_position[:2]-position)<=radius)

@@ -6,10 +6,10 @@
 |---|---|---|
 | 1 | Ball/court reference implementation | SI coordinate convention, analytic vacuum tests, drag/spin sign tests, timestep convergence, bounce/net/line events |
 | 2 | Player and shot model | Acceleration and speed limits, feasible contact windows, deterministic seeded execution, observed error variance matches configured synthetic distributions |
-| 3 | Point environment and scripted policies | Serve/rally/terminal transitions, reward antisymmetry, role symmetry, replayable seeds, at least ten sampled capability profiles and simple baselines |
+| 3 | Point environment and scripted policies | Direct contact-state initialization, rally/terminal transitions, reward antisymmetry, role symmetry, replayable seeds, at least ten sampled capability profiles and simple baselines |
 | 4 | Batched JAX environment | Numerical parity with reference on fixture trajectories; JIT/vmap benchmark, memory/occupancy data at multiple batch sizes, baseline cross-play matrix, short learning smoke test |
 
-Further scoring detail, larger action libraries, full-match fatigue, and extensive league training can extend into weeks 5–8 if needed.
+There is no serving dependency: initialize arbitrary feasible contact states, with independent fatigue and pressure context. Larger action libraries, empirical calibration, and extensive league training can extend into later sprints.
 
 ## Planned package boundaries
 

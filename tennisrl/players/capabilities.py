@@ -17,6 +17,8 @@ class Player(NamedTuple):
     braking: float = 7.
     reaction_time: float = 0.20
     preparation_time: float = 0.12
+    lateral_speed_fraction: float = 0.85
+    turn_rate: float = 8.0  # radians per second
 
 
 def contact_envelope(player=Player()):

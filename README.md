@@ -15,7 +15,7 @@ The simulator must distinguish what players normally choose to do, what they can
 Test whether realistic strategies emerge from competition without rewarding specific tactical patterns.
 
 - Three-dimensional ball flight with drag, spin, wind, bounce and net events.
-- Tennis rules and scoring; start with points, then extend to games, sets and matches.
+- Initialize directly from a feasible rally contact state; no serving or preceding match history required.
 - Acceleration-limited two-dimensional player locomotion and time-dependent reachability.
 - Conditional stochastic stroke execution; intended action differs from realized action.
 - At least ten synthetic player archetypes sampled from continuous capability distributions.
@@ -43,6 +43,7 @@ flowchart TD
 
 - [Technical design and research proposal](docs/research-plan.md)
 - [Compute, timeline and allocation estimates](docs/compute-budget.md)
+- [State-space rally environment and fatigue model](docs/rally-state.md)
 - [First sprint and acceptance criteria](docs/first-sprint.md)
 - [Research references and data sources](docs/references.md)
 
@@ -64,8 +65,9 @@ python -m pip install -e '.[jax]'
 python -m unittest discover -s tests -v
 python -m tools.demo_physics
 python -m tools.benchmark_physics --batch 1024 --repeats 5
+python -m tools.benchmark_rally --batch 128 --policy-a safe --policy-b adaptive
 ```
 
 ## Status
 
-Phase 1 started: numerical 3D ball flight, spin-coupled bounce, court geometry, basic morphology-dependent reach and a batched JAX backend are implemented. No trained policies, professional player models, measured end-to-end RL throughput, or claims of real-world tactical efficacy yet. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
+Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. No trained policies, professional player models, measured end-to-end RL throughput, or claims of real-world tactical efficacy yet. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.

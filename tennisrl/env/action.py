@@ -1,0 +1,153 @@
+"""High-level intent and physically limited stochastic stroke execution."""
+from typing import NamedTuple
+import jax
+import jax.numpy as jnp
+from tennisrl.physics import core
+from tennisrl.players.profiles import Stroke
+from tennisrl.players.fatigue import execution_factors, effective_body
+from tennisrl.players.movement import reach_radius
+
+
+class Action(NamedTuple):
+    """Hitter-centric intent. Rotate both horizontal axes for player 1.
+
+    target (m): positive x is the opponent's court, y is lateral.
+    pace: [0,1] requested effort within the stroke's speed capability.
+    spin: normalized (axial, topspin, sidespin), each [-1,1]; converted to
+          a 3D physical angular velocity vector relative to shot heading.
+    stroke: Stroke value. recovery (m): hitter-side x < 0, lateral y.
+    """
+    target: object
+    pace: object
+    spin: object
+    stroke: object
+    recovery: object
+
+
+class Execution(NamedTuple):
+    launch: object
+    sampled_target: object
+    missed: object
+    failure_prob: object
+    difficulty: object
+    workload: object
+    recovery_delay: object
+    preparation: object
+    residual: object
+    speed_limited: object
+
+
+def integrate_duration(state, time, ball, air, steps=20):
+    """Free flight over a prescribed duration for the inverse aim solver."""
+    dt = time / steps
+    return jax.lax.fori_loop(0,steps,
+                            lambda _,s:core.rk4(s,dt,ball,air,jnp),state)
+
+
+def solve_launch(position, target, horizontal_speed, omega, max_speed, ball, air):
+    """Approximately solve desired landing position given spin and pace.
+
+    Start with the analytic quadratic-horizontal-drag time of flight, then
+    solve endpoint position via fixed-time shooting corrections. This is
+    not a perfect action-to-outcome map: speed caps, net events and execution
+    noise can lead to misses or infeasible targets.
+    """
+    displacement = target-position
+    distance = jnp.linalg.norm(displacement[:2])
+    direction = displacement[:2]/jnp.maximum(distance,1e-6)
+    k = .5*air.density*ball.drag*jnp.pi*ball.radius**2/ball.mass
+    # log(1+k*v*t)/k = horizontal distance under pure quadratic drag.
+    drag_time = jnp.expm1(jnp.clip(k*distance,0.,3.))/(jnp.maximum(k,1e-8)*horizontal_speed)
+    time = jnp.clip(jnp.where(k>1e-8,drag_time,distance/horizontal_speed),.10,4.0)
+    v0 = jnp.concatenate((direction*horizontal_speed,
+                          jnp.reshape(displacement[2]/time+.5*air.gravity*time,(1,))))
+    def correction(_,velocity):
+        initial = jnp.concatenate((position,velocity,omega))
+        end = integrate_duration(initial,time,ball,air)
+        error = target-end[:3]
+        # Approximate the endpoint Jacobian using drag-adjusted sensitivity.
+        scale = (1+.6*k*jnp.linalg.norm(velocity)*time)/time
+        return velocity+jnp.clip(scale*error,-15.,15.)
+    velocity = jax.lax.fori_loop(0,5,correction,v0)
+    magnitude = jnp.linalg.norm(velocity)
+    limited = magnitude>max_speed
+    velocity=velocity*jnp.minimum(1.,max_speed/jnp.maximum(magnitude,1e-8))
+    launch=jnp.concatenate((position,velocity,omega))
+    endpoint=integrate_duration(launch,time,ball,air)
+    residual=jnp.linalg.norm(endpoint[:3]-target)
+    return launch,residual,limited
+
+
+def preferred_stroke(hitter, player, ball, position, bounce_count):
+    """Choose ordinary stroke family from incoming geometry, not strategy."""
+    forward=1-2*hitter
+    local_y=forward*(ball[1]-position[1])
+    forehand=(-player.handedness*local_y)>=0
+    base=jnp.where(forehand,int(Stroke.FOREHAND),int(Stroke.BACKHAND))
+    overhead=(ball[2]>1.30*player.body.height)&(bounce_count==0)
+    volley=(bounce_count==0)&(jnp.abs(ball[0])<6.5)
+    return jnp.where(overhead,int(Stroke.OVERHEAD),jnp.where(volley,int(Stroke.VOLLEY),base)).astype(jnp.int32)
+
+
+def execute(key, action, incoming, position, velocity, fatigue, pressure, profile,
+            hitter, bounce_count, ball, air, noise_scale=1., preparation_window=1.):
+    """Conditional intention-to-execution distribution with bounded output."""
+    table=profile.strokes
+    kind=jnp.clip(action.stroke,0,len(Stroke)-1)
+    forward=1-2*hitter
+    pace=jnp.clip(action.pace,0.,1.)
+    pace_factor,spin_factor,error_factor=execution_factors(fatigue)
+    b=effective_body(profile.body,fatigue)
+    speed=jnp.linalg.norm(velocity)
+    reach=jnp.linalg.norm(incoming[:2]-position)/jnp.maximum(
+        reach_radius(incoming[2],profile.body,fatigue,jnp),.05)
+    height_error=jnp.abs(incoming[2]/b.height-table.preferred_height[kind])/jnp.maximum(table.height_tolerance[kind],.1)
+    motion=speed/jnp.maximum(b.max_speed,.1)
+    incoming_speed=jnp.linalg.norm(incoming[3:6])
+    incoming_spin=jnp.linalg.norm(incoming[6:9])*60/(2*jnp.pi)
+    side=-profile.handedness*forward*(incoming[1]-position[1])
+    wrong_side=((kind==int(Stroke.FOREHAND))&(side<-.25))|((kind==int(Stroke.BACKHAND))&(side>.25))
+    specialized=((kind==int(Stroke.VOLLEY))&(bounce_count>0))|((kind==int(Stroke.HALF_VOLLEY))&(bounce_count==0))
+    specialized=specialized|((kind==int(Stroke.OVERHEAD))&(incoming[2]<b.height*.9))
+    preparation=table.preparation[kind]*(1+.3*fatigue[1]+.3*fatigue[2])
+    insufficient=jnp.maximum(0.,preparation-preparation_window)/jnp.maximum(preparation,.01)
+    difficulty=jnp.clip(.27*jnp.maximum(0.,reach-.35)+.24*height_error+.35*motion/profile.balance+
+                        .16*incoming_speed/35+.11*incoming_spin/4500+
+                        .30*wrong_side+.3*specialized+.35*pace**2+.6*insufficient,0.,3.)
+    sigma=error_factor*(1+difficulty)*(1+profile.pressure_sensitivity*pressure)/jnp.maximum(profile.timing_precision,.1)
+    z=jax.random.normal(key,(7,),dtype=incoming.dtype)*noise_scale
+    # Positive depth/lateral correlation; no clipping to court lines.
+    depth_error=table.depth_sigma[kind]*sigma*z[0]
+    lateral_error=table.lateral_sigma[kind]*sigma*(.18*z[0]+.983666*z[1])
+    sampled_target=(jnp.clip(action.target,jnp.array([.1,-6.]),jnp.array([15.,6.]))+
+                    jnp.stack((depth_error,lateral_error)))*forward
+    target=jnp.concatenate((sampled_target,jnp.reshape(jnp.asarray(ball.radius,dtype=incoming.dtype),(1,))))
+    max_speed=table.max_speed[kind]*pace_factor*profile.strength
+    max_speed=max_speed*jnp.clip(1-.12*difficulty,.65,1.)
+    h_min=jnp.minimum(table.min_speed[kind],max_speed*.75)
+    desired=h_min+pace*(max_speed*.91-h_min)
+    horizontal_speed=jnp.clip(desired*(1+table.pace_sigma[kind]*sigma*z[2]),2.,max_speed)
+    requested=jnp.clip(action.spin,-1.,1.)
+    limit=jnp.stack((table.axialspin_limit[kind],
+                     jnp.where(requested[1]>=0,table.topspin_limit[kind],table.backspin_limit[kind]),
+                     table.sidespin_limit[kind]))*spin_factor
+    spins=requested*limit+table.spin_sigma[kind]*sigma*z[3:6]
+    spins=jnp.clip(spins,-jnp.stack((table.axialspin_limit[kind],table.backspin_limit[kind],
+                                   table.sidespin_limit[kind]))*spin_factor,
+                          jnp.stack((table.axialspin_limit[kind],table.topspin_limit[kind],
+                                     table.sidespin_limit[kind]))*spin_factor)
+    aim=target[:2]-incoming[:2]
+    axis=aim/jnp.maximum(jnp.linalg.norm(aim),1e-6)
+    omega=jnp.array([spins[0]*axis[0]-spins[1]*axis[1],
+                     spins[0]*axis[1]+spins[1]*axis[0],spins[2]])*(2*jnp.pi/60)
+    launch,residual,limited=solve_launch(incoming[:3],target,horizontal_speed,omega,max_speed,ball,air)
+    # A failed contact is distinct from a successfully struck ball landing out.
+    failure=jnp.clip(table.failure_prob[kind]*(1+difficulty)**2*error_factor*
+                     (1+profile.pressure_sensitivity*pressure),0.,.65)
+    # Independent uniform variate derived from the final normal.
+    uniform=jax.scipy.special.ndtr(z[6]/jnp.maximum(noise_scale,1e-8))
+    missed=(uniform<failure)&(noise_scale>0)
+    workload=table.energy[kind]*(.28+.55*pace**2+.12*difficulty)
+    recovery=table.recovery[kind]*(1+.5*fatigue[0]+.5*fatigue[1])*(1+.25*difficulty)
+    return Execution(launch,sampled_target,missed,failure,difficulty,workload,
+                     recovery,preparation,residual,limited)

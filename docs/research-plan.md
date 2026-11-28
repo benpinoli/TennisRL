@@ -8,7 +8,7 @@ We model a two-player, partially observable, zero-sum stochastic game. The laten
 
 An intended shot consists of target landing coordinates, speed, continuous angular velocity, stroke type and recovery target. Movement and anticipation occur between contacts. A conditional execution distribution maps intention and current state to realized ball speed, direction and spin. Its covariance changes with movement, contact height, pressure proxies and fatigue. Enforce feasible envelopes rather than merely penalizing implausible shots.
 
-Point-only training uses terminal rewards +1/-1; later full matches use match wins and allow energy expenditure to affect future play. Tactical patterns are evaluated but not explicitly rewarded.
+Point-only training uses terminal rewards +1/-1, with direct initial states in contact space rather than simulating serves. Dynamic fatigue and context can be initialized from any plausible state, then evolved within the point. Match-value extensions may later aggregate point outcomes without requiring a serving model. Tactical patterns are evaluated but not explicitly rewarded.
 
 ## 2. Simulation fidelity
 
@@ -29,7 +29,7 @@ Locomotion begins with a 2D acceleration, braking, turn-rate and maximum-speed m
 | Policy tendencies | Risk tolerance, adaptation, rhythm, recovery choices, stroke selection |
 | Context | Court surface, ball wear, temperature, altitude, wind, score |
 
-Model forehands, one- and two-handed backhands, slice, flat/topspin/kick/slice serves, drop shots, lobs, volleys, half volleys, swinging volleys, overheads, passing shots, defensive blocks and run-around forehands incrementally.
+Model forehands, one- and two-handed backhands, slice,  drop shots, lobs, volleys, half volleys, swinging volleys, overheads, passing shots, defensive blocks and run-around forehands incrementally.
 
 Synthetic population: aggressive baseliner, defensive counterpuncher, heavy-topspin player, serve-and-volley player, big server, all-court player, flat hitter, tactical disruptor, endurance specialist, explosive shotmaker and anticipation specialist. These are overlapping regions of continuous parameter space, with bounded distributions and explicit uncertainty, not rigid classes or rankings of real athletes.
 
