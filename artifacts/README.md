@@ -11,8 +11,9 @@ These small NPZ files contain the JAX actor-critic weights and training metadata
 | `seed19_robust_final.npz` | 320 updates, margin controller and randomized physics |
 | `seed23_coverage_final.npz` | 300 updates, broader contact prior, randomized parameters and individualized fatigue sensitivity |
 | `seed31_response_final.npz` | 160-update frozen-opponent response to seed7 final, robust controller and broad state prior |
+| `pro_spin_multinomial_seed43.npz` | 80-update contextual multinomial pilot, 10,240 sampled points, narrow 3D strike zones, ATP spin anchors, randomized world, historical self-play |
 
-All use the same observation schema and 96-unit two-layer network; model outputs are factorized discrete choices. See [results](../results/README.md) for held-out assessment and limitations.
+The first seven use the same observation schema and 96-unit two-layer network; the new multinomial pilot uses named context indicators without hidden layers. All output factorized discrete choices. The older seven were trained before the revised strike zones and RPM anchors. See [results](../results/README.md) for held-out assessment and limitations.
 
 ```sh
 python -m tools.tournament --points 128 --controller margin --only-learned \

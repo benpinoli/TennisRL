@@ -59,3 +59,5 @@ In one specified synthetic contact state, changing only hitter fatigue (128 matc
 ## Interpretation
 
 These pilots establish that the simulator, stochastic action model, train/evaluate loop and counterfactual state-space analysis run end to end. They do not prove that a policy discovered a general human-optimal tactic. Policy entropy can collapse, receiver modeling and surface assumptions affect learned strategy, and current player profiles are synthetic. Next: GPU throughput, matched independent seeds, more capable within-flight movement policies, licensed or measured physical/player data, hierarchical posterior inference, and independent prospective validation.
+
+- [Revised spin/contact multinomial pilot](pro-spin-multinomial.md) (80 updates, held-out results and coefficient edit).
