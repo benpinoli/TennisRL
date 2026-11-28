@@ -37,6 +37,7 @@ class World(NamedTuple):
     noise_scale: float=1.
     runoff_length: float=5.
     runoff_width: float=4.
+    intercept_mode: int=1  # 0 legacy earliest, 1 robust full-flight margin
 
 
 class RallyState(NamedTuple):
@@ -80,7 +81,7 @@ def get_profile(profiles,index):
     return jax.tree.map(lambda a:a[index],profiles)
 
 
-def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8):
+def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8, coverage=0):
     """Sample a physically feasible contact snapshot, not a prior rally.
 
     A mixed synthetic distribution covers baseline, midfield and some
@@ -98,13 +99,13 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8):
     positions=jnp.stack((depth*sides,jax.random.uniform(k[4],(2,),minval=-3.5,maxval=3.5)),axis=1)
     common=jax.random.uniform(k[5],(2,1),minval=fatigue_min,maxval=fatigue_max)
     f=jnp.clip(common + jax.random.normal(k[6],(2,4))*.10,fatigue_min,fatigue_max)
-    max_speeds=jax.vmap(lambda player,f:effective_body(player.body,f).max_speed)(profiles,f)
+    max_speeds=jax.vmap(lambda player,f:effective_body(player.body,f,player.fatigue,jnp).max_speed)(profiles,f)
     velocity=jax.random.normal(k[7],(2,2))*1.1
     norms=jnp.linalg.norm(velocity,axis=-1)
     velocity=velocity*jnp.minimum(1.,max_speeds*.5/jnp.maximum(norms,1e-8))[:,None]
     p=get_profile(profiles,hitter)
     fat=f[hitter]
-    b=effective_body(p.body,fat)
+    b=effective_body(p.body,fat,p.fatigue,jnp)
     vol=net[hitter]&jax.random.bernoulli(k[8],.55)
     # Contact offsets are safely within the basic arm+racket reach envelope.
     contact_xy=positions[hitter]+jnp.array([-side*.55,
@@ -116,12 +117,48 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8):
     omega=jax.random.normal(k[12],(3,))*jnp.array([30.,150.,60.])
     ball=jnp.concatenate((contact_xy,jnp.reshape(contact_z,(1,)),ball_vel,omega)).astype(jnp.float32)
     readiness=jnp.zeros(2,jnp.float32)
-    return RallyState(ball,positions.astype(jnp.float32),velocity.astype(jnp.float32),
+    standard=RallyState(ball,positions.astype(jnp.float32),velocity.astype(jnp.float32),
                       f.astype(jnp.float32),readiness,jax.random.uniform(k[14],(2,)).astype(jnp.float32),
                       hitter,jnp.where(vol,0,1).astype(jnp.int32),
                       jax.random.uniform(k[13],(),minval=.12,maxval=.70).astype(jnp.float32),
                       jnp.float32(0),jnp.int32(0),
                       jnp.bool_(False),jnp.int32(-1),jnp.int32(Reason.ACTIVE))
+
+
+    def broader(_):
+        extra=jax.random.split(jax.random.fold_in(key,919),12)
+        zones=jax.random.randint(extra[0],(2,),0,4)
+        depth_min=jnp.array([1.8,4.5,8.,11.5])
+        depth_max=jnp.array([4.5,8.,11.5,14.8])
+        depth=depth_min[zones]+jax.random.uniform(extra[1],(2,))*(depth_max[zones]-depth_min[zones])
+        pos=jnp.stack((depth*sides,jax.random.uniform(extra[2],(2,),minval=-5.8,maxval=5.8)),axis=1)
+        raw_v=jax.random.normal(extra[3],(2,2))*2.2
+        raw_n=jnp.linalg.norm(raw_v,axis=-1)
+        vel=raw_v*jnp.minimum(1.,max_speeds*.8/jnp.maximum(raw_n,1e-8))[:,None]
+        # Stratify contact heights including low slices, high bouncing balls
+        # and overhead/volley situations. Derive safe horizontal offsets
+        # from the actual height-dependent reach radius and fatigue.
+        height_zone=jax.random.randint(extra[4],(),0,4)
+        min_height=jnp.array([.19,.43,.82,1.13])[height_zone]*b.height
+        max_height=jnp.array([.43,.82,1.13,1.56])[height_zone]*b.height
+        z=jax.random.uniform(extra[5],(),minval=min_height,maxval=max_height)
+        from tennisrl.players.movement import reach_radius
+        max_z=b.height*b.shoulder_height_fraction+b.jump_height+b.wingspan/2+b.racket_reach
+        z=jnp.clip(z,b.height*b.min_contact_fraction+.05,max_z-.12)
+        radius=reach_radius(z,p.body,fat,jnp,p.fatigue)
+        angle=jax.random.uniform(extra[6],(),minval=-jnp.pi,maxval=jnp.pi)
+        offset=jnp.array([jnp.cos(angle),jnp.sin(angle)])*jax.random.uniform(extra[7],(),minval=.18,maxval=.76)*radius
+        xy=pos[hitter]+offset
+        xy=xy.at[0].set(side*jnp.maximum(.18,side*xy[0]))
+        incoming=jax.random.uniform(extra[8],(3,),minval=jnp.array([5.,-11.,-8.]),maxval=jnp.array([32.,11.,8.]))
+        incoming=incoming.at[0].multiply(side)
+        spin=jnp.clip(jax.random.normal(extra[9],(3,))*jnp.array([70.,230.,130.]),-450.,450.)
+        bounces=jnp.where((zones[hitter]==0)|(height_zone==3),jax.random.randint(extra[10],(),0,2),1)
+        readiness=jax.random.uniform(extra[11],(2,),minval=0.,maxval=.32).at[hitter].set(0.)
+        return standard._replace(ball=jnp.concatenate((xy,jnp.reshape(z,(1,)),incoming,spin)).astype(jnp.float32),
+                                 positions=pos.astype(jnp.float32),velocities=vel.astype(jnp.float32),
+                                 readiness=readiness.astype(jnp.float32),incoming_bounces=bounces.astype(jnp.int32))
+    return jax.lax.cond(coverage>0,broader,lambda _:standard,operand=None)
 
 
 def validate_state(state,profiles,world=World()):
@@ -148,7 +185,7 @@ def validate_state(state,profiles,world=World()):
             raise ValueError("Contact ball must be above court on hitter side")
         p=get_profile(profiles,hitter)
         if not can_reach(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,
-                         np.asarray(state.fatigue[hitter])):
+                         np.asarray(state.fatigue[hitter]),np,p.fatigue):
             raise ValueError("Contact outside hitter's current reach")
         if float(state.readiness[hitter])>1e-5:
             raise ValueError("Current hitter must be ready at a contact snapshot")

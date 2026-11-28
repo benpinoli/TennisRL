@@ -61,3 +61,14 @@ class PlayerModelTests(unittest.TestCase):
         self.assertTrue(all(p.strokes.max_speed.shape==(len(Stroke),) for p in profiles))
         self.assertGreater(sum(p.strokes.max_speed[Stroke.FOREHAND]!=p.strokes.max_speed[Stroke.BACKHAND] for p in profiles),18)
         self.assertEqual(labels,sample_population(42,22)[0])
+
+    def test_individual_fatigue_response_thresholds(self):
+        p=default_profile()
+        f=np.full(4,.3)
+        adapted=p.fatigue._replace(response_threshold=np.full(4,.4))
+        sensitive=p.fatigue._replace(response_sensitivity=np.full(4,1.5))
+        regular=effective_body(p.body,f,p.fatigue)
+        self.assertAlmostEqual(effective_body(p.body,f,adapted).max_speed,p.body.max_speed)
+        self.assertLess(effective_body(p.body,f,sensitive).max_speed,regular.max_speed)
+        _,samples=sample_population(5,12,fatigue_response_spread=.25)
+        self.assertGreater(np.std([x.fatigue.response_sensitivity[0] for x in samples]),.02)

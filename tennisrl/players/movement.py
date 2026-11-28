@@ -3,7 +3,7 @@ import numpy as np
 from .fatigue import effective_body
 
 
-def advance(position, velocity, target, dt, body, fatigue, xp=np):
+def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params=None):
     """One time step of movement toward target with bounded acceleration.
 
     Movement may continue during reaction delay by passing a distant target
@@ -11,7 +11,7 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np):
     Direction changes are rate limited, not instantaneous.
     """
     position,velocity,target=map(xp.asarray,(position,velocity,target))
-    b = effective_body(body,fatigue)
+    b = effective_body(body,fatigue,fatigue_params,xp)
     offset = target-position
     distance = xp.linalg.norm(offset)
     direction = offset/xp.maximum(distance,1e-8)
@@ -39,9 +39,9 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np):
     return next_position,next_velocity,effort
 
 
-def reach_radius(ball_z, body, fatigue, xp=np):
+def reach_radius(ball_z, body, fatigue, xp=np, fatigue_params=None):
     """Horizontal racket-reach envelope at a given contact height."""
-    b = effective_body(body,fatigue)
+    b = effective_body(body,fatigue,fatigue_params,xp)
     shoulder = b.height*b.shoulder_height_fraction
     shoulder_level = xp.clip(ball_z,b.height*b.crouch_shoulder_fraction,shoulder+b.jump_height)
     vertical = xp.abs(ball_z-shoulder_level)
@@ -50,6 +50,6 @@ def reach_radius(ball_z, body, fatigue, xp=np):
     return xp.where(valid,xp.sqrt(xp.maximum(0.,radius**2-vertical**2)), -1.)
 
 
-def can_reach(position,ball_position,body,fatigue,xp=np):
-    radius = reach_radius(ball_position[2],body,fatigue,xp)
+def can_reach(position,ball_position,body,fatigue,xp=np,fatigue_params=None):
+    radius = reach_radius(ball_position[2],body,fatigue,xp,fatigue_params)
     return (radius>=0) & (xp.linalg.norm(ball_position[:2]-position)<=radius)

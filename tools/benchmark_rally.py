@@ -44,18 +44,20 @@ def main():
     parser.add_argument("--seed",type=int,default=17)
     parser.add_argument("--max-shots",type=int,default=24)
     parser.add_argument("--dt",type=float,default=1/120)
+    parser.add_argument("--coverage",action="store_true",help="Broader low/high/wide/fast contact-state prior")
     parser.add_argument("--fatigue-min",type=float,default=0.)
     parser.add_argument("--fatigue-max",type=float,default=.8)
     parser.add_argument("--noise",type=float,default=1.)
+    parser.add_argument("--controller",choices=["earliest","margin"],default="margin")
     parser.add_argument("--policy-a",choices=[i.name.lower() for i in Baseline],default="safe")
     parser.add_argument("--policy-b",choices=[i.name.lower() for i in Baseline],default="adaptive")
     args=parser.parse_args()
     if min(args.batch,args.repeats,args.max_shots)<=0 or args.dt<=0 or not 0<=args.fatigue_min<=args.fatigue_max<=1:
         parser.error("invalid benchmark parameters")
-    world=World(dt=args.dt,max_shots=args.max_shots,noise_scale=args.noise)
+    world=World(dt=args.dt,max_shots=args.max_shots,noise_scale=args.noise,intercept_mode=int(args.controller=="margin"))
     profiles=profile_pairs(args.seed,args.batch)
     keys=jax.random.split(jax.random.key(args.seed),args.batch*2).reshape(2,args.batch)
-    states=sample_batch(keys[0],profiles,world,args.fatigue_min,args.fatigue_max)
+    states=sample_batch(keys[0],profiles,world,args.fatigue_min,args.fatigue_max,int(args.coverage))
     kinds=jnp.tile(jnp.array([Baseline[args.policy_a.upper()],Baseline[args.policy_b.upper()]],jnp.int32),(args.batch,1))
     start=time.perf_counter()
     result=baseline_batch(keys[1],states,profiles,kinds,world)
@@ -70,7 +72,7 @@ def main():
     median=float(np.median(times))
     stats=summarize(result,median)
     stats.update(device=str(jax.devices()[0]),jax_version=jax.__version__,seed=args.seed,
-                 policy_a=args.policy_a,policy_b=args.policy_b,dt=args.dt,
+                 policy_a=args.policy_a,policy_b=args.policy_b,dt=args.dt,controller=args.controller,coverage=args.coverage,
                  warmup_compile_seconds=compile_time,median_seconds=median)
     print(json.dumps(stats,indent=2))
 

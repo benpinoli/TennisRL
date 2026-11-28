@@ -1,0 +1,8 @@
+{
+  "source": "Rod Cross, Measurement of the speed and bounce of tennis courts, figures 3 and 4 (2010). https://www.physics.sydney.edu.au/~cross/PUBLICATIONS/52.%20SpeedAndBounce.pdf",
+  "note": "Two published nonspinning oblique-impact examples, with incoming/outgoing horizontal and vertical velocity and measured outgoing topspin. Converted to the project coordinate convention. Numerical examples, not a calibration corpus. Angular velocities are rad/s; v_z incoming is negative.",
+  "observations": [
+    {"surface":"grass","incoming_velocity":[29.1,0,-8.92],"outgoing_velocity":[20.5,0,7.14],"incoming_spin":[0,0,0],"outgoing_spin":[0,314,0]},
+    {"surface":"clay","incoming_velocity":[25.1,0,-7.54],"outgoing_velocity":[14.9,0,6.89],"incoming_spin":[0,0,0],"outgoing_spin":[0,443,0]}
+  ]
+}

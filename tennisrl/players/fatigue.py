@@ -28,9 +28,18 @@ def stroke_load(fatigue, workload, params, xp=np):
     return xp.clip(1-(1-f)*xp.exp(-xp.asarray(params.stroke_impulse)*xp.maximum(workload,0.)),0.,1.)
 
 
-def effective_body(body, fatigue):
+def effective_fatigue(fatigue, params=None, xp=np):
+    if params is None:
+        return fatigue
+    f=xp.asarray(fatigue)
+    threshold=xp.asarray(params.response_threshold)
+    return xp.clip(xp.maximum(0.,f-threshold)/xp.maximum(1-threshold,.01)*
+                   xp.asarray(params.response_sensitivity),0.,1.)
+
+
+def effective_body(body, fatigue, params=None, xp=np):
     """Functional movement envelope; no instantaneous velocity clamping."""
-    legs, upper, coordination, endurance = fatigue
+    legs, upper, coordination, endurance = effective_fatigue(fatigue,params,xp)
     return body._replace(
         max_speed=body.max_speed*(1-.30*legs-.12*endurance),
         acceleration=body.acceleration*(1-.38*legs-.15*endurance),
@@ -41,9 +50,9 @@ def effective_body(body, fatigue):
         preparation_time=body.preparation_time*(1+.20*upper+.25*coordination))
 
 
-def execution_factors(fatigue):
+def execution_factors(fatigue, params=None, xp=np):
     """Return pace, spin and precision deterioration factors (>=1 uncertainty)."""
-    legs, upper, coordination, endurance = fatigue
+    legs, upper, coordination, endurance = effective_fatigue(fatigue,params,xp)
     return (1-.26*upper-.13*legs-.08*endurance,
             1-.32*upper-.15*coordination,
             1+.35*legs+.4*upper+.8*coordination+.25*endurance)

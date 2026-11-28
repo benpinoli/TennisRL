@@ -8,3 +8,8 @@ checkpoints/
 runs/
 wandb/
 *.mp4
+*.egg-info/
+build/
+dist/
+slurm-*.out
+tennisrl-*.out

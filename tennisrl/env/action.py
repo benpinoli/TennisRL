@@ -4,7 +4,7 @@ import jax
 import jax.numpy as jnp
 from tennisrl.physics import core
 from tennisrl.players.profiles import Stroke
-from tennisrl.players.fatigue import execution_factors, effective_body
+from tennisrl.players.fatigue import execution_factors, effective_body, effective_fatigue
 from tennisrl.players.movement import reach_radius
 
 
@@ -96,11 +96,12 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     kind=jnp.clip(action.stroke,0,len(Stroke)-1)
     forward=1-2*hitter
     pace=jnp.clip(action.pace,0.,1.)
-    pace_factor,spin_factor,error_factor=execution_factors(fatigue)
-    b=effective_body(profile.body,fatigue)
+    pace_factor,spin_factor,error_factor=execution_factors(fatigue,profile.fatigue,jnp)
+    impairment=effective_fatigue(fatigue,profile.fatigue,jnp)
+    b=effective_body(profile.body,fatigue,profile.fatigue,jnp)
     speed=jnp.linalg.norm(velocity)
     reach=jnp.linalg.norm(incoming[:2]-position)/jnp.maximum(
-        reach_radius(incoming[2],profile.body,fatigue,jnp),.05)
+        reach_radius(incoming[2],profile.body,fatigue,jnp,profile.fatigue),.05)
     height_error=jnp.abs(incoming[2]/b.height-table.preferred_height[kind])/jnp.maximum(table.height_tolerance[kind],.1)
     motion=speed/jnp.maximum(b.max_speed,.1)
     incoming_speed=jnp.linalg.norm(incoming[3:6])
@@ -109,7 +110,7 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     wrong_side=((kind==int(Stroke.FOREHAND))&(side<-.25))|((kind==int(Stroke.BACKHAND))&(side>.25))
     specialized=((kind==int(Stroke.VOLLEY))&(bounce_count>0))|((kind==int(Stroke.HALF_VOLLEY))&(bounce_count==0))
     specialized=specialized|((kind==int(Stroke.OVERHEAD))&(incoming[2]<b.height*.9))
-    preparation=table.preparation[kind]*(1+.3*fatigue[1]+.3*fatigue[2])
+    preparation=table.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2])
     insufficient=jnp.maximum(0.,preparation-preparation_window)/jnp.maximum(preparation,.01)
     difficulty=jnp.clip(.27*jnp.maximum(0.,reach-.35)+.24*height_error+.35*motion/profile.balance+
                         .16*incoming_speed/35+.11*incoming_spin/4500+
@@ -148,6 +149,6 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     uniform=jax.scipy.special.ndtr(z[6]/jnp.maximum(noise_scale,1e-8))
     missed=(uniform<failure)&(noise_scale>0)
     workload=table.energy[kind]*(.28+.55*pace**2+.12*difficulty)
-    recovery=table.recovery[kind]*(1+.5*fatigue[0]+.5*fatigue[1])*(1+.25*difficulty)
+    recovery=table.recovery[kind]*(1+.5*impairment[0]+.5*impairment[1])*(1+.25*difficulty)
     return Execution(launch,sampled_target,missed,failure,difficulty,workload,
                      recovery,preparation,residual,limited)

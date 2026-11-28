@@ -16,3 +16,12 @@
 - [BYU research proposal resources](https://rc.byu.edu/proposals).
 
 The precedents establish pieces of feasibility; none is a substitute for validation of TennisRL. An exhaustive novelty and dataset-rights review remains future work.
+
+## Calibration evidence
+
+- Cross, [Measurement of the speed and bounce of tennis courts](https://www.physics.sydney.edu.au/~cross/PUBLICATIONS/52.%20SpeedAndBounce.pdf), published oblique-impact measurements.
+- [ITF technical booklet (2025)](https://www.itftennis.com/media/14104/2025-technical-booklet.pdf), friction and restitution categories and court pace.
+- [Technical alterations during an incremental field test in elite male tennis players](https://pubmed.ncbi.nlm.nih.gov/28422770/), 2017, motivates nonlinear fatigue effects.
+- [Effect of moderate and high-intensity fatigue on groundstroke accuracy](https://pmc.ncbi.nlm.nih.gov/articles/PMC3761827/), 2013.
+- [Match Charting Project](https://github.com/JeffSackmann/tennis_MatchChartingProject), CC BY-NC-SA 4.0; not a 3D trajectory corpus.
+- [Hawk-Eye/CourtVision sparse landmarks](https://github.com/ryurko/hawkeye), potential research source subject to rights verification.

@@ -65,12 +65,15 @@ class FatigueParams(NamedTuple):
     accumulation: object
     recovery: object
     stroke_impulse: object
+    response_sensitivity: object  # per-system capability sensitivity
+    response_threshold: object    # onset of functional impairment [0,1)
 
 
 def default_fatigue():
     return FatigueParams(np.array([.0015,.0008,.0009,.0012],np.float32),
                          np.array([.0025,.0020,.0018,.0009],np.float32),
-                         np.array([.0015,.004,.002,.001],np.float32))
+                         np.array([.0015,.004,.002,.001],np.float32),
+                         np.ones(4,np.float32),np.zeros(4,np.float32))
 
 
 class Profile(NamedTuple):
@@ -110,7 +113,7 @@ ARCHETYPES = {
 }
 
 
-def sample_profile(rng, archetype=None, spread=.055):
+def sample_profile(rng, archetype=None, spread=.055, fatigue_response_spread=0.):
     """Sample a continuous prior around one (or random) overlapping center.
 
     Use a NumPy Generator. Distinct forehand/backhand capabilities are retained.
@@ -154,6 +157,9 @@ def sample_profile(rng, archetype=None, spread=.055):
         failure_prob=np.clip(s.failure_prob/precision_f,.003,.15).astype(np.float32))
     fatigue = base.fatigue._replace(accumulation=(base.fatigue.accumulation*load).astype(np.float32),
                                    recovery=(base.fatigue.recovery/np.sqrt(load)).astype(np.float32))
+    if fatigue_response_spread>0:
+        fatigue=fatigue._replace(response_sensitivity=np.clip(np.exp(rng.normal(0.,fatigue_response_spread,4)),.5,1.8).astype(np.float32),
+                                 response_threshold=np.clip(rng.normal(.12,.08,4),0.,.40).astype(np.float32))
     return base._replace(body=body,strokes=table,fatigue=fatigue,
                          handedness=int(rng.choice([-1,1],p=[.12,.88])),
                          anticipation=float(np.clip(.15+(1-reaction)*.60,0.,.5)),
@@ -164,12 +170,12 @@ def sample_profile(rng, archetype=None, spread=.055):
                          risk_tolerance=float(np.clip(rng.normal(.5+(pace-1)*.4,.12),0,1)))
 
 
-def sample_population(seed=0, size=22, spread=.055):
+def sample_population(seed=0, size=22, spread=.055, fatigue_response_spread=0.):
     """Stratify through all archetype centers, then repeat, shuffling order."""
-    if size < 1 or spread < 0:
+    if size < 1 or spread < 0 or fatigue_response_spread<0:
         raise ValueError("Expected positive size and nonnegative spread")
     rng = np.random.default_rng(seed)
     labels = list(ARCHETYPES)
     names = [labels[i%len(labels)] for i in range(size)]
     rng.shuffle(names)
-    return names, [sample_profile(rng,n,spread) for n in names]
+    return names, [sample_profile(rng,n,spread,fatigue_response_spread) for n in names]

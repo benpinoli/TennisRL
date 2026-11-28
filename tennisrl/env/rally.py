@@ -3,7 +3,7 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 from tennisrl.physics import core,Event
-from tennisrl.players.fatigue import effective_body,evolve,stroke_load
+from tennisrl.players.fatigue import effective_body,effective_fatigue,evolve,stroke_load
 from tennisrl.players.movement import advance,reach_radius,can_reach
 from .state import RallyState, StepInfo, Reason, World, get_profile
 from .action import execute,preferred_stroke
@@ -16,6 +16,8 @@ class Forecast(NamedTuple):
     found: object
     ended: object
     target: object
+    planned_time: object
+    best_score: object
     steps: object
 
 
@@ -58,7 +60,7 @@ def _travel_distance(time, projected_speed, body):
 
 
 def _receiver_window(receiver_profile, fatigue, readiness):
-    body=effective_body(receiver_profile.body,fatigue)
+    body=effective_body(receiver_profile.body,fatigue,receiver_profile.fatigue,jnp)
     reaction=body.reaction_time*(1-receiver_profile.anticipation)
     # Use stroke-specific preparation for the ordinarily appropriate stroke.
     # Position is supplied by the forecast/actual contact caller; here base
@@ -93,13 +95,14 @@ def forecast_intercept(launch,state,receiver,profile,world):
     side=2*receiver-1
     pos,vel=state.positions[receiver],state.velocities[receiver]
     fatigue=state.fatigue[receiver]
+    impairment=effective_fatigue(fatigue,profile.fatigue,jnp)
     body,wait,prep=_receiver_window(profile,fatigue,state.readiness[receiver])
     dt=world.dt*2
     initial=Forecast(launch,jnp.float32(0),jnp.int32(0),jnp.bool_(False),
-                     jnp.bool_(False),pos,jnp.int32(0))
+                     jnp.bool_(False),pos,jnp.float32(0),jnp.float32(-1e9),jnp.int32(0))
 
     def cond(f):
-        return (~f.found)&(~f.ended)&(f.time<world.max_flight_time)&(f.steps<2000)
+        return ((~f.found)|(world.intercept_mode!=0))&(~f.ended)&(f.time<world.max_flight_time)&(f.steps<2000)
 
     def update(f):
         ball,duration,event=core.step(f.ball,dt,world.ball,world.air,world.court,jnp)
@@ -107,7 +110,7 @@ def forecast_intercept(launch,state,receiver,profile,world):
         t=f.time+duration
         bounces=f.bounces+bounced.astype(jnp.int32)
         ball=jax.lax.cond(bounced,lambda b:core.bounce(b,world.ball,world.surface,jnp),lambda b:b,ball)
-        reach=reach_radius(ball[2],profile.body,fatigue,jnp)
+        reach=reach_radius(ball[2],profile.body,fatigue,jnp,profile.fatigue)
         drift=pos+vel*jnp.minimum(t,wait)
         delta=ball[:2]-drift
         dist=jnp.linalg.norm(delta)
@@ -116,9 +119,23 @@ def forecast_intercept(launch,state,receiver,profile,world):
         travel=_travel_distance(jnp.maximum(0.,t-wait),projected,body)
         target=_body_target(ball[:2],drift,reach,side,world)
         kind=preferred_stroke(receiver,profile,ball,target,bounces)
-        preparation=jnp.maximum(prep,profile.strokes.preparation[kind]*(1+.3*fatigue[1]+.3*fatigue[2]))
-        found=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(reach>=0)&(t>=wait+preparation)&(dist<=jnp.maximum(0.,travel)+reach*.80)
-        return Forecast(ball,t,bounces,found,reason!=int(Reason.ACTIVE),target,f.steps+1)
+        preparation=jnp.maximum(prep,profile.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
+        valid=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(reach>=0)&(t>=wait+preparation)
+        margin=jnp.maximum(0.,travel)+reach*.80-dist
+        # An earliest intercept has no timing margin. Prefer a comfortable
+        # feasible window after accounting for turn/brake limits and height.
+        # Delay is a small tie-breaker, not a reward or tactical objective.
+        turn_penalty=.20*jnp.maximum(0.,jnp.linalg.norm(vel)-projected)
+        height_quality=1-jnp.minimum(1.,jnp.abs(ball[2]/body.height-profile.strokes.preferred_height[kind]))
+        score=jnp.minimum(margin-turn_penalty,2.)+.25*height_quality-.30*t
+        eligible=valid&(margin>=0)
+        better=eligible&((~f.found)|(score>f.best_score))
+        select=jnp.where(world.intercept_mode==0,eligible,better)
+        fallback=(~f.found)&(~select)
+        planned=jnp.where(select,t,jnp.where(fallback,t,f.planned_time))
+        chosen=jnp.where(select|fallback,target,f.target)
+        return Forecast(ball,t,bounces,f.found|eligible,reason!=int(Reason.ACTIVE),
+                        chosen,planned,jnp.where(select,score,f.best_score),f.steps+1)
     return jax.lax.while_loop(cond,update,initial)
 
 
@@ -128,7 +145,7 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key):
     rp=get_profile(profiles,receiver)
     hp=get_profile(profiles,hitter)
     forecast=forecast_intercept(launch,state,receiver,rp,world)
-    uncertainty=rp.trajectory_sigma*(1+hp.deception)*(1+.35*state.fatigue[receiver,2])
+    uncertainty=rp.trajectory_sigma*(1+hp.deception)*(1+.35*effective_fatigue(state.fatigue[receiver],rp.fatigue,jnp)[2])
     target=forecast.target+jax.random.normal(key,(2,),dtype=launch.dtype)*uncertainty*world.noise_scale
     target,_=_bound(target,jnp.zeros(2,launch.dtype),side,world)
     recovery_target,_=_bound(recovery_target,jnp.zeros(2,launch.dtype),-side,world)
@@ -154,20 +171,28 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key):
         hpos,hvel=e.positions[hitter],e.velocities[hitter]
         follow=ball[:2]+ball[3:5]*.12
         follow,_=_bound(follow,jnp.zeros(2,launch.dtype),side,world)
-        rtarget=jnp.where(e.time>forecast.time+.10,follow,target)
+        rtarget=jnp.where(e.time>forecast.planned_time+.10,follow,target)
         rtarget=jnp.where(e.time<reaction_wait,rpos+rvel*5.,rtarget)
         rtarget=jnp.where(e.readiness[receiver]>0,rpos,rtarget)
         htarget=jnp.where(e.readiness[hitter]>0,hpos,recovery_target)
-        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp)
-        hpos,hvel,he=advance(hpos,hvel,htarget,duration,hp.body,e.fatigue[hitter],jnp)
+        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue)
+        # Legacy controller accelerated in the old direction during reaction.
+        # The margin controller truly coasts until new visual information can
+        # affect motion; a recovering player brakes instead.
+        coast=(world.intercept_mode!=0)&(e.time<reaction_wait)&(e.readiness[receiver]<=0.)
+        rpos=jnp.where(coast,e.positions[receiver]+e.velocities[receiver]*duration,rpos)
+        rvel=jnp.where(coast,e.velocities[receiver],rvel)
+        re=jnp.where(coast,jnp.clip(.55*jnp.linalg.norm(rvel)/rp.body.max_speed,0.,1.),re)
+        hpos,hvel,he=advance(hpos,hvel,htarget,duration,hp.body,e.fatigue[hitter],jnp,hp.fatigue)
         rpos,rvel=_bound(rpos,rvel,side,world)
         hpos,hvel=_bound(hpos,hvel,-side,world)
         rf=evolve(e.fatigue[receiver],re*jnp.array([1.,.15,.5,.7]),duration,rp.fatigue,jnp)
         hf=evolve(e.fatigue[hitter],he*jnp.array([1.,.15,.5,.7]),duration,hp.fatigue,jnp)
         readiness=jnp.maximum(0.,e.readiness-duration)
         kind=preferred_stroke(receiver,rp,ball,rpos,bounces)
-        prep=jnp.maximum(base_prep,rp.strokes.preparation[kind]*(1+.3*rf[1]+.3*rf[2]))
-        contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+prep)&(readiness[receiver]<=0)&can_reach(rpos,ball[:3],rp.body,rf,jnp)
+        impairment=effective_fatigue(rf,rp.fatigue,jnp)
+        prep=jnp.maximum(base_prep,rp.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
+        contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+prep)&(readiness[receiver]<=0)&can_reach(rpos,ball[:3],rp.body,rf,jnp,rp.fatigue)
         return Exchange(ball,e.positions.at[receiver].set(rpos).at[hitter].set(hpos),
                         e.velocities.at[receiver].set(rvel).at[hitter].set(hvel),
                         e.fatigue.at[receiver].set(rf).at[hitter].set(hf),
@@ -190,7 +215,7 @@ def _step_active(key,state,action,profiles,world):
     receiver=1-hitter
     profile=get_profile(profiles,hitter)
     k1,k2=jax.random.split(key)
-    valid=can_reach(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],jnp)&(state.readiness[hitter]<=1e-5)&(state.ball[0]*(2*hitter-1)>0)
+    valid=can_reach(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],jnp,profile.fatigue)&(state.readiness[hitter]<=1e-5)&(state.ball[0]*(2*hitter-1)>0)
     execution=execute(k1,action,state.ball,state.positions[hitter],state.velocities[hitter],
                       state.fatigue[hitter],state.pressure[hitter],profile,hitter,
                       state.incoming_bounces,world.ball,world.air,world.noise_scale,state.preparation_window)

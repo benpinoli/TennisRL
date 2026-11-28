@@ -22,7 +22,7 @@ Test whether realistic strategies emerge from competition without rewarding spec
 - Scripted opponents, batched RL, historical-checkpoint self-play, and cross-play tournaments.
 - Point wins as the initial reward; eventual match wins as the full-game objective.
 
-Track emergence of court geometry, recovery, pace variation, exploiting stroke asymmetry, and serve diversity as evaluation outcomes, not reward terms.
+Track emergence of court geometry, recovery, pace variation and exploiting stroke asymmetry as evaluation outcomes, not reward terms.
 
 ## Architecture
 
@@ -44,6 +44,8 @@ flowchart TD
 - [Technical design and research proposal](docs/research-plan.md)
 - [Compute, timeline and allocation estimates](docs/compute-budget.md)
 - [State-space rally environment and fatigue model](docs/rally-state.md)
+- [Competitive PPO, historical self-play and tactical evaluation](docs/training.md)
+- [Measurements and calibration pathway](docs/calibration.md)
 - [First sprint and acceptance criteria](docs/first-sprint.md)
 - [Research references and data sources](docs/references.md)
 
@@ -66,8 +68,10 @@ python -m unittest discover -s tests -v
 python -m tools.demo_physics
 python -m tools.benchmark_physics --batch 1024 --repeats 5
 python -m tools.benchmark_rally --batch 128 --policy-a safe --policy-b adaptive
+python -m tools.train --updates 100 --batch 128 --out runs/pilot
+python -m tools.counterfactual --snapshot examples/contact_snapshot.json
 ```
 
 ## Status
 
-Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. No trained policies, professional player models, measured end-to-end RL throughput, or claims of real-world tactical efficacy yet. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
+Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. A preliminary reward-only CPU pilot and held-out cross-play are complete; see [training results](docs/training.md). Learned policies have not been calibrated to professional players or validated in real-world play. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.

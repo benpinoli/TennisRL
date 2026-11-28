@@ -65,5 +65,5 @@ def baseline_batch(keys,states,profiles,kinds,world=World()):
 
 
 @jax.jit
-def sample_batch(keys,profiles,world=World(),fatigue_min=0.,fatigue_max=.8):
-    return jax.vmap(lambda k,p:sample_state(k,p,world,fatigue_min,fatigue_max))(keys,profiles)
+def sample_batch(keys,profiles,world=World(),fatigue_min=0.,fatigue_max=.8,coverage=0):
+    return jax.vmap(lambda k,p:sample_state(k,p,world,fatigue_min,fatigue_max,coverage))(keys,profiles)

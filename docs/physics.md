@@ -16,7 +16,7 @@ Hard, clay and grass are **illustrative configurable priors**, not measured cour
 
 ## Player variation
 
-`Player` contains height, mass, wingspan, racket reach, shoulder and crouch fractions, minimum contact height, jump height, maximum speed, acceleration, braking, reaction delay and stroke preparation time. Height and wingspan affect the vertical contact envelope and coupled horizontal reach. Stationary-start acceleration-limited movement and contact checks are implemented, including a JIT/vmap helper supporting heterogeneous Player parameters in a single batch. Mass and braking are recorded for the subsequent moving-player model, not yet active in this reach approximation.
+`Player` contains height, mass, wingspan, racket reach, shoulder and crouch fractions, minimum contact height, jump height, maximum speed, acceleration, braking, reaction delay and stroke preparation time. Height and wingspan affect the vertical contact envelope and coupled horizontal reach. Stationary-start reach helpers and the subsequent velocity-aware acceleration/braking/turning model are implemented, including JIT/vmap heterogeneous profiles. Mass contributes to approximate movement workload. See [rally state](rally-state.md).
 
 ## Parameter coverage and next steps
 
@@ -25,11 +25,11 @@ Hard, clay and grass are **illustrative configurable priors**, not measured cour
 | Ball | 3D position, velocity, spin, radius, mass, drag, Magnus, spin decay, inertia | Speed/spin-dependent fitted coefficients, ball wear, seam and felt effects |
 | Court/environment | Singles dimensions, service boxes, net profile, surface restitution/friction/tangential retention, wind, density, altitude, temperature | Empirical speed/spin-angle bounce maps, contact patch, wind variability, tape lets |
 | Anthropometry | Height, mass, wingspan, racket reach, configurable shoulder/crouch height, jump | Limb segment lengths, center of mass, handedness, posture and dynamic reach |
-| Movement | Stationary-start maximum acceleration/speed, reaction and preparation delay, reach; braking parameter stored | Velocity-aware directional acceleration, deceleration, turning, lateral movement, balance, recovery |
-| Stroke mechanics | Ball-flight state supports arbitrary spin/velocity and player contact range | Intention-to-execution distributions per stroke, preparation, error covariance, energy, spin/pace ceiling, racket-face/strings/contact location |
-| Endurance | Not yet active | Leg/upper-body/coordination/endurance fatigue, recovery and repeated-sprint capacity |
-| Perception and latent states | Reaction-time parameter | Anticipation, noisy trajectory estimation, motor precision, pressure and risk proxies with posterior uncertainty |
-| Tactics | In/out and service-box tests, second bounce | Point/match state, legal serve/return, scoring, action and observation models, opponent and recovery strategies |
+| Movement | Velocity-aware acceleration, braking, turning, lateral speed and position recovery | Empirical movement calibration, footwork and dynamic full-body balance |
+| Stroke mechanics | Intention-to-execution distributions for ten stroke types, preparation, correlated target errors, energy, spin/pace limits | Empirical covariance, racket-face/strings/contact location |
+| Endurance | Four-dimensional fatigue, recovery rates, stroke load and impairment thresholds | Empirical fatigue and repeated-sprint calibration |
+| Perception and latent states | Reaction, anticipation, noisy intercept estimate, motor precision and pressure-linked error | Latent posterior inference, deception calibration, partial-observation history |
+| Tactics | Point state, direct contact reset, observations, recovery and reward-only PPO | Calibrated opponent adaptation and match-value aggregation; serving is out of current scope |
 
 The long-term [research plan](research-plan.md) remains the complete scope. These models are deliberately adjustable rather than assuming identically sized players or a universal shot error.
 
