@@ -1,0 +1,60 @@
+# TennisRL
+
+**Player-specific stochastic simulation, competitive self-play, and optimal tactical and biomechanical control.**
+
+TennisRL is a proposed research platform for learning tennis strategies in a physically grounded, probabilistic world model. The ultimate goal is to estimate individual players' capabilities from evidence, discover robust and opponent-specific tactics through large-scale competitive simulation, and test whether those tactics improve real play.
+
+## Central research question
+
+Can large-scale competitive self-play, constrained by empirically estimated human capabilities, discover player-specific tennis strategies that outperform existing tactical policies in real-world play?
+
+The simulator must distinguish what players normally choose to do, what they can physically do, and how reliably they can execute an intended action. Prediction alone does not establish counterfactual or prescriptive validity.
+
+## Initial experiment
+
+Test whether realistic strategies emerge from competition without rewarding specific tactical patterns.
+
+- Three-dimensional ball flight with drag, spin, wind, bounce and net events.
+- Tennis rules and scoring; start with points, then extend to games, sets and matches.
+- Acceleration-limited two-dimensional player locomotion and time-dependent reachability.
+- Conditional stochastic stroke execution; intended action differs from realized action.
+- At least ten synthetic player archetypes sampled from continuous capability distributions.
+- Scripted opponents, batched RL, historical-checkpoint self-play, and cross-play tournaments.
+- Point wins as the initial reward; eventual match wins as the full-game objective.
+
+Track emergence of court geometry, recovery, pace variation, exploiting stroke asymmetry, and serve diversity as evaluation outcomes, not reward terms.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Authorized match footage and tracking] --> B[State estimation]
+    B --> C[Player capability posterior]
+    E[Synthetic player population] --> D[Stochastic physics simulator]
+    C --> D
+    D <--> F[Competitive RL population]
+    F --> G[Robust and opponent-specific policy]
+    C --> H[Future biomechanical optimization]
+    G --> I[Coaching hypotheses and validation]
+    H --> I
+```
+
+## Research plan
+
+- [Technical design and research proposal](docs/research-plan.md)
+- [Compute, timeline and allocation estimates](docs/compute-budget.md)
+- [First sprint and acceptance criteria](docs/first-sprint.md)
+- [Research references and data sources](docs/references.md)
+
+The initial research design is JAX-first for accelerator batching, with a separate numerical reference implementation for testing. GPU performance is a hypothesis to benchmark, not a measured result.
+
+Run the small standard-library compute planning tool:
+
+```sh
+python tools/compute_budget.py --shots 1000000000 --shots-per-sec 2000 --gpus 4 --efficiency 0.8 --runs 20 --overhead 1.5
+python -m unittest discover -s tests
+```
+
+## Status
+
+Research planning / pre-implementation. No trained policies, professional player models, measured throughput, or claims of real-world tactical efficacy yet. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
