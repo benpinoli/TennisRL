@@ -47,6 +47,7 @@ flowchart TD
 - [Competitive PPO, historical self-play and tactical evaluation](docs/training.md)
 - [Measurements and calibration pathway](docs/calibration.md)
 - [Complete parameter ledger](docs/parameter-ledger.md)
+- [Next training experiments and point replay](docs/next-experiments.md)
 - [Reproducible synthetic results](results/README.md) and [inference-only models](artifacts/README.md)
 - [First sprint and acceptance criteria](docs/first-sprint.md)
 - [Research references and data sources](docs/references.md)
@@ -73,6 +74,7 @@ python -m tools.benchmark_rally --batch 128 --policy-a safe --policy-b adaptive
 python -m tools.train --updates 100 --batch 128 --out runs/pilot
 python -m tools.counterfactual --snapshot examples/contact_snapshot.json
 python -m tools.counterfactual --inflight examples/inflight_snapshot.json
+python -m tools.replay --demo --out runs/replay.html
 ```
 
 ## Synthetic research example

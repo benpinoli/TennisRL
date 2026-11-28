@@ -141,7 +141,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
 
 
 def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
-                      initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.):
+                      initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.,record=False):
     receiver=1-hitter
     side=2*receiver-1
     rp=get_profile(profiles,receiver)
@@ -200,9 +200,24 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
                         e.fatigue.at[receiver].set(rf).at[hitter].set(hf),
                         readiness,t,preparation_credit+jnp.maximum(0.,t-reaction_wait),bounces,contact,reason,landing,e.landed|landed,e.steps+1)
 
-    result=jax.lax.while_loop(cond,update,initial)
+    if record:
+        # Recording uses exactly the same update closure; the training path
+        # remains allocation-free. Index zero is the post-contact launch.
+        frames=jax.tree.map(lambda x:jnp.zeros((2401,)+x.shape,x.dtype).at[0].set(x),initial)
+        def record_update(carry):
+            e,frames=carry
+            e=update(e)
+            frames=jax.tree.map(lambda buf,x:buf.at[e.steps].set(x),frames,e)
+            return e,frames
+        result,frames=jax.lax.while_loop(lambda carry:cond(carry[0]),record_update,(initial,frames))
+    else:
+        result=jax.lax.while_loop(cond,update,initial)
     timeout=(~result.contact)&(result.reason==int(Reason.ACTIVE))
-    return result._replace(reason=jnp.where(timeout,int(Reason.FLIGHT_TIMEOUT),result.reason).astype(jnp.int32))
+    result=result._replace(reason=jnp.where(timeout,int(Reason.FLIGHT_TIMEOUT),result.reason).astype(jnp.int32))
+    if record:
+        frames=jax.tree.map(lambda buf,x:buf.at[result.steps].set(x),frames,result)
+        return result,frames
+    return result
 
 
 def outcome(reason,bounces,hitter):
@@ -220,7 +235,8 @@ def _empty_info(state):
                     jnp.bool_(False),jnp.int32(0))
 
 
-def _step_active(key,state,action,profiles,world):
+def prepare_attempt(key,state,action,profiles,world):
+    "Shared stochastic strike preparation for training and replay."
     hitter=state.hitter
     receiver=1-hitter
     profile=get_profile(profiles,hitter)
@@ -232,6 +248,13 @@ def _step_active(key,state,action,profiles,world):
     fatigue=state.fatigue.at[hitter].set(stroke_load(state.fatigue[hitter],execution.workload,profile.fatigue,jnp))
     readiness=state.readiness.at[hitter].set(execution.recovery_delay)
     s=state._replace(fatigue=fatigue,readiness=readiness,shot_count=state.shot_count+1)
+    return s,execution,valid,k2
+
+
+def _step_active(key,state,action,profiles,world):
+    hitter=state.hitter
+    receiver=1-hitter
+    s,execution,valid,k2=prepare_attempt(key,state,action,profiles,world)
     missed=execution.missed|(~valid)
     info=StepInfo(~missed,execution.launch,execution.sampled_target,jnp.zeros(3,state.ball.dtype),
                   jnp.bool_(False),jnp.float32(0),jnp.bool_(False),execution.difficulty,
