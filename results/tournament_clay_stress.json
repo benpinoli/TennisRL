@@ -1,0 +1,362 @@
+{
+  "policies": [
+    "safe",
+    "deep",
+    "angle",
+    "adaptive",
+    "random",
+    "legacy_final",
+    "robust_final"
+  ],
+  "win_rate_matrix": [
+    [
+      0.5,
+      null,
+      null,
+      null,
+      null,
+      0.46875,
+      0.5338541666666666
+    ],
+    [
+      null,
+      0.5,
+      null,
+      null,
+      null,
+      0.4453125,
+      0.4739583333333333
+    ],
+    [
+      null,
+      null,
+      0.5,
+      null,
+      null,
+      0.40625,
+      0.4427083333333333
+    ],
+    [
+      null,
+      null,
+      null,
+      0.5,
+      null,
+      0.40625,
+      0.4166666666666667
+    ],
+    [
+      null,
+      null,
+      null,
+      null,
+      0.5,
+      0.3020833333333333,
+      0.3255208333333333
+    ],
+    [
+      0.53125,
+      0.5546875,
+      0.59375,
+      0.59375,
+      0.6979166666666667,
+      0.5,
+      0.5364583333333334
+    ],
+    [
+      0.46614583333333337,
+      0.5260416666666667,
+      0.5572916666666667,
+      0.5833333333333333,
+      0.6744791666666667,
+      0.46354166666666663,
+      0.5
+    ]
+  ],
+  "details": {
+    "safe__legacy_final": {
+      "win_rate": 0.46875,
+      "confidence_95": [
+        0.4296875,
+        0.5026041666666666
+      ],
+      "wins": 180,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.4322916666666667,
+      "win_as_side1": 0.5052083333333334,
+      "mean_attempts": 1.765625,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 45,
+        "2": 29,
+        "3": 34,
+        "4": 276,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "safe__robust_final": {
+      "win_rate": 0.5338541666666666,
+      "confidence_95": [
+        0.4921875,
+        0.5755208333333334
+      ],
+      "wins": 205,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.53125,
+      "win_as_side1": 0.5364583333333334,
+      "mean_attempts": 2.0546875,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 61,
+        "2": 32,
+        "3": 45,
+        "4": 246,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "deep__legacy_final": {
+      "win_rate": 0.4453125,
+      "confidence_95": [
+        0.40625,
+        0.4869791666666667
+      ],
+      "wins": 171,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.4270833333333333,
+      "win_as_side1": 0.4635416666666667,
+      "mean_attempts": 1.4791666666666667,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 39,
+        "2": 23,
+        "3": 83,
+        "4": 239,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "deep__robust_final": {
+      "win_rate": 0.4739583333333333,
+      "confidence_95": [
+        0.4348958333333333,
+        0.5130208333333334
+      ],
+      "wins": 182,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.5,
+      "win_as_side1": 0.4479166666666667,
+      "mean_attempts": 1.8072916666666667,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 54,
+        "2": 18,
+        "3": 86,
+        "4": 226,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "angle__legacy_final": {
+      "win_rate": 0.40625,
+      "confidence_95": [
+        0.3671875,
+        0.4453125
+      ],
+      "wins": 156,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.375,
+      "win_as_side1": 0.4375,
+      "mean_attempts": 1.3489583333333333,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 37,
+        "2": 38,
+        "3": 87,
+        "4": 222,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "angle__robust_final": {
+      "win_rate": 0.4427083333333333,
+      "confidence_95": [
+        0.4010416666666667,
+        0.4869791666666667
+      ],
+      "wins": 170,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.4583333333333333,
+      "win_as_side1": 0.4270833333333333,
+      "mean_attempts": 1.4088541666666667,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 43,
+        "2": 39,
+        "3": 103,
+        "4": 199,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "adaptive__legacy_final": {
+      "win_rate": 0.40625,
+      "confidence_95": [
+        0.3619791666666667,
+        0.453125
+      ],
+      "wins": 156,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.375,
+      "win_as_side1": 0.4375,
+      "mean_attempts": 1.7083333333333333,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 54,
+        "2": 30,
+        "3": 64,
+        "4": 236,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "adaptive__robust_final": {
+      "win_rate": 0.4166666666666667,
+      "confidence_95": [
+        0.3723958333333333,
+        0.4635416666666667
+      ],
+      "wins": 160,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.421875,
+      "win_as_side1": 0.4114583333333333,
+      "mean_attempts": 1.8828125,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 65,
+        "2": 28,
+        "3": 82,
+        "4": 209,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "random__legacy_final": {
+      "win_rate": 0.3020833333333333,
+      "confidence_95": [
+        0.2604166666666667,
+        0.3411458333333333
+      ],
+      "wins": 116,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.2604166666666667,
+      "win_as_side1": 0.34375,
+      "mean_attempts": 1.4453125,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 51,
+        "2": 42,
+        "3": 100,
+        "4": 191,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "random__robust_final": {
+      "win_rate": 0.3255208333333333,
+      "confidence_95": [
+        0.28125,
+        0.3697916666666667
+      ],
+      "wins": 125,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.3072916666666667,
+      "win_as_side1": 0.34375,
+      "mean_attempts": 1.5026041666666667,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 60,
+        "2": 38,
+        "3": 114,
+        "4": 172,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "legacy_final__robust_final": {
+      "win_rate": 0.5364583333333334,
+      "confidence_95": [
+        0.4973958333333333,
+        0.578125
+      ],
+      "wins": 206,
+      "decided": 384,
+      "total": 384,
+      "unresolved": 0,
+      "win_as_side0": 0.5,
+      "win_as_side1": 0.5729166666666666,
+      "mean_attempts": 1.6510416666666667,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 42,
+        "2": 31,
+        "3": 45,
+        "4": 266,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    }
+  },
+  "seed": 9017,
+  "base_snapshots": 192,
+  "role_balanced": true,
+  "greedy": false,
+  "surface": "clay",
+  "fatigue_range": [
+    0.5,
+    0.95
+  ],
+  "noise": 1.0,
+  "dt": 0.008333333333333333,
+  "max_shots": 32,
+  "controller": "margin",
+  "coverage": true,
+  "device": "cpu:0",
+  "seconds": 58.39353863600036,
+  "checkpoint_labels": [
+    "legacy_final=runs/pilot_seed7/checkpoint_00500.npz",
+    "robust_final=runs/robust_seed19/checkpoint_00320.npz"
+  ]
+}

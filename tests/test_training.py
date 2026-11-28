@@ -100,3 +100,31 @@ class TrainingTests(unittest.TestCase):
         self.assertAlmostEqual(float(lp),float(computed),places=5)
         self.assertAlmostEqual(float(entropy),float(ent),places=5)
         self.assertTrue(all(0<=a<n for a,n in zip(action,grid.SIZES)))
+
+    def test_explicit_frozen_policy_and_export(self):
+        import json
+        from tennisrl.training import ppo,checkpoint,opponents
+        from tennisrl.policies import network,scripted
+        key=jax.random.key(14)
+        params=network.initialize(key,6,8)
+        with tempfile.TemporaryDirectory() as temp:
+            temp=Path(temp);src=temp/"full.npz";dst=temp/"inference.npz"
+            checkpoint.save(src,params,ppo.adam_init(params),network.bank_from(params,2),key,{"update":9})
+            checkpoint.export_policy(src,dst)
+            loaded,meta=checkpoint.load_policy(dst)
+            self.assertEqual(meta["artifact_type"],"inference_only")
+            for x,y in zip(jax.tree.leaves(params),jax.tree.leaves(loaded)):
+                np.testing.assert_array_equal(x,y)
+            mix=temp/"mix.json";mix.write_text(json.dumps({"column_distribution":{"safe":.25,"champion":.75}}))
+            names,bank,p,fingerprints=opponents.prepare([f"champion={dst}"],mix,params)
+            self.assertEqual(names[-1],"champion")
+            np.testing.assert_allclose(p,[.25,0,0,0,0,.75])
+            self.assertEqual(bank.w1.shape[0],1)
+            self.assertEqual(len(fingerprints["champion"]),64)
+
+    def test_value_calibration_metrics(self):
+        from tennisrl.evaluation.statistics import calibration_metrics
+        exact=calibration_metrics([0.0,1.0],[0,1])
+        self.assertEqual(exact["brier"],0.)
+        self.assertEqual(exact["calibration_error"],0.)
+        self.assertAlmostEqual(calibration_metrics([.5,.5],[0,1])["brier"],.25)

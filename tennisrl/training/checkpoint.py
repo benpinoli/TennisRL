@@ -52,3 +52,16 @@ def load(path):
 def load_policy(path):
     with np.load(path,allow_pickle=False) as archive:
         return _network(archive,"params_"),json.loads(str(archive["metadata"]))
+
+
+def export_policy(source,destination):
+    """Export inference-only NPZ; remove optimizer, RNG and history bank."""
+    params,metadata=load_policy(source)
+    metadata=dict(metadata,artifact_type="inference_only")
+    destination=Path(destination)
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    payload=_arrays("params_",params)
+    payload["metadata"]=np.asarray(json.dumps(metadata,sort_keys=True))
+    with destination.open("wb") as f:
+        np.savez_compressed(f,**payload)
+    return destination

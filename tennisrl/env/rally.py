@@ -59,9 +59,10 @@ def _travel_distance(time, projected_speed, body):
     return reverse_distance+v0*ramp+.5*body.acceleration*ramp**2+body.max_speed*jnp.maximum(0.,t-ramp)
 
 
-def _receiver_window(receiver_profile, fatigue, readiness):
+def _receiver_window(receiver_profile, fatigue, readiness, reaction_remaining=-1.):
     body=effective_body(receiver_profile.body,fatigue,receiver_profile.fatigue,jnp)
     reaction=body.reaction_time*(1-receiver_profile.anticipation)
+    reaction=jnp.where(reaction_remaining>=0,reaction_remaining,reaction)
     # Use stroke-specific preparation for the ordinarily appropriate stroke.
     # Position is supplied by the forecast/actual contact caller; here base
     # preparation sets a lower bound before selecting stroke at contact.
@@ -86,7 +87,7 @@ def _body_target(ball_xy,player_xy,radius,side,world):
     return _bound(target,jnp.zeros(2,ball_xy.dtype),side,world)[0]
 
 
-def forecast_intercept(launch,state,receiver,profile,world):
+def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.):
     """Predict legal intercept windows from the observable outgoing trajectory.
 
     This is a deterministic physics forecast, not a future opponent oracle.
@@ -96,9 +97,9 @@ def forecast_intercept(launch,state,receiver,profile,world):
     pos,vel=state.positions[receiver],state.velocities[receiver]
     fatigue=state.fatigue[receiver]
     impairment=effective_fatigue(fatigue,profile.fatigue,jnp)
-    body,wait,prep=_receiver_window(profile,fatigue,state.readiness[receiver])
+    body,wait,prep=_receiver_window(profile,fatigue,state.readiness[receiver],reaction_remaining)
     dt=world.dt*2
-    initial=Forecast(launch,jnp.float32(0),jnp.int32(0),jnp.bool_(False),
+    initial=Forecast(launch,jnp.float32(0),jnp.int32(initial_bounces),jnp.bool_(False),
                      jnp.bool_(False),pos,jnp.float32(0),jnp.float32(-1e9),jnp.int32(0))
 
     def cond(f):
@@ -120,7 +121,7 @@ def forecast_intercept(launch,state,receiver,profile,world):
         target=_body_target(ball[:2],drift,reach,side,world)
         kind=preferred_stroke(receiver,profile,ball,target,bounces)
         preparation=jnp.maximum(prep,profile.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
-        valid=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(reach>=0)&(t>=wait+preparation)
+        valid=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(reach>=0)&(t>=wait+jnp.maximum(0.,preparation-preparation_credit))
         margin=jnp.maximum(0.,travel)+reach*.80-dist
         # An earliest intercept has no timing margin. Prefer a comfortable
         # feasible window after accounting for turn/brake limits and height.
@@ -139,19 +140,20 @@ def forecast_intercept(launch,state,receiver,profile,world):
     return jax.lax.while_loop(cond,update,initial)
 
 
-def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key):
+def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
+                      initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.):
     receiver=1-hitter
     side=2*receiver-1
     rp=get_profile(profiles,receiver)
     hp=get_profile(profiles,hitter)
-    forecast=forecast_intercept(launch,state,receiver,rp,world)
+    forecast=forecast_intercept(launch,state,receiver,rp,world,initial_bounces,reaction_remaining,preparation_credit)
     uncertainty=rp.trajectory_sigma*(1+hp.deception)*(1+.35*effective_fatigue(state.fatigue[receiver],rp.fatigue,jnp)[2])
     target=forecast.target+jax.random.normal(key,(2,),dtype=launch.dtype)*uncertainty*world.noise_scale
     target,_=_bound(target,jnp.zeros(2,launch.dtype),side,world)
     recovery_target,_=_bound(recovery_target,jnp.zeros(2,launch.dtype),-side,world)
-    _,reaction_wait,base_prep=_receiver_window(rp,state.fatigue[receiver],state.readiness[receiver])
+    _,reaction_wait,base_prep=_receiver_window(rp,state.fatigue[receiver],state.readiness[receiver],reaction_remaining)
     initial=Exchange(launch,state.positions,state.velocities,state.fatigue,state.readiness,
-                     jnp.float32(0),jnp.float32(0),jnp.int32(0),jnp.bool_(False),jnp.int32(Reason.ACTIVE),
+                     jnp.float32(0),jnp.float32(preparation_credit),jnp.int32(initial_bounces),jnp.bool_(False),jnp.int32(Reason.ACTIVE),
                      jnp.zeros(3,launch.dtype),jnp.bool_(False),jnp.int32(0))
 
     def cond(e):
@@ -192,15 +194,23 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key):
         kind=preferred_stroke(receiver,rp,ball,rpos,bounces)
         impairment=effective_fatigue(rf,rp.fatigue,jnp)
         prep=jnp.maximum(base_prep,rp.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
-        contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+prep)&(readiness[receiver]<=0)&can_reach(rpos,ball[:3],rp.body,rf,jnp,rp.fatigue)
+        contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+jnp.maximum(0.,prep-preparation_credit))&(readiness[receiver]<=0)&can_reach(rpos,ball[:3],rp.body,rf,jnp,rp.fatigue)
         return Exchange(ball,e.positions.at[receiver].set(rpos).at[hitter].set(hpos),
                         e.velocities.at[receiver].set(rvel).at[hitter].set(hvel),
                         e.fatigue.at[receiver].set(rf).at[hitter].set(hf),
-                        readiness,t,jnp.maximum(0.,t-reaction_wait),bounces,contact,reason,landing,e.landed|landed,e.steps+1)
+                        readiness,t,preparation_credit+jnp.maximum(0.,t-reaction_wait),bounces,contact,reason,landing,e.landed|landed,e.steps+1)
 
     result=jax.lax.while_loop(cond,update,initial)
     timeout=(~result.contact)&(result.reason==int(Reason.ACTIVE))
     return result._replace(reason=jnp.where(timeout,int(Reason.FLIGHT_TIMEOUT),result.reason).astype(jnp.int32))
+
+
+def outcome(reason,bounces,hitter):
+    receiver=1-hitter
+    winner=jnp.where(reason==int(Reason.DOUBLE_BOUNCE),hitter,-1)
+    winner=jnp.where((reason==int(Reason.NET))&(bounces>0),hitter,winner)
+    winner=jnp.where((reason==int(Reason.OUT))|((reason==int(Reason.NET))&(bounces==0)),receiver,winner)
+    return winner.astype(jnp.int32)
 
 
 def _empty_info(state):
@@ -236,9 +246,7 @@ def _step_active(key,state,action,profiles,world):
         done=(reason!=int(Reason.ACTIVE))
         # A net event after one legal bounce is treated as a no-return win
         # in this version (advanced over-net spin-back rule is deferred).
-        winner=jnp.where(reason==int(Reason.DOUBLE_BOUNCE),hitter,-1)
-        winner=jnp.where((reason==int(Reason.NET))&(e.bounces>0),hitter,winner)
-        winner=jnp.where((reason==int(Reason.OUT))|((reason==int(Reason.NET))&(e.bounces==0)),receiver,winner)
+        winner=outcome(reason,e.bounces,hitter)
         next_state=RallyState(e.ball,e.positions,e.velocities,e.fatigue,e.readiness,
                               s.pressure,jnp.where(e.contact,receiver,hitter).astype(jnp.int32),
                               e.bounces,e.preparation_window,s.elapsed+e.time,s.shot_count,done,

@@ -1,0 +1,139 @@
+{
+  "measurement_source": "Rod Cross, Measurement of the speed and bounce of tennis courts, figures 3 and 4 (2010). https://www.physics.sydney.edu.au/~cross/PUBLICATIONS/52.%20SpeedAndBounce.pdf",
+  "surface_examples": {
+    "grass": {
+      "prior": {
+        "restitution": 0.6,
+        "friction": 0.35,
+        "tangential_retention": 0.9
+      },
+      "effective_fit": {
+        "restitution": 0.8004484304925285,
+        "friction": 0.4366542133184987,
+        "tangential_retention": 0.9281337719155702
+      },
+      "diagnostics": {
+        "success": true,
+        "cost": 0.0,
+        "rank": 3,
+        "n_parameters": 3,
+        "n_residuals": 6,
+        "condition_number": 3.449607623199748,
+        "linearized_covariance": null,
+        "at_bound": [
+          0,
+          0,
+          0
+        ],
+        "residual_rms": 2.792122037551214e-09,
+        "message": "`xtol` termination condition is satisfied.",
+        "independent_impacts": 1,
+        "uncertainty_note": "Too few independent impacts for meaningful parameter uncertainty."
+      },
+      "cases": [
+        {
+          "measured_speed": 21.707823474498774,
+          "prior_speed": 22.344740416088975,
+          "fitted_speed": 21.70782347349745,
+          "measured_spin_rpm": 2998.479127851308,
+          "prior_spin_rpm": 2135.8498345055878,
+          "fitted_spin_rpm": 2998.4791275201565
+        }
+      ]
+    },
+    "clay": {
+      "prior": {
+        "restitution": 0.76,
+        "friction": 0.65,
+        "tangential_retention": 0.78
+      },
+      "effective_fit": {
+        "restitution": 0.9137931034482758,
+        "friction": 0.6856317856317823,
+        "tangential_retention": 0.9798548850259685
+      },
+      "diagnostics": {
+        "success": true,
+        "cost": 0.0,
+        "rank": 3,
+        "n_parameters": 3,
+        "n_residuals": 6,
+        "condition_number": 3.65718069623587,
+        "linearized_covariance": null,
+        "at_bound": [
+          0,
+          0,
+          0
+        ],
+        "residual_rms": 1.7549260852554002e-13,
+        "message": "`gtol` termination condition is satisfied.",
+        "independent_impacts": 1,
+        "uncertainty_note": "Too few independent impacts for meaningful parameter uncertainty."
+      },
+      "cases": [
+        {
+          "measured_speed": 16.41590996564004,
+          "prior_speed": 14.06974055228496,
+          "fitted_speed": 16.415909965639983,
+          "measured_spin_rpm": 4230.338387382578,
+          "prior_spin_rpm": 3688.206291737052,
+          "fitted_spin_rpm": 4230.338387382557
+        }
+      ]
+    }
+  },
+  "synthetic_flight": {
+    "truth": {
+      "mass": 0.057,
+      "radius": 0.0335,
+      "drag": 0.64,
+      "lift_slope": 0.95,
+      "lift_limit": 0.35,
+      "spin_decay": 0.13,
+      "inertia_ratio": 0.6666666666666666
+    },
+    "fit": {
+      "mass": 0.057,
+      "radius": 0.0335,
+      "drag": 0.639999999996276,
+      "lift_slope": 0.9499999999464905,
+      "lift_limit": 0.35,
+      "spin_decay": 0.130000000009059,
+      "inertia_ratio": 0.6666666666666666
+    },
+    "diagnostics": {
+      "success": true,
+      "cost": 0.0,
+      "rank": 3,
+      "n_parameters": 3,
+      "n_residuals": 378,
+      "condition_number": 6.114906837843493,
+      "linearized_covariance": [
+        [
+          1.3461066324474364e-23,
+          -2.6465333465876465e-25,
+          7.1415960553505855e-25
+        ],
+        [
+          -2.6465333465876446e-25,
+          1.3790632935998264e-22,
+          8.743475977657688e-23
+        ],
+        [
+          7.141596055350588e-25,
+          8.743475977657684e-23,
+          4.823155611628378e-22
+        ]
+      ],
+      "at_bound": [
+        0,
+        0,
+        0
+      ],
+      "residual_rms": 1.3961992964973074e-09,
+      "message": "`xtol` termination condition is satisfied.",
+      "independent_trajectories": 3
+    }
+  },
+  "warning": "Fitted examples are in-sample spot checks. No held-out empirical validation; do not replace priors universally based on two impacts."
+}

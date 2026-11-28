@@ -15,7 +15,7 @@ The simulator must distinguish what players normally choose to do, what they can
 Test whether realistic strategies emerge from competition without rewarding specific tactical patterns.
 
 - Three-dimensional ball flight with drag, spin, wind, bounce and net events.
-- Initialize directly from a feasible rally contact state; no serving or preceding match history required.
+- Initialize directly from a feasible rally contact or airborne state; no serving or preceding match history required.
 - Acceleration-limited two-dimensional player locomotion and time-dependent reachability.
 - Conditional stochastic stroke execution; intended action differs from realized action.
 - At least ten synthetic player archetypes sampled from continuous capability distributions.
@@ -46,6 +46,8 @@ flowchart TD
 - [State-space rally environment and fatigue model](docs/rally-state.md)
 - [Competitive PPO, historical self-play and tactical evaluation](docs/training.md)
 - [Measurements and calibration pathway](docs/calibration.md)
+- [Complete parameter ledger](docs/parameter-ledger.md)
+- [Reproducible synthetic results](results/README.md) and [inference-only models](artifacts/README.md)
 - [First sprint and acceptance criteria](docs/first-sprint.md)
 - [Research references and data sources](docs/references.md)
 
@@ -70,8 +72,15 @@ python -m tools.benchmark_physics --batch 1024 --repeats 5
 python -m tools.benchmark_rally --batch 128 --policy-a safe --policy-b adaptive
 python -m tools.train --updates 100 --batch 128 --out runs/pilot
 python -m tools.counterfactual --snapshot examples/contact_snapshot.json
+python -m tools.counterfactual --inflight examples/inflight_snapshot.json
 ```
+
+## Synthetic research example
+
+![Fatigue sensitivity from the same simulated state](results/figures/fatigue.svg)
+
+These are model-conditioned synthetic results, not empirical coaching recommendations.
 
 ## Status
 
-Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. A preliminary reward-only CPU pilot and held-out cross-play are complete; see [training results](docs/training.md). Learned policies have not been calibrated to professional players or validated in real-world play. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
+Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. Four CPU training experiments and multiple held-out cross-play studies are complete; see [results](results/README.md). Learned policies have not been calibrated to professional players or validated in real-world play. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.

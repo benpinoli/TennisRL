@@ -55,3 +55,28 @@ def paired_action_difference(winners_a,winners_b,hitter,seed=0,n_bootstrap=2000)
     draws=diff[rng.integers(0,len(diff),(n_bootstrap,len(diff)))].mean(axis=1)
     return dict(difference=float(diff.mean()),ci95=np.quantile(draws,[.025,.975]).tolist(),
                 jointly_decided=len(diff))
+
+
+def calibration_metrics(probabilities,outcomes,bins=10):
+    """Binary point-win probability diagnostics on held-out outcomes."""
+    p=np.asarray(probabilities,float);y=np.asarray(outcomes,float)
+    if p.shape!=y.shape or p.ndim!=1 or not len(p) or not np.all(np.isfinite(p)) or not np.all(np.isin(y,[0,1])):
+        raise ValueError("aligned finite probabilities and binary outcomes required")
+    p=np.clip(p,0,1)
+    q=np.clip(p,1e-7,1-1e-7)
+    brier=float(np.mean((p-y)**2))
+    log_loss=float(-np.mean(y*np.log(q)+(1-y)*np.log1p(-q)))
+    edges=np.linspace(0,1,bins+1);groups=[];ece=0.
+    indices=np.minimum(bins-1,np.searchsorted(edges,p,side="right")-1)
+    for i in range(bins):
+        selected=indices==i;n=int(selected.sum())
+        if n:
+            pred=float(p[selected].mean());actual=float(y[selected].mean())
+            ece+=n/len(p)*abs(pred-actual)
+            groups.append(dict(lower=float(edges[i]),upper=float(edges[i+1]),count=n,
+                               prediction=pred,observed=actual))
+    base=float(y.mean())
+    return dict(brier=brier,log_loss=log_loss,calibration_error=float(ece),count=len(p),
+                observed_win_rate=base,mean_prediction=float(p.mean()),
+                brier_constant_half=float(np.mean((.5-y)**2)),
+                brier_oracle_marginal=float(np.mean((base-y)**2)),bins=groups)

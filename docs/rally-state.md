@@ -1,6 +1,6 @@
 # State-space tennis (no serving dependency)
 
-The research unit is now a **rally initialized directly at a feasible racket-contact state**. Starting a point does not require the preceding shot history, set score, or serving policy. The initial distribution is synthetic and deliberately diverse; it is not intended to replicate the distribution of observed professional rallies. Eventually fit it to authorized tracking data or use a specific tracked snapshot for paired counterfactuals.
+The research unit is now a **rally initialized directly at a feasible racket-contact state or still-live airborne state**. Starting a point does not require the preceding shot history, set score, or serving policy. The initial distribution is synthetic and deliberately diverse; it is not intended to replicate the distribution of observed professional rallies. Eventually fit it to authorized tracking data or use a specific tracked snapshot for paired counterfactuals.
 
 ## World and Markov state
 
@@ -9,6 +9,10 @@ The research unit is now a **rally initialized directly at a feasible racket-con
 - Dynamic state at the decision boundary: 9-dimensional incoming ball state (position, translational velocity, angular velocity), both players' court positions and velocities, four fatigue dimensions per player, recovery readiness, available preparation window, pressure context, current hitter, incoming bounce count, elapsed point time and terminal/truncation fields.
 
 The simulator advances only from this state plus the current intended shot, explicit random key, profiles and world. No hidden previous point history enters the transition. Fatigue and leverage are independently initializable from any physically valid snapshot; elapsed time and shot count track the current simulation episode only. For example a counterfactual on a player after two hours can directly set fatigue without simulating earlier points. If a later model needs unobserved effects of history, expose them as latent state variables and estimate their posterior rather than implicitly depending on episode history.
+
+### Entry between contacts
+
+`FlightSnapshot` represents the ball while airborne, including after one legal bounce. It contains both players' position, velocity, fatigue and readiness, the last hitter, bounce count, remaining reaction delay, accumulated preparation and scheduled recovery target. `advance_from_flight` advances that state to the next contact or terminal outcome without reapplying the previous stroke workload or fabricating past shots. See `examples/inflight_snapshot.json` and run `python -m tools.counterfactual --inflight examples/inflight_snapshot.json`. The acquisition pipeline should estimate these contextual variables if they are not observed.
 
 ## Fatigue
 

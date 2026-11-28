@@ -1,0 +1,911 @@
+[
+  {
+    "run": "pilot_seed7",
+    "config": {
+      "batch": 256,
+      "dt": 0.008333333333333333,
+      "entropy": 0.012,
+      "epochs": 4,
+      "hidden": 96,
+      "historical_fraction": 0.4,
+      "history_interval": 25,
+      "history_size": 8,
+      "horizon": 24,
+      "learning_rate": 0.0008,
+      "log_every": 25,
+      "noise": 1.0,
+      "obs_dim": 95,
+      "out": "runs/pilot_seed7",
+      "population": 88,
+      "resume": null,
+      "save_every": 50,
+      "seed": 7,
+      "self_play_start": 175,
+      "updates": 500
+    },
+    "completed_updates": 500,
+    "cumulative_points": 128000,
+    "cumulative_shots": 220122,
+    "total_update_seconds": 608.6513351920039,
+    "unresolved": 2,
+    "terminal_reasons": {
+      "0": 0,
+      "1": 9785,
+      "2": 8581,
+      "3": 10784,
+      "4": 98848,
+      "5": 0,
+      "6": 2,
+      "7": 0
+    },
+    "recent_learner_choice_counts": [
+      [
+        1,
+        5148,
+        12,
+        1
+      ],
+      [
+        0,
+        2534,
+        4,
+        2594,
+        30
+      ],
+      [
+        4771,
+        373,
+        6,
+        12
+      ],
+      [
+        9,
+        74,
+        1886,
+        35,
+        3137,
+        21
+      ],
+      [
+        5132,
+        26,
+        1,
+        3,
+        0
+      ],
+      [
+        5108,
+        29,
+        14,
+        11
+      ],
+      [
+        5,
+        5157,
+        0
+      ]
+    ],
+    "windows": [
+      {
+        "first_update": 1,
+        "last_update": 25,
+        "cumulative_shots": 10768,
+        "points": 6400,
+        "training_win_rate": 0.42109375,
+        "mean_entropy": 1.255555830001831,
+        "attempts_per_second": 329.92106848037525,
+        "mean_rally": 1.6825
+      },
+      {
+        "first_update": 26,
+        "last_update": 50,
+        "cumulative_shots": 22889,
+        "points": 6400,
+        "training_win_rate": 0.499375,
+        "mean_entropy": 0.7287939190864563,
+        "attempts_per_second": 376.28702155306144,
+        "mean_rally": 1.89390625
+      },
+      {
+        "first_update": 51,
+        "last_update": 75,
+        "cumulative_shots": 35541,
+        "points": 6400,
+        "training_win_rate": 0.52875,
+        "mean_entropy": 0.5385459887981415,
+        "attempts_per_second": 347.0298019106688,
+        "mean_rally": 1.976875
+      },
+      {
+        "first_update": 76,
+        "last_update": 100,
+        "cumulative_shots": 47673,
+        "points": 6400,
+        "training_win_rate": 0.522734681372549,
+        "mean_entropy": 0.2778172063827515,
+        "attempts_per_second": 361.94141361761456,
+        "mean_rally": 1.895625
+      },
+      {
+        "first_update": 101,
+        "last_update": 125,
+        "cumulative_shots": 59859,
+        "points": 6400,
+        "training_win_rate": 0.531875,
+        "mean_entropy": 0.2000097566843033,
+        "attempts_per_second": 284.2507834904534,
+        "mean_rally": 1.9040625
+      },
+      {
+        "first_update": 126,
+        "last_update": 150,
+        "cumulative_shots": 71864,
+        "points": 6400,
+        "training_win_rate": 0.5475765931372549,
+        "mean_entropy": 0.23799723267555237,
+        "attempts_per_second": 294.35505344192296,
+        "mean_rally": 1.87578125
+      },
+      {
+        "first_update": 151,
+        "last_update": 175,
+        "cumulative_shots": 82852,
+        "points": 6400,
+        "training_win_rate": 0.5559375,
+        "mean_entropy": 0.19259562253952026,
+        "attempts_per_second": 338.5764315373383,
+        "mean_rally": 1.716875
+      },
+      {
+        "first_update": 176,
+        "last_update": 200,
+        "cumulative_shots": 93990,
+        "points": 6400,
+        "training_win_rate": 0.571875,
+        "mean_entropy": 0.11425361841917038,
+        "attempts_per_second": 410.1887705434545,
+        "mean_rally": 1.7403125
+      },
+      {
+        "first_update": 201,
+        "last_update": 225,
+        "cumulative_shots": 104962,
+        "points": 6400,
+        "training_win_rate": 0.5740625,
+        "mean_entropy": 0.07842333644628524,
+        "attempts_per_second": 415.9332062996202,
+        "mean_rally": 1.714375
+      },
+      {
+        "first_update": 226,
+        "last_update": 250,
+        "cumulative_shots": 115767,
+        "points": 6400,
+        "training_win_rate": 0.5646875,
+        "mean_entropy": 0.07706580013036728,
+        "attempts_per_second": 427.2283054850899,
+        "mean_rally": 1.68828125
+      },
+      {
+        "first_update": 251,
+        "last_update": 275,
+        "cumulative_shots": 126449,
+        "points": 6400,
+        "training_win_rate": 0.57171875,
+        "mean_entropy": 0.059697978496551514,
+        "attempts_per_second": 313.61635393852663,
+        "mean_rally": 1.6690625
+      },
+      {
+        "first_update": 276,
+        "last_update": 300,
+        "cumulative_shots": 137093,
+        "points": 6400,
+        "training_win_rate": 0.57390625,
+        "mean_entropy": 0.046275808662176135,
+        "attempts_per_second": 383.0065944539352,
+        "mean_rally": 1.663125
+      },
+      {
+        "first_update": 301,
+        "last_update": 325,
+        "cumulative_shots": 147590,
+        "points": 6400,
+        "training_win_rate": 0.57234375,
+        "mean_entropy": 0.040620914697647094,
+        "attempts_per_second": 402.43872756085204,
+        "mean_rally": 1.64015625
+      },
+      {
+        "first_update": 326,
+        "last_update": 350,
+        "cumulative_shots": 157987,
+        "points": 6400,
+        "training_win_rate": 0.5634375,
+        "mean_entropy": 0.04438690163195133,
+        "attempts_per_second": 426.3217275090572,
+        "mean_rally": 1.62453125
+      },
+      {
+        "first_update": 351,
+        "last_update": 375,
+        "cumulative_shots": 168395,
+        "points": 6400,
+        "training_win_rate": 0.55453125,
+        "mean_entropy": 0.04049254149198532,
+        "attempts_per_second": 387.00377578334087,
+        "mean_rally": 1.62625
+      },
+      {
+        "first_update": 376,
+        "last_update": 400,
+        "cumulative_shots": 178763,
+        "points": 6400,
+        "training_win_rate": 0.56234375,
+        "mean_entropy": 0.035595986247062686,
+        "attempts_per_second": 373.39779629862886,
+        "mean_rally": 1.62
+      },
+      {
+        "first_update": 401,
+        "last_update": 425,
+        "cumulative_shots": 189127,
+        "points": 6400,
+        "training_win_rate": 0.5603125,
+        "mean_entropy": 0.0347016341984272,
+        "attempts_per_second": 349.6821186898209,
+        "mean_rally": 1.619375
+      },
+      {
+        "first_update": 426,
+        "last_update": 450,
+        "cumulative_shots": 199510,
+        "points": 6400,
+        "training_win_rate": 0.5584375,
+        "mean_entropy": 0.05572614163160324,
+        "attempts_per_second": 392.3283359658442,
+        "mean_rally": 1.62234375
+      },
+      {
+        "first_update": 451,
+        "last_update": 475,
+        "cumulative_shots": 209762,
+        "points": 6400,
+        "training_win_rate": 0.56265625,
+        "mean_entropy": 0.059746799021959306,
+        "attempts_per_second": 379.9106424940329,
+        "mean_rally": 1.601875
+      },
+      {
+        "first_update": 476,
+        "last_update": 500,
+        "cumulative_shots": 220122,
+        "points": 6400,
+        "training_win_rate": 0.5440625,
+        "mean_entropy": 0.1701793196797371,
+        "attempts_per_second": 359.4660912740691,
+        "mean_rally": 1.61875
+      }
+    ],
+    "scope": "Synthetic training statistics, opponent distributions vary over training."
+  },
+  {
+    "run": "robust_seed19",
+    "config": {
+      "batch": 192,
+      "compact_factor": 3,
+      "controller": "margin",
+      "dt": 0.008333333333333333,
+      "entropy": 0.06,
+      "epochs": 4,
+      "hidden": 96,
+      "historical_fraction": 0.4,
+      "history_interval": 20,
+      "history_size": 8,
+      "horizon": 24,
+      "learning_rate": 0.00045,
+      "log_every": 20,
+      "noise": 1.0,
+      "obs_dim": 95,
+      "out": "runs/robust_seed19",
+      "population": 88,
+      "randomize_world": true,
+      "resume": null,
+      "save_every": 40,
+      "seed": 19,
+      "self_play_start": 120,
+      "updates": 320
+    },
+    "completed_updates": 320,
+    "cumulative_points": 61440,
+    "cumulative_shots": 127421,
+    "total_update_seconds": 584.2319045149952,
+    "unresolved": 15,
+    "terminal_reasons": {
+      "0": 0,
+      "1": 6474,
+      "2": 5655,
+      "3": 6816,
+      "4": 42480,
+      "5": 0,
+      "6": 15,
+      "7": 0
+    },
+    "recent_learner_choice_counts": [
+      [
+        0,
+        1,
+        4988,
+        83
+      ],
+      [
+        5,
+        5005,
+        16,
+        42,
+        4
+      ],
+      [
+        18,
+        503,
+        4462,
+        89
+      ],
+      [
+        9,
+        4,
+        5046,
+        1,
+        2,
+        10
+      ],
+      [
+        5069,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        12,
+        28,
+        4841,
+        191
+      ],
+      [
+        3,
+        5062,
+        7
+      ]
+    ],
+    "windows": [
+      {
+        "first_update": 1,
+        "last_update": 25,
+        "cumulative_shots": 8997,
+        "points": 4800,
+        "training_win_rate": 0.3639583333333333,
+        "mean_entropy": 1.3395748615264893,
+        "attempts_per_second": 206.55697907581694,
+        "mean_rally": 1.874375
+      },
+      {
+        "first_update": 26,
+        "last_update": 50,
+        "cumulative_shots": 18897,
+        "points": 4800,
+        "training_win_rate": 0.4779155299898962,
+        "mean_entropy": 0.9022380137443542,
+        "attempts_per_second": 240.29216882476953,
+        "mean_rally": 2.0625000000000004
+      },
+      {
+        "first_update": 51,
+        "last_update": 75,
+        "cumulative_shots": 28557,
+        "points": 4800,
+        "training_win_rate": 0.525101439790576,
+        "mean_entropy": 0.44027163863182067,
+        "attempts_per_second": 217.6683172405366,
+        "mean_rally": 2.0125
+      },
+      {
+        "first_update": 76,
+        "last_update": 100,
+        "cumulative_shots": 38319,
+        "points": 4800,
+        "training_win_rate": 0.5266830279232112,
+        "mean_entropy": 0.26683917224407194,
+        "attempts_per_second": 221.45555713831928,
+        "mean_rally": 2.03375
+      },
+      {
+        "first_update": 101,
+        "last_update": 125,
+        "cumulative_shots": 48007,
+        "points": 4800,
+        "training_win_rate": 0.5345833333333334,
+        "mean_entropy": 0.25206631362438203,
+        "attempts_per_second": 161.24248789802684,
+        "mean_rally": 2.0183333333333335
+      },
+      {
+        "first_update": 126,
+        "last_update": 150,
+        "cumulative_shots": 58055,
+        "points": 4800,
+        "training_win_rate": 0.5433333333333333,
+        "mean_entropy": 0.2851955044269562,
+        "attempts_per_second": 223.30237477929066,
+        "mean_rally": 2.0933333333333333
+      },
+      {
+        "first_update": 151,
+        "last_update": 175,
+        "cumulative_shots": 67983,
+        "points": 4800,
+        "training_win_rate": 0.5396956806282722,
+        "mean_entropy": 0.1905389928817749,
+        "attempts_per_second": 226.95741433301578,
+        "mean_rally": 2.0683333333333334
+      },
+      {
+        "first_update": 176,
+        "last_update": 200,
+        "cumulative_shots": 78173,
+        "points": 4800,
+        "training_win_rate": 0.5433333333333333,
+        "mean_entropy": 0.16702761054039,
+        "attempts_per_second": 250.4753859672561,
+        "mean_rally": 2.122916666666667
+      },
+      {
+        "first_update": 201,
+        "last_update": 225,
+        "cumulative_shots": 88619,
+        "points": 4800,
+        "training_win_rate": 0.5302083333333334,
+        "mean_entropy": 0.12033594131469727,
+        "attempts_per_second": 299.06203174652427,
+        "mean_rally": 2.1762500000000005
+      },
+      {
+        "first_update": 226,
+        "last_update": 250,
+        "cumulative_shots": 98886,
+        "points": 4800,
+        "training_win_rate": 0.5333552631578948,
+        "mean_entropy": 0.15019299685955048,
+        "attempts_per_second": 264.4687766978658,
+        "mean_rally": 2.1389583333333335
+      },
+      {
+        "first_update": 251,
+        "last_update": 275,
+        "cumulative_shots": 109066,
+        "points": 4800,
+        "training_win_rate": 0.5230322862129144,
+        "mean_entropy": 0.15075531363487243,
+        "attempts_per_second": 215.01500715500995,
+        "mean_rally": 2.1208333333333336
+      },
+      {
+        "first_update": 276,
+        "last_update": 300,
+        "cumulative_shots": 119190,
+        "points": 4800,
+        "training_win_rate": 0.5340783158813264,
+        "mean_entropy": 0.13695799201726913,
+        "attempts_per_second": 205.32346009442824,
+        "mean_rally": 2.1091666666666664
+      },
+      {
+        "first_update": 301,
+        "last_update": 320,
+        "cumulative_shots": 127421,
+        "points": 3840,
+        "training_win_rate": 0.533233802356021,
+        "mean_entropy": 0.1288828194141388,
+        "attempts_per_second": 161.06438301117004,
+        "mean_rally": 2.1434895833333334
+      }
+    ],
+    "scope": "Synthetic training statistics, opponent distributions vary over training."
+  },
+  {
+    "run": "coverage_seed23",
+    "config": {
+      "batch": 192,
+      "compact_factor": 3,
+      "controller": "margin",
+      "coverage": true,
+      "dt": 0.008333333333333333,
+      "entropy": 0.075,
+      "epochs": 4,
+      "fatigue_response_spread": 0.18,
+      "hidden": 96,
+      "historical_fraction": 0.45,
+      "history_interval": 20,
+      "history_size": 8,
+      "horizon": 24,
+      "learning_rate": 0.0004,
+      "log_every": 25,
+      "noise": 1.0,
+      "obs_dim": 95,
+      "out": "runs/coverage_seed23",
+      "population": 110,
+      "randomize_world": true,
+      "resume": null,
+      "save_every": 50,
+      "seed": 23,
+      "self_play_start": 120,
+      "updates": 300
+    },
+    "completed_updates": 300,
+    "cumulative_points": 57600,
+    "cumulative_shots": 109837,
+    "total_update_seconds": 725.5734040440016,
+    "unresolved": 51,
+    "terminal_reasons": {
+      "0": 0,
+      "1": 5672,
+      "2": 4979,
+      "3": 6304,
+      "4": 40594,
+      "5": 1,
+      "6": 50,
+      "7": 0
+    },
+    "recent_learner_choice_counts": [
+      [
+        0,
+        3,
+        4645,
+        2
+      ],
+      [
+        5,
+        17,
+        7,
+        4619,
+        2
+      ],
+      [
+        91,
+        3222,
+        1152,
+        185
+      ],
+      [
+        156,
+        3239,
+        1124,
+        9,
+        27,
+        95
+      ],
+      [
+        4642,
+        3,
+        0,
+        3,
+        2
+      ],
+      [
+        11,
+        66,
+        661,
+        3912
+      ],
+      [
+        53,
+        4591,
+        6
+      ]
+    ],
+    "windows": [
+      {
+        "first_update": 1,
+        "last_update": 25,
+        "cumulative_shots": 7707,
+        "points": 4800,
+        "training_win_rate": 0.38375,
+        "mean_entropy": 1.3264430046081543,
+        "attempts_per_second": 127.5426054776577,
+        "mean_rally": 1.605625
+      },
+      {
+        "first_update": 26,
+        "last_update": 50,
+        "cumulative_shots": 16481,
+        "points": 4800,
+        "training_win_rate": 0.4706249999999999,
+        "mean_entropy": 0.9491922688484192,
+        "attempts_per_second": 188.72817450159613,
+        "mean_rally": 1.8279166666666666
+      },
+      {
+        "first_update": 51,
+        "last_update": 75,
+        "cumulative_shots": 25309,
+        "points": 4800,
+        "training_win_rate": 0.49666666666666665,
+        "mean_entropy": 0.7289743661880493,
+        "attempts_per_second": 191.28407296996448,
+        "mean_rally": 1.8391666666666666
+      },
+      {
+        "first_update": 76,
+        "last_update": 100,
+        "cumulative_shots": 34537,
+        "points": 4800,
+        "training_win_rate": 0.5250164186644621,
+        "mean_entropy": 0.5285291600227356,
+        "attempts_per_second": 146.94432948563704,
+        "mean_rally": 1.9225000000000003
+      },
+      {
+        "first_update": 101,
+        "last_update": 125,
+        "cumulative_shots": 43762,
+        "points": 4800,
+        "training_win_rate": 0.5367722148594289,
+        "mean_entropy": 0.39864032983779907,
+        "attempts_per_second": 160.57350962597178,
+        "mean_rally": 1.921875
+      },
+      {
+        "first_update": 126,
+        "last_update": 150,
+        "cumulative_shots": 53262,
+        "points": 4800,
+        "training_win_rate": 0.5416121406264351,
+        "mean_entropy": 0.38547133684158325,
+        "attempts_per_second": 146.9523588407096,
+        "mean_rally": 1.9791666666666665
+      },
+      {
+        "first_update": 151,
+        "last_update": 175,
+        "cumulative_shots": 62493,
+        "points": 4800,
+        "training_win_rate": 0.5443837260034905,
+        "mean_entropy": 0.30183918833732604,
+        "attempts_per_second": 165.38727106181713,
+        "mean_rally": 1.923125
+      },
+      {
+        "first_update": 176,
+        "last_update": 200,
+        "cumulative_shots": 71822,
+        "points": 4800,
+        "training_win_rate": 0.5298178446771379,
+        "mean_entropy": 0.2496106481552124,
+        "attempts_per_second": 125.7386395632839,
+        "mean_rally": 1.9435416666666665
+      },
+      {
+        "first_update": 201,
+        "last_update": 225,
+        "cumulative_shots": 81660,
+        "points": 4800,
+        "training_win_rate": 0.5311791012216405,
+        "mean_entropy": 0.1947019749879837,
+        "attempts_per_second": 121.77568213883012,
+        "mean_rally": 2.0495833333333335
+      },
+      {
+        "first_update": 226,
+        "last_update": 250,
+        "cumulative_shots": 91000,
+        "points": 4800,
+        "training_win_rate": 0.533666012216405,
+        "mean_entropy": 0.20980956494808198,
+        "attempts_per_second": 155.41467401424808,
+        "mean_rally": 1.9458333333333335
+      },
+      {
+        "first_update": 251,
+        "last_update": 275,
+        "cumulative_shots": 100442,
+        "points": 4800,
+        "training_win_rate": 0.5340085078534031,
+        "mean_entropy": 0.2953214430809021,
+        "attempts_per_second": 153.60384889148304,
+        "mean_rally": 1.967083333333333
+      },
+      {
+        "first_update": 276,
+        "last_update": 300,
+        "cumulative_shots": 109837,
+        "points": 4800,
+        "training_win_rate": 0.5333911431064573,
+        "mean_entropy": 0.3087339246273041,
+        "attempts_per_second": 170.05848060666784,
+        "mean_rally": 1.9572916666666669
+      }
+    ],
+    "scope": "Synthetic training statistics, opponent distributions vary over training."
+  },
+  {
+    "run": "response_seed31",
+    "config": {
+      "base_mixture": {
+        "adaptive": 0.0,
+        "angle": 0.0,
+        "deep": 0.0,
+        "historical_stage": 1.0,
+        "random": 0.0,
+        "safe": 0.0
+      },
+      "batch": 192,
+      "compact_factor": 3,
+      "controller": "margin",
+      "coverage": true,
+      "dt": 0.008333333333333333,
+      "entropy": 0.065,
+      "epochs": 4,
+      "fatigue_response_spread": 0.18,
+      "frozen_fingerprints": {
+        "historical_stage": "aae3e6d843af7506adb0ad3690e365214a4d41b8d99e81a9307e6f24408e3830"
+      },
+      "frozen_model": [
+        "historical_stage=runs/pilot_seed7/checkpoint_00500.npz"
+      ],
+      "hidden": 96,
+      "historical_fraction": 0.0,
+      "history_interval": 20,
+      "history_size": 3,
+      "horizon": 24,
+      "initialize_from": null,
+      "learning_rate": 0.0004,
+      "log_every": 20,
+      "noise": 1.0,
+      "obs_dim": 95,
+      "opponent_mixture": "runs/response_mixture.json",
+      "out": "runs/response_seed31",
+      "population": 88,
+      "randomize_world": true,
+      "resume": null,
+      "save_every": 40,
+      "seed": 31,
+      "self_play_start": 1000,
+      "updates": 160
+    },
+    "completed_updates": 160,
+    "cumulative_points": 30720,
+    "cumulative_shots": 58218,
+    "total_update_seconds": 400.9922171030016,
+    "unresolved": 32,
+    "terminal_reasons": {
+      "0": 0,
+      "1": 3185,
+      "2": 2947,
+      "3": 4309,
+      "4": 20247,
+      "5": 0,
+      "6": 32,
+      "7": 0
+    },
+    "recent_learner_choice_counts": [
+      [
+        2,
+        45,
+        4611,
+        10
+      ],
+      [
+        7,
+        4396,
+        177,
+        35,
+        53
+      ],
+      [
+        108,
+        4273,
+        231,
+        56
+      ],
+      [
+        208,
+        78,
+        3586,
+        12,
+        526,
+        258
+      ],
+      [
+        4582,
+        56,
+        2,
+        22,
+        6
+      ],
+      [
+        154,
+        588,
+        908,
+        3018
+      ],
+      [
+        7,
+        4651,
+        10
+      ]
+    ],
+    "windows": [
+      {
+        "first_update": 1,
+        "last_update": 25,
+        "cumulative_shots": 8000,
+        "points": 4800,
+        "training_win_rate": 0.398125,
+        "mean_entropy": 1.3824676847457886,
+        "attempts_per_second": 155.89643621513494,
+        "mean_rally": 1.6666666666666665
+      },
+      {
+        "first_update": 26,
+        "last_update": 50,
+        "cumulative_shots": 17302,
+        "points": 4800,
+        "training_win_rate": 0.4345375218150088,
+        "mean_entropy": 1.0925763034820557,
+        "attempts_per_second": 201.3921278293876,
+        "mean_rally": 1.9379166666666665
+      },
+      {
+        "first_update": 51,
+        "last_update": 75,
+        "cumulative_shots": 26623,
+        "points": 4800,
+        "training_win_rate": 0.48311954624781855,
+        "mean_entropy": 0.9007122397422791,
+        "attempts_per_second": 147.9517402602835,
+        "mean_rally": 1.941875
+      },
+      {
+        "first_update": 76,
+        "last_update": 100,
+        "cumulative_shots": 35412,
+        "points": 4800,
+        "training_win_rate": 0.4951068935427575,
+        "mean_entropy": 0.6668882536888122,
+        "attempts_per_second": 112.98101862933896,
+        "mean_rally": 1.8310416666666667
+      },
+      {
+        "first_update": 101,
+        "last_update": 125,
+        "cumulative_shots": 44752,
+        "points": 4800,
+        "training_win_rate": 0.5288832093322311,
+        "mean_entropy": 0.46836220145225527,
+        "attempts_per_second": 129.92392610759933,
+        "mean_rally": 1.945833333333333
+      },
+      {
+        "first_update": 126,
+        "last_update": 150,
+        "cumulative_shots": 54357,
+        "points": 4800,
+        "training_win_rate": 0.5459851772756499,
+        "mean_entropy": 0.40952248811721803,
+        "attempts_per_second": 144.62112550711993,
+        "mean_rally": 2.0010416666666666
+      },
+      {
+        "first_update": 151,
+        "last_update": 160,
+        "cumulative_shots": 58218,
+        "points": 1920,
+        "training_win_rate": 0.5620337041884816,
+        "mean_entropy": 0.3504952281713486,
+        "attempts_per_second": 158.28726309669835,
+        "mean_rally": 2.0109375
+      }
+    ],
+    "scope": "Synthetic training statistics, opponent distributions vary over training."
+  }
+]

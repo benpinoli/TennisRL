@@ -68,3 +68,7 @@ Do not keep every training transition: 1 billion shots at even 512 bytes each is
 4. Update throughput estimates from measurements using the calculator; expand to historical opponents and population training only if progress is real.
 
 The binding constraint is likely research engineering and calibration, not raw accelerator capacity. Expect approximately 1–2 months to establish a pilot, 3–4 months for a convincing synthetic self-play study, and 9–12+ months for serious personalized predictive results if funding, data and collaboration are secured. Real-world prescriptive validation is a separate prospective experiment and may require longer.
+
+## First measured local pilots (November 28, 2026)
+
+Four CPU-only experiments generated a combined 515,598 attempted shots across 277,760 independently initialized points. Full rally simulation includes both players, inverse aim, stochastic execution, observation, policy inference and PPO updates. The separate ball-only microbenchmark reached approximately 3,335 physics shots/s at batch 1,024. These are **not GPU measurements** and the training configurations differ, including randomized physics and broader starting states. See [training summary](../results/training_summary.json) for measured per-run durations and blocks. BYU GPU throughput remains the next compute benchmark; the original billion-shot budget stays a conditional planning scenario.

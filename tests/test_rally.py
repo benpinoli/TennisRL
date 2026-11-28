@@ -111,3 +111,31 @@ class RallyTests(unittest.TestCase):
         np.testing.assert_array_equal(obs,observe(changed,self.profiles,s.hitter))
         self.assertFalse(np.array_equal(observe(s,self.profiles,s.hitter,oracle=True),
                                         observe(changed,self.profiles,s.hitter,oracle=True)))
+
+    def test_arbitrary_inflight_snapshot(self):
+        from tennisrl.env.inflight import make_flight_snapshot,advance_from_flight
+        from tennisrl.env.state import validate_state
+        from tennisrl.physics import make_state
+        # An observed ball already on receiver's half after one legal bounce.
+        snap=make_flight_snapshot(make_state([6.,0.,1.0],[9.,0.,2.],[0,2000,0]),
+            [[-9.,0.],[7.8,0.]],[[0.,0.],[0.,0.]],[[.4,.3,.2,.5],[.3,.4,.2,.6]],
+            0,1,0.,.25,[-9.,0.],world=self.world)
+        result,details=advance_from_flight(jax.random.key(0),snap,self.profiles,self.world)
+        self.assertTrue(details.contact)
+        self.assertFalse(result.done)
+        self.assertEqual(int(result.hitter),1)
+        self.assertEqual(int(result.incoming_bounces),1)
+        self.assertEqual(int(result.shot_count),0)
+        validate_state(result,self.profiles,self.world)
+        self.assertGreater(float(result.elapsed),0.)
+
+    def test_broader_state_coverage(self):
+        from tennisrl.env.state import sample_state,validate_state
+        f=jax.jit(lambda k:sample_state(k,self.profiles,self.world,coverage=1))
+        heights=[]
+        for i in range(32):
+            s=f(jax.random.key(i))
+            validate_state(s,self.profiles,self.world)
+            heights.append(float(s.ball[2]))
+        self.assertLess(min(heights),.75)
+        self.assertGreater(max(heights),2.1)

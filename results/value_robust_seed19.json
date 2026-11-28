@@ -1,0 +1,67 @@
+{
+  "stats": {
+    "brier": 0.18893907408960106,
+    "log_loss": 0.5565169682408908,
+    "calibration_error": 0.04845225694589316,
+    "count": 512,
+    "observed_win_rate": 0.7109375,
+    "mean_prediction": 0.7409044031519443,
+    "brier_constant_half": 0.25,
+    "brier_oracle_marginal": 0.20550537109375,
+    "bins": [
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 20,
+        "prediction": 0.48056613802909853,
+        "observed": 0.6
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6000000000000001,
+        "count": 64,
+        "prediction": 0.556576307862997,
+        "observed": 0.53125
+      },
+      {
+        "lower": 0.6000000000000001,
+        "upper": 0.7000000000000001,
+        "count": 96,
+        "prediction": 0.6632464652260145,
+        "observed": 0.5625
+      },
+      {
+        "lower": 0.7000000000000001,
+        "upper": 0.8,
+        "count": 140,
+        "prediction": 0.7455671565873282,
+        "observed": 0.6857142857142857
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 144,
+        "prediction": 0.8500233242909113,
+        "observed": 0.8472222222222222
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 48,
+        "prediction": 0.9095088889201483,
+        "observed": 0.9583333333333334
+      }
+    ]
+  },
+  "snapshots": 128,
+  "replicates_per_snapshot": 4,
+  "unresolved": 0,
+  "controller": "margin",
+  "surface": "hard",
+  "coverage": false,
+  "seed": 9221,
+  "opponent": "mixture",
+  "checkpoint": "runs/robust_seed19/checkpoint_00320.npz",
+  "checkpoint_update": 320,
+  "warning": "Critic was trained against a changing opponent mixture; this is a diagnostic under the selected held-out distribution, not a real-world calibrated probability."
+}

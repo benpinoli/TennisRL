@@ -1,0 +1,99 @@
+{
+  "seed": 9151,
+  "points": 128,
+  "coverage": true,
+  "model": "None",
+  "variants": {
+    "margin_120": {
+      "side0_win_rate": 0.453125,
+      "unresolved": 0,
+      "mean_attempts": 2.0,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 12,
+        "2": 10,
+        "3": 13,
+        "4": 93,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      }
+    },
+    "margin_240": {
+      "side0_win_rate": 0.453125,
+      "unresolved": 0,
+      "mean_attempts": 2.1171875,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 14,
+        "2": 10,
+        "3": 12,
+        "4": 92,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      },
+      "winner_agreement": 0.96875,
+      "reason_agreement": 0.9609375,
+      "paired_win_difference": {
+        "difference": 0.0,
+        "ci95": [
+          -0.03125,
+          0.03125
+        ],
+        "jointly_decided": 128
+      }
+    },
+    "margin_60": {
+      "side0_win_rate": 0.4453125,
+      "unresolved": 0,
+      "mean_attempts": 2.2421875,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 13,
+        "2": 10,
+        "3": 14,
+        "4": 91,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      },
+      "winner_agreement": 0.9765625,
+      "reason_agreement": 0.953125,
+      "paired_win_difference": {
+        "difference": -0.0078125,
+        "ci95": [
+          -0.0390625,
+          0.015625
+        ],
+        "jointly_decided": 128
+      }
+    },
+    "earliest_120": {
+      "side0_win_rate": 0.4609375,
+      "unresolved": 0,
+      "mean_attempts": 1.7265625,
+      "terminal_reasons": {
+        "0": 0,
+        "1": 9,
+        "2": 11,
+        "3": 15,
+        "4": 93,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      },
+      "winner_agreement": 0.9609375,
+      "reason_agreement": 0.9296875,
+      "paired_win_difference": {
+        "difference": 0.0078125,
+        "ci95": [
+          -0.0234375,
+          0.0390625
+        ],
+        "jointly_decided": 128
+      }
+    }
+  },
+  "warning": "Discrete contacts and shot errors can change individual trajectories even at convergent timesteps; paired aggregate sensitivity matters."
+}

@@ -8,6 +8,7 @@ import jax.numpy as jnp
 from tennisrl.env.state import World,stack_profiles,observe,sample_state,get_profile,validate_state
 from tennisrl.env.action import Action,preferred_stroke
 from tennisrl.env import snapshot
+from tennisrl.env.inflight import make_flight_snapshot,advance_from_flight
 from tennisrl.players.profiles import default_profile,sample_profile,ARCHETYPES,Stroke
 from tennisrl.physics import HARD,CLAY,GRASS
 from tennisrl.policies import grid,scripted,network
@@ -59,7 +60,9 @@ def main():
     p.add_argument("--screen",type=int,default=0,help="Number of random grid actions to screen in addition to named actions")
     p.add_argument("--validation-replicates",type=int,default=256)
     p.add_argument("--top",type=int,default=5)
-    p.add_argument("--snapshot",type=Path)
+    initial=p.add_mutually_exclusive_group()
+    initial.add_argument("--snapshot",type=Path)
+    initial.add_argument("--inflight",type=Path)
     p.add_argument("--write-snapshot",type=Path)
     p.add_argument("--profile-a",choices=["default",*ARCHETYPES],default="default")
     p.add_argument("--profile-b",choices=["default",*ARCHETYPES],default="default")
@@ -67,6 +70,10 @@ def main():
     p.add_argument("--opponent-fatigue",type=float,nargs=4)
     p.add_argument("--surface",choices=["hard","clay","grass"],default="hard")
     p.add_argument("--model",type=Path,help="Optional learned policy for continuation on both sides")
+    p.add_argument("--hitter-model",type=Path)
+    p.add_argument("--opponent-model",type=Path)
+    p.add_argument("--hitter-baseline",choices=[i.name.lower() for i in scripted.Baseline])
+    p.add_argument("--opponent-baseline",choices=[i.name.lower() for i in scripted.Baseline])
     p.add_argument("--baseline",choices=[i.name.lower() for i in scripted.Baseline],default="safe")
     p.add_argument("--max-shots",type=int,default=32)
     p.add_argument("--controller",choices=["earliest","margin"],default="margin")
@@ -80,7 +87,18 @@ def main():
     profiles=stack_profiles(pa,pb)
     world=World(surface={"hard":HARD,"clay":CLAY,"grass":GRASS}[args.surface],max_shots=args.max_shots,intercept_mode=int(args.controller=="margin"))
     keys=jax.random.split(jax.random.key(args.seed),4)
-    state=snapshot.read(args.snapshot,profiles,world) if args.snapshot else sample_state(keys[0],profiles,world)
+    if args.inflight:
+        flight=make_flight_snapshot(**json.loads(args.inflight.read_text()),world=world)
+        state,flight_details=advance_from_flight(jax.random.fold_in(keys[0],819),flight,profiles,world)
+        if state.done:
+            output=dict(inflight_terminal=True,winner=int(state.winner),reason=int(state.reason),elapsed=float(state.elapsed))
+            if args.out:
+                args.out.parent.mkdir(parents=True,exist_ok=True)
+                args.out.write_text(json.dumps(output,indent=2)+"\n")
+            print(json.dumps(output,indent=2))
+            return
+    else:
+        state=snapshot.read(args.snapshot,profiles,world) if args.snapshot else sample_state(keys[0],profiles,world)
     if state.done:
         p.error("counterfactuals require active contact state")
     hitter=int(state.hitter)
@@ -92,16 +110,27 @@ def main():
     if args.write_snapshot:
         snapshot.write(args.write_snapshot,state)
     dim=observe(state,profiles,state.hitter,world=world).shape[0]
-    if args.model:
-        model,meta=load_policy(args.model)
-        if model.w1.shape[0]!=dim:
-            p.error("checkpoint observation dimension mismatch")
-        policy=scripted.N_BASELINES
-    else:
-        model=network.initialize(keys[1],dim,32)
-        policy=int(scripted.Baseline[args.baseline.upper()])
-    bank=network.bank_from(model,1)
-    kinds=jnp.full(2,policy,jnp.int32)
+    if args.model and (args.hitter_model or args.opponent_model):
+        p.error("Use either symmetric --model or side-specific model options")
+    paths=[args.model or args.hitter_model,args.model or args.opponent_model]
+    baseline_names=[args.hitter_baseline or args.baseline,args.opponent_baseline or args.baseline]
+    models=[];ids=[]
+    for path,name in zip(paths,baseline_names):
+        if path is None:
+            ids.append(int(scripted.Baseline[name.upper()]))
+        else:
+            params,meta=load_policy(path)
+            if params.w1.shape[0]!=dim:
+                p.error("checkpoint observation dimension mismatch")
+            ids.append(scripted.N_BASELINES+len(models))
+            models.append(params)
+    if not models:
+        models=[network.initialize(keys[1],dim,32)]
+    try:
+        bank=jax.tree.map(lambda *xs:jnp.stack(xs),*models)
+    except ValueError:
+        p.error("Continuation model architectures must match")
+    kinds=jnp.array(ids if hitter==0 else ids[::-1],jnp.int32)
     candidates=default_actions(state,profiles)
     for i in range(args.screen):
         choice=jnp.array([rng.integers(n) for n in grid.SIZES],jnp.int32)
@@ -132,7 +161,7 @@ def main():
     differences={row["name"]:paired_action_difference(valid_results[winner].winner,
                   valid_results[row["name"]].winner,hitter) for row in validation if row["name"]!=winner}
     payload=dict(controller=args.controller,snapshot=snapshot.to_dict(state),surface=args.surface,seed=args.seed,hitter=hitter,
-                 profile_a=args.profile_a,profile_b=args.profile_b,policy=str(args.model or args.baseline),
+                 profile_a=args.profile_a,profile_b=args.profile_b,continuation={"hitter":str(paths[0] or baseline_names[0]),"opponent":str(paths[1] or baseline_names[1])},
                  screening=ranking,validation=validation,screening_leader=winner,paired_difference_from_screening_leader=differences,
                  scope="Synthetic simulator counterfactuals; not real-world coaching estimates.")
     if args.out:

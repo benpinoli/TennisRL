@@ -31,7 +31,7 @@ Locomotion begins with a 2D acceleration, braking, turn-rate and maximum-speed m
 
 Model forehands, one- and two-handed backhands, slice,  drop shots, lobs, volleys, half volleys, swinging volleys, overheads, passing shots, defensive blocks and run-around forehands incrementally.
 
-Synthetic population: aggressive baseliner, defensive counterpuncher, heavy-topspin player, serve-and-volley player, big server, all-court player, flat hitter, tactical disruptor, endurance specialist, explosive shotmaker and anticipation specialist. These are overlapping regions of continuous parameter space, with bounded distributions and explicit uncertainty, not rigid classes or rankings of real athletes.
+Synthetic population: aggressive baseliner, defensive counterpuncher, heavy-topspin player, net-attacking player, power player, all-court player, flat hitter, tactical disruptor, endurance specialist, explosive shotmaker and anticipation specialist. These are overlapping regions of continuous parameter space, with bounded distributions and explicit uncertainty, not rigid classes or rankings of real athletes.
 
 ## 4. Learning and adaptation
 

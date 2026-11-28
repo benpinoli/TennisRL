@@ -14,7 +14,7 @@ The first learner is a two-hidden-layer JAX actor-critic. Its seven factorized c
 - Optionally randomize ball, air, wind, surface and execution parameters per rollout batch. Optionally use the broader contact prior and individualized fatigue impairment thresholds.
 - Keep separate held-out evaluation seeds and profiles. A good training win rate is insufficient: report cross-play and simulator-variant transfer.
 
-This is population-based checkpoint self-play, not yet a full iterative PSRO curriculum. The restricted meta-game solver estimates a minimax mixture over completed cross-play payoffs; learning a new best response to that mixture is a separate step. Restricted exploitability is not global exploitability against arbitrary policies.
+This is population-based checkpoint self-play, with a restricted meta-game solver and explicit frozen-opponent response training. The solver estimates a minimax mixture over completed cross-play payoffs, and the trainer now accepts the mixture and matching frozen checkpoint labels. Automatically iterating response-oracle expansion to convergence remains future work. Restricted exploitability is not global exploitability against arbitrary policies.
 
 ## Reproduce
 
@@ -76,3 +76,18 @@ In the first 500-update CPU-only pilot: 128,000 points and 220,122 attempted sho
 **Important robustness finding:** against the improved margin-based receiver controller, the same final policy scored 62.7% versus safe, 48.6% versus deep, 50.2% versus angle, and 51.4% versus adaptive. Thus part of its apparent advantage was simulator-controller specific. This is exactly why out-of-model transfer must be tested before scaling or interpreting a learned strategy. The correction preserves the earliest controller for reproducibility and defaults to a more conservative full-flight intercept plan for future runs.
 
 The present network has factorized action heads and idealized visible tracking. Policy entropy can collapse toward a narrow action combination; report this explicitly, and consider more diverse opponents, stronger entropy schedules, autoregressive heads, learned receiver control and PSRO best-response populations. No professional player calibration or proof of real-world tactical value yet.
+
+## Frozen response oracle and value calibration
+
+```sh
+# Use the column_distribution from a solved tournament, with each named
+# neural policy loaded as a fixed opponent. Scripted labels are built in.
+python -m tools.train --updates 160 --batch 192 --seed 31   --frozen-model historical_stage=artifacts/seed7_historical_final.npz   --opponent-mixture examples/frozen_mixture.json --historical-fraction 0   --controller margin --randomize-world --coverage --fatigue-response-spread .18   --out runs/frozen_response
+
+python -m tools.calibrate_value artifacts/seed19_robust_final.npz --snapshots 128 --replicates 4
+python -m tools.validate_simulator --points 128 --coverage
+```
+
+The frozen response samples the declared mixture; immutable checkpoints are fingerprinted on resume. The critic calibration audit compares predicted point-win values to held-out simulation outcomes with the declared opponent distribution, reporting Brier score, log loss and reliability bins. This is a diagnostic under that distribution, not actual-player calibration.
+
+The [results report](../results/README.md) records all four experiments, transfer and fatigue tests; the [model artifacts](../artifacts/README.md) make evaluation possible without rerunning training.

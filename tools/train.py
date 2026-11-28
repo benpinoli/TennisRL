@@ -11,7 +11,7 @@ import jax.numpy as jnp
 from tennisrl.env.state import World,stack_profiles,observe
 from tennisrl.players.profiles import sample_population
 from tennisrl.policies import network,scripted,grid
-from tennisrl.training import ppo,checkpoint,domain
+from tennisrl.training import ppo,checkpoint,domain,opponents as opponent_setup
 from tennisrl.evaluation.rollout import sample_batch
 
 
@@ -53,7 +53,7 @@ def recover_metrics(directory,starting):
         tmp.replace(path)
 
 
-def metrics(final,trace,sides,opponents,elapsed):
+def metrics(final,trace,sides,opponents,elapsed,opponent_names=None):
     final,trace,sides,opponents=jax.device_get((final,trace,sides,opponents))
     resolved=final.winner>=0
     won=(final.winner==sides)&resolved
@@ -68,10 +68,10 @@ def metrics(final,trace,sides,opponents,elapsed):
                learner_choice_counts=[[int(((trace.choices[...,i]==j)&actor).sum()) for j in range(n)]
                                       for i,n in enumerate(grid.SIZES)],
                terminal_reasons={str(i):int((final.reason==i).sum()) for i in range(8)})
-    for i in range(scripted.N_BASELINES+1):
-        category=(opponents==i) if i<scripted.N_BASELINES else (opponents>=scripted.N_BASELINES)
+    names=opponent_names or [x.name.lower() for x in scripted.Baseline]
+    for i,label in enumerate([*names,"historical"]):
+        category=(opponents==i) if i<len(names) else (opponents>=len(names))
         valid=category&resolved
-        label=scripted.Baseline(i).name.lower() if i<scripted.N_BASELINES else "historical"
         stats["vs_"+label]=float((won&category).sum()/valid.sum()) if valid.sum() else None
         stats["n_"+label]=int(valid.sum())
     return stats
@@ -104,6 +104,9 @@ def main():
     parser.add_argument("--log-every",type=int,default=1)
     parser.add_argument("--out",type=Path,default=Path("runs/pilot"))
     parser.add_argument("--resume",type=Path)
+    parser.add_argument("--frozen-model",action="append",default=[],help="LABEL=CHECKPOINT; immutable opponent")
+    parser.add_argument("--opponent-mixture",type=Path,help="JSON label weights or meta-game solver report")
+    parser.add_argument("--initialize-from",type=Path,help="Warm-start weights only (new optimizer)")
     args=parser.parse_args()
     if min(args.updates,args.batch,args.horizon,args.hidden,args.population,args.history_size,
            args.history_interval,args.epochs,args.save_every,args.log_every)<=0 or not 0<=args.historical_fraction<=1 or args.compact_factor<0 or args.fatigue_response_spread<0:
@@ -125,6 +128,17 @@ def main():
     example_state=jax.tree.map(lambda x:x[0],sample_batch(jax.random.split(ks,args.batch),example_profiles,world))
     obs_dim=observe(example_state,example,example_state.hitter,world=world).shape[0]
     params=network.initialize(ki,obs_dim,args.hidden)
+    if args.initialize_from and not args.resume:
+        loaded,_=checkpoint.load_policy(args.initialize_from)
+        if any(a.shape!=b.shape for a,b in zip(jax.tree.leaves(params),jax.tree.leaves(loaded))):
+            parser.error("warm-start policy architecture mismatch")
+        params=loaded
+    try:
+        opponent_names,fixed_bank,base_prob,fingerprints=opponent_setup.prepare(
+            args.frozen_model,args.opponent_mixture,params)
+    except (ValueError,OSError) as exc:
+        parser.error(str(exc))
+    fixed_count=len(opponent_names)-scripted.N_BASELINES
     optimizer=ppo.adam_init(params)
     bank=network.bank_from(params,args.history_size)
     bank_count=1
@@ -134,6 +148,8 @@ def main():
     cumulative_points=0
     config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()}
     config["obs_dim"]=obs_dim
+    config["frozen_fingerprints"]=fingerprints
+    config["base_mixture"]=dict(zip(opponent_names,np.asarray(base_prob).tolist()))
     revision=source_revision()
     if args.resume:
         params,optimizer,bank,key,meta=checkpoint.load(args.resume)
@@ -142,6 +158,11 @@ def main():
                      "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread"):
             if old.get(name,{"controller":"earliest","randomize_world":False,"compact_factor":0,"coverage":False,"fatigue_response_spread":0.}.get(name))!=config[name]:
                 parser.error(f"resume requires same {name} (checkpoint {old.get(name)}, requested {config[name]})")
+        if old.get("frozen_fingerprints",{})!=fingerprints:
+            parser.error("frozen opponent weights changed since checkpoint")
+        if "base_mixture" in old and old["base_mixture"]!=config["base_mixture"]:
+            parser.error("opponent mixture changed since checkpoint")
+        config["initialize_from"]=old.get("initialize_from")
         starting=meta["update"]
         bank_count=meta["bank_count"];bank_next=meta["bank_next"]
         cumulative_shots=meta["cumulative_shots"];cumulative_points=meta["cumulative_points"]
@@ -181,8 +202,9 @@ def main():
         fraction=args.historical_fraction if i>=args.self_play_start else 0.
         historic=jax.random.uniform(kh,(args.batch,))<fraction
         bank_id=jax.random.randint(kb,(args.batch,),0,bank_count,dtype=jnp.int32)
-        opponents=jnp.where(historic,bank_id+scripted.N_BASELINES,baseline)
-        final,trace=ppo.collect(kroll,params,bank,states,pairs,sides,opponents,episode_world,args.horizon)
+        opponents=jnp.where(historic,bank_id+scripted.N_BASELINES+fixed_count,baseline)
+        combined_bank=bank if fixed_bank is None else jax.tree.map(lambda a,b:jnp.concatenate((a,b),axis=0),fixed_bank,bank)
+        final,trace=ppo.collect(kroll,params,combined_bank,states,pairs,sides,opponents,episode_world,args.horizon)
         data=ppo.dataset_from(final,trace,sides)
         available_decisions=data.mask.sum()
         if args.compact_factor:
@@ -191,7 +213,7 @@ def main():
         params,optimizer,stats=ppo.update(params,optimizer,data,cfg,args.epochs)
         jax.block_until_ready((params,optimizer,stats,final,trace))
         elapsed=time.perf_counter()-start
-        result=metrics(final,trace,sides,opponents,elapsed)
+        result=metrics(final,trace,sides,opponents,elapsed,opponent_names)
         cumulative_shots+=result["attempts"];cumulative_points+=result["points"]
         result.update({k:float(v) for k,v in jax.device_get(stats).items()})
         result.update(available_learner_decisions=float(available_decisions),surface_id=int(surface_id),
