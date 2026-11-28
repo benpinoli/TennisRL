@@ -55,6 +55,17 @@ python tools/compute_budget.py --shots 1000000000 --shots-per-sec 2000 --gpus 4 
 python -m unittest discover -s tests
 ```
 
+## Phase 1 implementation
+
+See [physics design, parameter coverage and calibration plan](docs/physics.md).
+
+```sh
+python -m pip install -e '.[jax]'
+python -m unittest discover -s tests -v
+python -m tools.demo_physics
+python -m tools.benchmark_physics --batch 1024 --repeats 5
+```
+
 ## Status
 
-Research planning / pre-implementation. No trained policies, professional player models, measured throughput, or claims of real-world tactical efficacy yet. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
+Phase 1 started: numerical 3D ball flight, spin-coupled bounce, court geometry, basic morphology-dependent reach and a batched JAX backend are implemented. No trained policies, professional player models, measured end-to-end RL throughput, or claims of real-world tactical efficacy yet. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
