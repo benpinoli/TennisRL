@@ -84,6 +84,8 @@ def main():
     parser.add_argument("--horizon",type=int,default=20)
     parser.add_argument("--seed",type=int,default=7)
     parser.add_argument("--hidden",type=int,default=96)
+    parser.add_argument("--policy-model",choices=["neural","multinomial"],default="neural")
+    parser.add_argument("--strike-mode",choices=["narrow","circle"],default="narrow")
     parser.add_argument("--population",type=int,default=88)
     parser.add_argument("--history-size",type=int,default=8)
     parser.add_argument("--history-interval",type=int,default=10)
@@ -118,7 +120,7 @@ def main():
     # draws distinct random pairing, state, fatigue, side and opponent.
     _,profiles=sample_population(args.seed+1000,args.population,fatigue_response_spread=args.fatigue_response_spread)
     population=stack_profiles(*profiles)
-    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode=int(args.controller=="margin"))
+    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode=int(args.controller=="margin"),strike_mode=int(args.strike_mode=="narrow"))
     cfg=ppo.PPOConfig(learning_rate=args.learning_rate,entropy_weight=args.entropy)
     template=jnp.zeros(args.batch,jnp.int32)
     key=jax.random.key(args.seed)
@@ -127,7 +129,7 @@ def main():
     example=jax.tree.map(lambda x:x[0],example_profiles)
     example_state=jax.tree.map(lambda x:x[0],sample_batch(jax.random.split(ks,args.batch),example_profiles,world))
     obs_dim=observe(example_state,example,example_state.hitter,world=world).shape[0]
-    params=network.initialize(ki,obs_dim,args.hidden)
+    params=network.initialize_multinomial(ki,obs_dim) if args.policy_model=="multinomial" else network.initialize(ki,obs_dim,args.hidden)
     if args.initialize_from and not args.resume:
         loaded,_=checkpoint.load_policy(args.initialize_from)
         if any(a.shape!=b.shape for a,b in zip(jax.tree.leaves(params),jax.tree.leaves(loaded))):
@@ -148,14 +150,17 @@ def main():
     cumulative_points=0
     config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()}
     config["obs_dim"]=obs_dim
+    config["geometry_version"]=3
     config["frozen_fingerprints"]=fingerprints
     config["base_mixture"]=dict(zip(opponent_names,np.asarray(base_prob).tolist()))
     revision=source_revision()
     if args.resume:
         params,optimizer,bank,key,meta=checkpoint.load(args.resume)
         old=meta["config"]
+        if old.get("geometry_version")!=3:
+            parser.error("Old checkpoint used different physical dynamics; use old Git revision or --initialize-from for transfer, not exact resume")
         for name in ("seed","hidden","population","history_size","history_interval","self_play_start",
-                     "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread"):
+                     "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread","policy_model","strike_mode"):
             if old.get(name,{"controller":"earliest","randomize_world":False,"compact_factor":0,"coverage":False,"fatigue_response_spread":0.}.get(name))!=config[name]:
                 parser.error(f"resume requires same {name} (checkpoint {old.get(name)}, requested {config[name]})")
         if old.get("frozen_fingerprints",{})!=fingerprints:
@@ -198,7 +203,10 @@ def main():
         states=sample_batch(jax.random.split(kr,args.batch),pairs,episode_world,coverage=int(args.coverage))
         sides=jax.random.randint(ks,(args.batch,),0,2,dtype=jnp.int32)
         # Use safe, deep, angle and adaptive; hold random as evaluation control.
-        baseline=jax.random.randint(ko,(args.batch,),0,scripted.N_BASELINES-1,dtype=jnp.int32)
+        if args.frozen_model or args.opponent_mixture:
+            baseline=jax.random.categorical(ko,jnp.log(jnp.maximum(base_prob,1e-30)),shape=(args.batch,)).astype(jnp.int32)
+        else:
+            baseline=jax.random.randint(ko,(args.batch,),0,scripted.N_BASELINES-1,dtype=jnp.int32)
         fraction=args.historical_fraction if i>=args.self_play_start else 0.
         historic=jax.random.uniform(kh,(args.batch,))<fraction
         bank_id=jax.random.randint(kb,(args.batch,),0,bank_count,dtype=jnp.int32)

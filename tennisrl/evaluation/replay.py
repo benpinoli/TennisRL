@@ -4,9 +4,11 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from tennisrl.env.rally import step,prepare_attempt,simulate_exchange
-from tennisrl.env.state import World,Reason,validate_state
-from tennisrl.policies import grid
+from tennisrl.env.state import World,Reason,validate_state,observe
+from tennisrl.policies import grid,network,scripted,context
 from tennisrl.players.profiles import Stroke
+from tennisrl.players import strike_zone
+from tennisrl.physics import core
 from .policies import choose
 
 
@@ -29,18 +31,22 @@ def _frame(ball,positions,velocities,fatigue,time,shot,hitter,bounces,event=""):
                 bounces=int(bounces),event=event)
 
 
-def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_stride=4):
+def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_stride=None):
     """One fully simulated point with actual physics samples and action metadata.
 
     The same splitting convention as evaluation.policies.point is used.
     Every terminal decision is verified against ordinary step, so replay
     does not interpolate player paths or substitute a different simulator.
     """
+    if frame_stride is None:
+        frame_stride=max(1,round(1/(30*min(float(world.dt),1/360) if world.strike_mode==1 else 30*float(world.dt))))
     if frame_stride<1:
         raise ValueError("frame_stride must be positive")
     validate_state(state,profiles,world)
     frames=[];shots=[]
     initial=state
+    host_profiles=jax.device_get(profiles)
+    individuals=[jax.tree.map(lambda a:a[i],host_profiles) for i in range(2)]
     while not bool(state.done):
         key,k1,k2=jax.random.split(key,3)
         hitter=int(state.hitter)
@@ -62,6 +68,19 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                  first_landing=np.asarray(info.first_landing).tolist() if info.landed else None,
                  launch_speed=float(np.linalg.norm(info.launch[3:6])) if info.launched else None,
                  launch_spin_rpm=(np.asarray(info.launch[6:])*60/(2*np.pi)).tolist() if info.launched else None)
+        row["contact_side"]=int(strike_zone.contact_side(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),
+            individuals[hitter].body,np.asarray(state.fatigue[hitter]),individuals[hitter].handedness,hitter,np,
+            individuals[hitter].fatigue,world.ball.radius)) if world.strike_mode==1 else None
+        policy_id=int(kinds[hitter])
+        if policy_id>=scripted.N_BASELINES:
+            params=network.bank_get(bank,policy_id-scripted.N_BASELINES)
+            obs=observe(state,profiles,state.hitter,world=world)
+            logits,_=network.forward(params,obs)
+            row["policy_probs"]=[np.asarray(jax.nn.softmax(logits[grid.OFFSETS[i]:grid.OFFSETS[i+1]])).tolist()
+                                 for i in range(len(grid.SIZES))]
+            row["action_indices"]=np.asarray(choice).tolist()
+            if network.is_multinomial(params):
+                row["active_context"]=[name for name,v in zip(context.FEATURE_NAMES,np.asarray(context.features(obs))) if v>.5]
         shots.append(row)
         if not info.launched:
             frames.append(_frame(state.ball,state.positions,state.velocities,next_state.fatigue,
@@ -89,14 +108,36 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                 elif trace.bounces[i]!=trace.bounces[i-1]:event="BOUNCE"
                 if i==count and next_state.done:event=row["reason"]
                 frames.append(_frame(trace.ball[i],trace.positions[i],trace.velocities[i],trace.fatigue[i],
-                                     start+trace.time[i],n,hitter,trace.bounces[i],event))
+                                     float(next_state.elapsed) if i==count else start+float(trace.time[i]),n,hitter,trace.bounces[i],event))
         state=next_state
-    return dict(schema_version=1,duration=float(state.elapsed)-float(initial.elapsed),
+    # Enrich sampled frames with exact height-dependent shells and force
+    # decomposition, not independent visualization guesses.
+    for f in frames:
+        b=np.asarray(f["ball"],float)
+        g,drag,lift=core.acceleration_components(b,world.ball,world.air,np)
+        f["topspin_rpm"]=float(core.topspin_rpm(b,world.air,np))
+        f["down_g"]=float(-(g+drag+lift)[2]/world.air.gravity)
+        f["magnus_down_g"]=float(-lift[2]/world.air.gravity)
+        if world.strike_mode==1:
+            f["zones"]=[]
+            for i,p in enumerate(individuals):
+                offsets,widths,depth,valid=strike_zone.geometry(b[2],p.body,np.asarray(f["fatigue"][i]),p.handedness,i,np,p.fatigue,world.ball.radius)
+                f["zones"].append(dict(offsets=offsets.tolist(),widths=widths.tolist(),depth=float(depth),valid=valid.tolist()))
+    profiles3d=[]
+    for i,p in enumerate(individuals):
+        slices=[]
+        for z in np.linspace(world.ball.radius,p.body.height+p.body.overhead_clearance,48):
+            offsets,widths,depth,valid=strike_zone.geometry(z,p.body,np.asarray(initial.fatigue[i]),p.handedness,i,np,p.fatigue,world.ball.radius)
+            slices.append(dict(z=float(z),y=(offsets[:,1]*(1-2*i)).tolist(),widths=widths.tolist(),valid=valid.tolist()))
+        profiles3d.append(slices)
+    return dict(schema_version=2,strike_mode=int(world.strike_mode),zone_profiles=profiles3d,duration=float(state.elapsed)-float(initial.elapsed),
                 start_time=float(initial.elapsed),winner=int(state.winner),
                 reason=Reason(int(state.reason)).name,shots=shots,frames=frames,
                 initial_fatigue=np.asarray(initial.fatigue).tolist(),
                 final_fatigue=np.asarray(state.fatigue).tolist(),
                 player_heights=np.asarray(profiles.body.height).tolist(),
                 player_wingspans=np.asarray(profiles.body.wingspan).tolist(),
+                player_shoulder_widths=np.asarray(profiles.body.shoulder_width).tolist(),
+                forehand_preference=np.asarray(profiles.forehand_preference).tolist(),
                 court={name:float(value) for name,value in world.court._asdict().items()},
                 scope="Actual simulator integration samples; synthetic players, not professional tracking.")

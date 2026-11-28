@@ -41,9 +41,9 @@ def effective_body(body, fatigue, params=None, xp=np):
     """Functional movement envelope; no instantaneous velocity clamping."""
     legs, upper, coordination, endurance = effective_fatigue(fatigue,params,xp)
     return body._replace(
-        max_speed=body.max_speed*(1-.30*legs-.12*endurance),
-        acceleration=body.acceleration*(1-.38*legs-.15*endurance),
-        braking=body.braking*(1-.35*legs-.10*coordination),
+        max_speed=body.max_speed*(1-.15*legs-.07*endurance),
+        acceleration=body.acceleration*(1-.28*legs-.10*endurance),
+        braking=body.braking*(1-.26*legs-.10*coordination),
         jump_height=body.jump_height*(1-.5*legs),
         turn_rate=body.turn_rate*(1-.35*legs-.15*coordination),
         reaction_time=body.reaction_time*(1+.25*coordination+.30*endurance),
@@ -56,3 +56,7 @@ def execution_factors(fatigue, params=None, xp=np):
     return (1-.26*upper-.13*legs-.08*endurance,
             1-.32*upper-.15*coordination,
             1+.35*legs+.4*upper+.8*coordination+.25*endurance)
+
+def recover_between_points(fatigue, rest_seconds, params, xp=np):
+    """Between-point rest. No serve/history reconstruction; carry fatigue."""
+    return evolve(fatigue,0.,rest_seconds,params,xp)

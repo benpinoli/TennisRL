@@ -12,13 +12,23 @@ class Player(NamedTuple):
     crouch_shoulder_fraction: float = 0.45
     min_contact_fraction: float = 0.13
     jump_height: float = 0.35
-    max_speed: float = 7.
-    acceleration: float = 5.
-    braking: float = 7.
+    max_speed: float = 7.6
+    acceleration: float = 8.
+    braking: float = 9.5
     reaction_time: float = 0.20
     preparation_time: float = 0.12
-    lateral_speed_fraction: float = 0.85
-    turn_rate: float = 8.0  # radians per second
+    lateral_speed_fraction: float = 0.92
+    turn_rate: float = 10.0  # radians per second
+    shoulder_width: float = .44
+    arm_asymmetry: float = .01  # relative dominant/non-dominant difference
+    strike_extension: float = .82  # effective arm+racket extension
+    strike_forward: float = .55  # forward contact center (m at 1.83 m)
+    strike_depth_width: float = .30
+    forehand_width: float = .24
+    backhand_width: float = .15
+    backhand_reach_factor: float = .92
+    backhand_hands: int = 2
+    overhead_clearance: float = .61  # two feet above head, approximate
 
 
 def contact_envelope(player=Player()):

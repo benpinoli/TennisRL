@@ -14,7 +14,7 @@ The simulator must distinguish what players normally choose to do, what they can
 
 Test whether realistic strategies emerge from competition without rewarding specific tactical patterns.
 
-- Three-dimensional ball flight with drag, spin, wind, bounce and net events.
+- Three-dimensional ball flight with drag, spin, wind, bounce and net events; [professional RPM anchors](docs/spin-calibration.md).
 - Initialize directly from a feasible rally contact or airborne state; no serving or preceding match history required.
 - Acceleration-limited two-dimensional player locomotion and time-dependent reachability.
 - Conditional stochastic stroke execution; intended action differs from realized action.
@@ -85,4 +85,6 @@ These are model-conditioned synthetic results, not empirical coaching recommenda
 
 ## Status
 
-Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. Four CPU training experiments and multiple held-out cross-play studies are complete; see [results](results/README.md). Learned policies have not been calibrated to professional players or validated in real-world play. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
+Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement and narrow 3D forehand/backhand contact zones, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. Four CPU training experiments and multiple held-out cross-play studies are complete; see [results](results/README.md). Learned policies have not been calibrated to professional players or validated in real-world play. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
+
+For interpretable experiments, `python -m tools.train --policy-model multinomial` fits named contextual categorical action probabilities rather than hidden-layer neural policies. See [training](docs/training.md). Previous learned artifacts were generated under earlier simulator dynamics.

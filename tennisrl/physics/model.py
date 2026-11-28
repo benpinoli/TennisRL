@@ -8,8 +8,8 @@ class Ball(NamedTuple):
     mass: float = 0.057
     radius: float = 0.0335
     drag: float = 0.55
-    lift_slope: float = 0.8
-    lift_limit: float = 0.35
+    lift_slope: float = 0.9
+    lift_limit: float = 0.42
     spin_decay: float = 0.08  # inverse seconds
     inertia_ratio: float = 2 / 3  # I / (mass * radius^2), thin spherical shell
 

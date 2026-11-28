@@ -37,13 +37,14 @@ class StrokeTable(NamedTuple):
     preferred_height: object   # fraction of standing height
     height_tolerance: object   # fraction of standing height
     failure_prob: object       # baseline missed/mistimed-contact probability
+    topspin_reference: object  # ordinary positive-spin intent, rpm (not a ceiling)
 
 
 def default_strokes():
     return StrokeTable(
         np.array([43,39,30,16,27,32,27,42,27,43.], np.float32),
         np.array([11,11,9,3,8,8,8,15,7,11.], np.float32),
-        np.array([4500,3700,500,400,2800,1200,1800,1600,1400,4500.], np.float32),
+        np.array([4400,3200,500,400,2800,1200,1800,1600,1400,4400.], np.float32),
         np.array([500,650,4000,4500,2500,2200,1800,1100,2500,500.], np.float32),
         np.array([1800,1600,2200,1900,1300,1500,1500,1000,1500,1800.], np.float32),
         np.array([800,700,700,500,600,500,600,500,600,800.], np.float32),
@@ -57,6 +58,8 @@ def default_strokes():
         np.array([.62,.62,.55,.55,.55,.68,.30,1.3,.45,.62], np.float32),
         np.array([.52,.48,.45,.45,.55,.67,.30,.55,.55,.48], np.float32),
         np.array([.008,.012,.012,.018,.02,.012,.025,.018,.03,.015], np.float32),
+        # ATP groundstroke anchors; remaining strokes are synthetic priors.
+        np.array([2750,1850,200,150,1800,600,900,700,800,2850.], np.float32),
     )
 
 
@@ -70,8 +73,8 @@ class FatigueParams(NamedTuple):
 
 
 def default_fatigue():
-    return FatigueParams(np.array([.0015,.0008,.0009,.0012],np.float32),
-                         np.array([.0025,.0020,.0018,.0009],np.float32),
+    return FatigueParams(np.array([.006,.0018,.0022,.0045],np.float32),
+                         np.array([.005,.003,.003,.0015],np.float32),
                          np.array([.0015,.004,.002,.001],np.float32),
                          np.ones(4,np.float32),np.zeros(4,np.float32))
 
@@ -89,6 +92,7 @@ class Profile(NamedTuple):
     strength: float             # relative achievable force/pace
     deception: float            # perception noise induced in opponent
     risk_tolerance: float       # descriptive policy prior; physics not affected
+    forehand_preference: float = .65  # 0..1, preference for feasible runaround
 
 
 def default_profile():
@@ -101,7 +105,7 @@ def default_profile():
 ARCHETYPES = {
     "aggressive_baseliner": (1.02,1.05,1.12,1.0,.93,1.08,.95,1.,.9,1.),
     "defensive_counterpuncher": (1.08,1.12,.92,1.0,1.16,.82,.92,.98,.9,.95),
-    "heavy_topspin": (1.02,1.05,1.02,1.25,1.02,1.0,1.,.99,.9,1.),
+    "heavy_topspin": (1.02,1.05,1.02,1.17,1.02,1.0,1.,.99,.9,1.),
     "serve_and_volley": (.98,1.12,1.03,.87,1.0,1.1,.90,1.04,1.26,1.05),
     "big_power": (.89,.90,1.18,.95,.94,1.12,1.05,1.07,.98,1.),
     "all_court": (1.0,1.03,1.0,1.0,1.04,.95,.95,1.,1.15,1.03),
@@ -129,12 +133,13 @@ def sample_profile(rng, archetype=None, spread=.055, fatigue_response_spread=0.)
     wingspan = float(np.clip(h+rng.normal(.035,.075),1.50,2.27))
     body = base.body._replace(
         height=h, wingspan=wingspan, mass=float(np.clip(78*(h/1.83)**2*np.exp(rng.normal(0.,.08)),55,115)),
-        max_speed=float(np.clip(7*speed,4.8,9.2)),acceleration=float(np.clip(5*acc,3.4,8.5)),
-        braking=float(np.clip(7*acc*np.exp(rng.normal(0,.06)),4.5,10.5)),
+        max_speed=float(np.clip(7.6*speed,5.8,10.)),acceleration=float(np.clip(8*acc,5.,11.5)),
+        braking=float(np.clip(9.5*acc*np.exp(rng.normal(0,.06)),6.,13.)),
         jump_height=float(np.clip(.35*acc+rng.normal(0,.03),.15,.60)),
         reaction_time=float(np.clip(.20*reaction,.11,.34)),
-        turn_rate=float(np.clip(8*acc,5.,13.)),
-        lateral_speed_fraction=float(np.clip(rng.normal(.85,.04),.7,1.)))
+        turn_rate=float(np.clip(10*acc,6.,15.)),
+        lateral_speed_fraction=float(np.clip(rng.normal(.92,.035),.79,1.)),
+        shoulder_width=float(np.clip(.44*h/1.83,.36,.54)))
     s = base.strokes
     perturb = np.exp(rng.normal(0.,spread,len(Stroke))).astype(np.float32)
     stroke_pace = (pace*perturb).astype(np.float32)
@@ -143,9 +148,11 @@ def sample_profile(rng, archetype=None, spread=.055, fatigue_response_spread=0.)
     variation_f = np.ones(len(Stroke),np.float32)
     variation_f[[Stroke.SLICE,Stroke.DROP,Stroke.LOB]] *= variation
     precision_f = precision*variation_f*np.exp(rng.normal(0.,spread,len(Stroke)))
+    spin_cap=np.clip(s.topspin_limit*spin_f,100,5500).astype(np.float32)
     table = s._replace(
         max_speed=np.clip(s.max_speed*stroke_pace, s.min_speed+2.,52.).astype(np.float32),
-        topspin_limit=np.clip(s.topspin_limit*spin_f,100,6500).astype(np.float32),
+        topspin_limit=spin_cap,
+        topspin_reference=np.minimum(s.topspin_reference*spin_f,.95*spin_cap).astype(np.float32),
         backspin_limit=np.clip(s.backspin_limit*variation_f*spin_f,100,6500).astype(np.float32),
         sidespin_limit=(s.sidespin_limit*spin_f).astype(np.float32),
         depth_sigma=(s.depth_sigma/precision_f).astype(np.float32),
@@ -167,7 +174,8 @@ def sample_profile(rng, archetype=None, spread=.055, fatigue_response_spread=0.)
                          pressure_sensitivity=float(np.clip(rng.normal(.25,.10),.0,.6)),
                          timing_precision=float(precision),balance=float(np.sqrt(acc*precision)),
                          strength=float(np.sqrt(pace)),deception=float(np.clip(.15*variation,.02,.35)),
-                         risk_tolerance=float(np.clip(rng.normal(.5+(pace-1)*.4,.12),0,1)))
+                         risk_tolerance=float(np.clip(rng.normal(.5+(pace-1)*.4,.12),0,1)),
+                         forehand_preference=float(np.clip(.65+(pace-1)*.4+(.95-precision)*.25,.2,.9)))
 
 
 def sample_population(seed=0, size=22, spread=.055, fatigue_response_spread=0.):

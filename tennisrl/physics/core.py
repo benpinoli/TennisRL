@@ -7,7 +7,7 @@ For flight in +x, +y spin produces downward Magnus acceleration (topspin).
 from .model import Event, Flight, Shot
 
 
-def derivative(state, ball, air, xp):
+def acceleration_components(state, ball, air, xp):
     velocity = state[3:6]
     spin = state[6:9]
     relative = velocity - xp.asarray(air.wind, dtype=state.dtype)
@@ -21,8 +21,19 @@ def derivative(state, ball, air, xp):
     drag_acc = -scale * ball.drag * speed * relative
     lift_acc = scale * speed**2 * lift * cross / xp.maximum(cross_norm, 1e-12)
     gravity = xp.asarray([0., 0., -1.], dtype=state.dtype) * air.gravity
-    return xp.concatenate((velocity, gravity + drag_acc + lift_acc,
-                           -ball.spin_decay * spin))
+    return gravity,drag_acc,lift_acc
+
+
+def derivative(state,ball,air,xp):
+    g,drag,lift=acceleration_components(state,ball,air,xp)
+    return xp.concatenate((state[3:6],g+drag+lift,-ball.spin_decay*state[6:9]))
+
+
+def topspin_rpm(state,air,xp):
+    relative=state[3:6]-xp.asarray(air.wind,dtype=state.dtype)
+    axis=xp.stack((-relative[1],relative[0],xp.asarray(0.,dtype=state.dtype)))
+    axis=axis/xp.maximum(xp.linalg.norm(axis),1e-8)
+    return xp.dot(state[6:9],axis)*60/(2*xp.pi)
 
 
 def rk4(state, dt, ball, air, xp):

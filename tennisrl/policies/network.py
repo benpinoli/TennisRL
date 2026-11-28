@@ -26,9 +26,28 @@ def initialize(key,obs_dim,hidden=96):
                    weights(k4,(hidden,1),.3),jnp.zeros(1,jnp.float32))
 
 
+def initialize_multinomial(key,obs_dim):
+    """A zero-hidden-layer actor; existing NPZ layout remains compatible."""
+    from .context import N_FEATURES
+    if obs_dim!=95:
+        raise ValueError("Contextual policy requires 95-feature observation schema")
+    return Network(jnp.zeros((obs_dim,0),jnp.float32),jnp.zeros(0,jnp.float32),
+                   jnp.zeros((0,0),jnp.float32),jnp.zeros(0,jnp.float32),
+                   jnp.zeros((N_FEATURES,N_LOGITS),jnp.float32),jnp.zeros(N_LOGITS,jnp.float32),
+                   jnp.zeros((N_FEATURES,1),jnp.float32),jnp.zeros(1,jnp.float32))
+
+
+def is_multinomial(params):
+    return params.w1.shape[-1]==0
+
+
 def forward(params,obs):
-    x=jnp.tanh(obs@params.w1+params.b1)
-    x=jnp.tanh(x@params.w2+params.b2)
+    if is_multinomial(params):
+        from .context import features
+        x=features(obs)
+    else:
+        x=jnp.tanh(obs@params.w1+params.b1)
+        x=jnp.tanh(x@params.w2+params.b2)
     logits=x@params.actor_w+params.actor_b
     value=jnp.tanh((x@params.value_w+params.value_b)[...,0])
     return logits,value

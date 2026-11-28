@@ -14,7 +14,7 @@ class RallyTests(unittest.TestCase):
         from tennisrl.env.state import stack_profiles,World,sample_state
         from tennisrl.env.action import Action,preferred_stroke
         self.profiles=stack_profiles(default_profile(),default_profile())
-        self.world=World(noise_scale=0.)
+        self.world=World(noise_scale=0.,strike_mode=0)
         self.state=sample_state(jax.random.key(42),self.profiles,self.world,0.,0.)
         self.action=Action(jnp.array([9.,0.]),jnp.float32(.45),jnp.array([0.,.45,0.]),
                            jnp.int32(0),jnp.array([-10.,0.]))

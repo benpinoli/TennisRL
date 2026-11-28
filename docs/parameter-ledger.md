@@ -4,13 +4,13 @@ The state-space environment deliberately keeps functional parameters separate fr
 
 | Family | Parameter | Current status |
 |---|---|---|
-| Morphology | Height, mass, wingspan, effective racket reach, shoulder/crouch height, jump, min/max contact height | Active |
-| Morphology | Anatomical segment lengths, individual joint limits, center of mass, posture, racket grip, one- vs two-handed backhand body mechanics | Future detailed calibration; backhand capabilities are currently one customizable per-player stroke row |
+| Morphology | Height, mass, wingspan, shoulder width, dominant/nondominant arm length, effective racket reach, shoulder/crouch height, jump, narrow front FH/BH strike shells | Active |
+| Morphology | Anatomical segment lengths, individual joint limits, center of mass, posture, racket grip, detailed one- vs two-handed backhand body mechanics | Future detailed calibration; backhand reach and hands are configurable |
 | Locomotion | Max longitudinal/lateral speed, acceleration, braking, reaction-delay momentum, turning, boundary/runoff, recovery target | Active |
 | Locomotion | Direction-dependent acceleration and balance, sprint energy, standing and stretched reach | Functional approximation; mass/effort and balance affect movement/precision |
 | Locomotion | Limb-level steps, detailed torso orientation and footwork, lateral lunges, force-velocity dynamics | Future humanoid biomechanics |
 | Stroke | Forehand, backhand, slice, drop, lob, volley, half-volley, overhead, flick, runaround | Active conditional synthetic tables; no serving model by design |
-| Stroke | Speed ceiling, spin component limits, preferred height, correlated direction/depth error, pace/spin error, recovery/prep time, miss probability, effort | Active |
+| Stroke | Speed ceiling, ordinary topspin RPM anchors, spin component limits, preferred height, correlated direction/depth error, pace/spin error, recovery/prep time, miss probability, effort | Active |
 | Stroke | Racket angle, strings, impact location, ball-string friction, muscular force and style-specific biomechanics | Future calibration and detailed contact solver |
 | Ball | Position, velocity, full angular velocity, mass, radius, moment of inertia, drag, wind-relative lift, spin decay, gravity | Active |
 | Ball/surface | Restitution, slip friction, tangential retention, net/court geometry, contact patch, surface variation | Active; simplified impacts, no deformable-ball solver or detailed tape/post rules |

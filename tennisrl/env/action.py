@@ -24,6 +24,18 @@ class Action(NamedTuple):
     recovery: object
 
 
+def requested_spin_rpm(request, table, kind):
+    """.40 requests ordinary topspin; 1 requests the ceiling, before errors."""
+    request=jnp.clip(request,-1.,1.)
+    top=request[1]
+    ref=table.topspin_reference[kind]
+    cap=table.topspin_limit[kind]
+    positive=jnp.where(top<=.4,ref*top/.4,ref+(cap-ref)*(top-.4)/.6)
+    return jnp.stack((request[0]*table.axialspin_limit[kind],
+                      jnp.where(top>=0,positive,top*table.backspin_limit[kind]),
+                      request[2]*table.sidespin_limit[kind]))
+
+
 class Execution(NamedTuple):
     launch: object
     sampled_target: object
@@ -84,7 +96,7 @@ def preferred_stroke(hitter, player, ball, position, bounce_count):
     local_y=forward*(ball[1]-position[1])
     forehand=(-player.handedness*local_y)>=0
     base=jnp.where(forehand,int(Stroke.FOREHAND),int(Stroke.BACKHAND))
-    overhead=(ball[2]>1.30*player.body.height)&(bounce_count==0)
+    overhead=(ball[2]>1.12*player.body.height)&(jnp.linalg.norm(ball[3:6])<23.)
     volley=(bounce_count==0)&(jnp.abs(ball[0])<6.5)
     return jnp.where(overhead,int(Stroke.OVERHEAD),jnp.where(volley,int(Stroke.VOLLEY),base)).astype(jnp.int32)
 
@@ -115,7 +127,9 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     difficulty=jnp.clip(.27*jnp.maximum(0.,reach-.35)+.24*height_error+.35*motion/profile.balance+
                         .16*incoming_speed/35+.11*incoming_spin/4500+
                         .30*wrong_side+.3*specialized+.35*pace**2+.6*insufficient,0.,3.)
-    sigma=error_factor*(1+difficulty)*(1+profile.pressure_sensitivity*pressure)/jnp.maximum(profile.timing_precision,.1)
+    side_specific=(kind!=int(Stroke.FOREHAND))&(kind!=int(Stroke.BACKHAND))&(kind!=int(Stroke.RUNAROUND))
+    side_error=jnp.where(side_specific&(side<0),jnp.clip(table.depth_sigma[int(Stroke.BACKHAND)]/table.depth_sigma[int(Stroke.FOREHAND)],.7,1.6),1.)
+    sigma=error_factor*(1+difficulty)*(1+profile.pressure_sensitivity*pressure)*side_error/jnp.maximum(profile.timing_precision,.1)
     z=jax.random.normal(key,(7,),dtype=incoming.dtype)*noise_scale
     # Positive depth/lateral correlation; no clipping to court lines.
     depth_error=table.depth_sigma[kind]*sigma*z[0]
@@ -123,16 +137,18 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     sampled_target=(jnp.clip(action.target,jnp.array([.1,-6.]),jnp.array([15.,6.]))+
                     jnp.stack((depth_error,lateral_error)))*forward
     target=jnp.concatenate((sampled_target,jnp.reshape(jnp.asarray(ball.radius,dtype=incoming.dtype),(1,))))
-    max_speed=table.max_speed[kind]*pace_factor*profile.strength
+    # Other stroke types also inherit the side-specific capability ratio.
+    # Explicit FH/BH/overhead rows already contain their own capability.
+    general=(kind!=int(Stroke.FOREHAND))&(kind!=int(Stroke.BACKHAND))&(kind!=int(Stroke.OVERHEAD))&(kind!=int(Stroke.RUNAROUND))
+    back=side<0
+    side_pace=jnp.where(general&back,jnp.clip(table.max_speed[int(Stroke.BACKHAND)]/table.max_speed[int(Stroke.FOREHAND)],.65,1.25),1.)
+    max_speed=table.max_speed[kind]*pace_factor*profile.strength*side_pace
     max_speed=max_speed*jnp.clip(1-.12*difficulty,.65,1.)
     h_min=jnp.minimum(table.min_speed[kind],max_speed*.75)
     desired=h_min+pace*(max_speed*.91-h_min)
     horizontal_speed=jnp.clip(desired*(1+table.pace_sigma[kind]*sigma*z[2]),2.,max_speed)
     requested=jnp.clip(action.spin,-1.,1.)
-    limit=jnp.stack((table.axialspin_limit[kind],
-                     jnp.where(requested[1]>=0,table.topspin_limit[kind],table.backspin_limit[kind]),
-                     table.sidespin_limit[kind]))*spin_factor
-    spins=requested*limit+table.spin_sigma[kind]*sigma*z[3:6]
+    spins=requested_spin_rpm(requested,table,kind)*spin_factor+table.spin_sigma[kind]*sigma*z[3:6]
     spins=jnp.clip(spins,-jnp.stack((table.axialspin_limit[kind],table.backspin_limit[kind],
                                    table.sidespin_limit[kind]))*spin_factor,
                           jnp.stack((table.axialspin_limit[kind],table.topspin_limit[kind],

@@ -34,8 +34,7 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params
     next_velocity = velocity+dv
     next_position = position+(velocity+next_velocity)*(.5*dt)
     # Approximate workload by speed and muscular effort relative to limits.
-    effort = xp.clip((.55*xp.linalg.norm(next_velocity)/xp.maximum(b.max_speed,1e-6)
-                     +.45*xp.linalg.norm(dv)/xp.maximum(limit*dt,1e-8))*xp.sqrt(body.mass/78.),0.,1.)
+    effort = movement_effort(next_velocity,dv,dt,body,fatigue,xp,fatigue_params)
     return next_position,next_velocity,effort
 
 
@@ -53,3 +52,18 @@ def reach_radius(ball_z, body, fatigue, xp=np, fatigue_params=None):
 def can_reach(position,ball_position,body,fatigue,xp=np,fatigue_params=None):
     radius = reach_radius(ball_position[2],body,fatigue,xp,fatigue_params)
     return (radius>=0) & (xp.linalg.norm(ball_position[:2]-position)<=radius)
+
+
+
+def movement_effort(velocity,dv,dt,body,fatigue,xp=np,fatigue_params=None):
+    """Nonlinear sprint workload: speed cubed and acceleration squared.
+
+    Fast bursts cost disproportionately more than jogging. Existing
+    fatigue increases the effort required for a given absolute speed.
+    """
+    from .fatigue import effective_fatigue
+    legs,_,_,endurance=effective_fatigue(fatigue,fatigue_params,xp)
+    v=xp.linalg.norm(velocity)/xp.maximum(body.max_speed,1e-6)
+    a=xp.linalg.norm(dv)/xp.maximum(body.acceleration*dt,1e-8)
+    return xp.clip((.64*v**3+.36*a**2)*xp.sqrt(body.mass/78.)*
+                   (1+.5*legs+.3*endurance),0.,1.)
