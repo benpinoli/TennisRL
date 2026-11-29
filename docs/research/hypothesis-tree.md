@@ -113,3 +113,7 @@ Keep the height/positioning interventions. Integrate the articulated model only 
 ### E9 — exploratory height-only preparation sensitivity (no training change)
 
 See [stroke preparation versus height](stroke-preparation-height.md). The reference 1.83 m player has 63 fitted cells across 80 stroke-height combinations (14 excluded by current geometry, three unresolved). A neutral ready pose and per-coordinate rate-transfer bound were added to the offline timing calculation. Typical modeled estimates: forehand ~0.40 s, one-arm backhand proxy 0.41–0.46 s, slice 0.26–0.34 s, compact forehand volley 0.23–0.27 s, overhead ~0.55–0.59 s. Literature timing definitions differ; these are not empirical human minima or calibrated play constraints. The weak height slope for many strokes is itself a hypothesis to test, not a result to force into a stronger curve. No policy or dynamics edits.
+
+### E9b — eye-level initial racket correction
+
+User identified that the E9 ready position should be centered and eye-level. Controlled rerun with head at 1.7019 m for reference 1.83 m player, centered grip and 15° forward shaft tilt, otherwise same conditions. Low forehand prep changed from ~0.40 to 0.46 seconds; low volley from ~0.24 to 0.27. Higher forehands ~0.41, overhead ~0.54–0.56. This supports ready-pose dependence, and does not establish calibrated timing. See [E9b details](stroke-preparation-height.md#e9b--corrected-eye-level-central-ready-position). No training changes.
