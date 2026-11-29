@@ -15,3 +15,11 @@ The impact solver limits racket-face yaw and pitch and rates of changing them, a
 ## Initial states
 
 Mixed training prior: 65% correlated neutral baseline states, 25% tactical states, 10% broader stress states. This preserves independent state sampling (including fatigue and opponent position) while avoiding an overwhelming frequency of stranded receivers. Evaluation reports standard, mixed and broad stress distributions separately. No explicit incentive to hit away from an opponent, play faster or lengthen rallies has been introduced.
+
+## Completed checkpoint and findings
+
+Seed 51 completed naturally at 1,563 updates, 200,064 points, and 434,357 shot attempts in 7,056 seconds. Full training state (policy, optimizer, random key, opponent bank) is archived at `artifacts/checkpoints/seed51_racket_v5_point_200064.npz`.
+
+The final policy played 1,536 unselected held-out points (512 per prior, full noise). Mean attempts: standard 2.51, mixed 2.65, stress 2.19. Mean launch speed was around 33 mph. Of 3,015 launched shots, 2,429 (80.6%) were slices, one exceeded 80 mph, and none exceeded 85 mph. No training or held-out racket-speed budget violation was observed. Mixed-prior racket infeasibility was 15.0% of attempts. There were 38 learner 85+ mph launches during training, including 15 unreturned final strikes, but these were not sustained by the final policy. The learned equilibrium is not credible ATP tennis.
+
+Selected examples (not representative): 22-shot neutral baseline rally, 16-shot rally with compact high volley, and a one-shot 103.6 mph outlier from 1,024 stress-state candidates. The latter is from a contact 2.28 m high by a 1.69 m player; a forehand at that height and pace should be treated as a potential model failure, not validation. Replays compare recorded integration with normal simulator step; two candidates with trace discrepancies were rejected. The selected traces have no bounce kinetic-energy increase. See `results/racket-v5/realism_200064.json` for unselected results. The next experiment should compare stroke-family counterfactuals at identical feasible states, calibrate stroke-specific vertical contact and preparations, and diagnose whether slice dominance arises from mechanical asymmetry or policy learning before increasing training scale. No subsequent training run was started.

@@ -65,7 +65,7 @@ function setPos(id,x,y){$(id).setAttribute("transform",`translate(${x} ${-y})`)}
 function ballPos(id,x,y){$(id).setAttribute("cx",x);$(id).setAttribute("cy",-y)}
 function seekTo(v){t=Math.max(0,Math.min(replay.duration,v));render()}
 function frameIndex(time){let l=0,r=frames.length;while(l<r){let m=(l+r)>>1;if(frames[m].t<=time+replay.start_time+.000001)l=m+1;else r=m}return Math.max(0,l-1)}
-function interp(a,b,t){if(!b||b.shot!==a.shot||b.t<=a.t)return a;const q=Math.max(0,Math.min(1,(t+replay.start_time-a.t)/(b.t-a.t)));const mix=(x,y)=>x.map((v,i)=>v+(y[i]-v)*q);return {...a,ball:mix(a.ball,b.ball),players:a.players.map((x,i)=>mix(x,b.players[i])),velocity:a.velocity.map((x,i)=>mix(x,b.velocity[i])),fatigue:a.fatigue.map((x,i)=>mix(x,b.fatigue[i]))}}
+function interp(a,b,t){if(!b||b.shot!==a.shot||b.t<=a.t)return a;const q=Math.max(0,Math.min(1,(t+replay.start_time-a.t)/(b.t-a.t)));const mix=(x,y)=>x.map((v,i)=>v+(y[i]-v)*q);return {...a,ball:a.bounces!==b.bounces?[...mix(a.ball.slice(0,3),b.ball.slice(0,3)),...a.ball.slice(3)]:mix(a.ball,b.ball),players:a.players.map((x,i)=>mix(x,b.players[i])),velocity:a.velocity.map((x,i)=>mix(x,b.velocity[i])),fatigue:a.fatigue.map((x,i)=>mix(x,b.fatigue[i]))}}
 function ep(x,z){return [360+x*19,155-z/elevMax*133]}
 function render(){
  const i=frameIndex(t),raw=frames[i],f=interp(raw,frames[i+1],t),shot=replay.shots[Math.max(0,f.shot-1)];
@@ -87,7 +87,7 @@ function render(){
  $("speedStat").textContent=fmt(speed,0);$("spinStat").textContent=fmt(f.topspin_rpm??norm(omega),0);
  $("downStat").textContent=f.down_g==null?"—":fmt(f.down_g,2)+"g";$("magnusStat").textContent=f.magnus_down_g==null?"—":fmt(f.magnus_down_g,2)+"g";$("heightStat").textContent=fmt(z,2);$("shotStat").textContent=f.shot+" / "+replay.shots.length;$("strokeStat").textContent=shot.stroke;
  $("spinVector").textContent="Total spin "+fmt(norm(omega),0)+" RPM · vector (x, y, z): "+omega.map(v=>fmt(v,0)).join(" · ");
- $("shotDetail").textContent="Player "+(shot.hitter?"B":"A")+(shot.contact_side==null?"":shot.contact_side===0?" · forehand zone":" · backhand zone")+" · effort "+fmt(shot.effort*100,0)+"% · target ("+shot.intended_target.map(v=>fmt(v,1)).join(", ")+") m · predicted contact miss "+fmt(shot.failure_prob*100,1)+"%";
+ $("shotDetail").textContent="Player "+(shot.hitter?"B":"A")+(shot.contact_side==null?"":shot.contact_side===0?" · forehand zone":shot.contact_side===1?" · backhand zone":" · outside standard strike shell")+" · effort "+fmt(shot.effort*100,0)+"% · target ("+shot.intended_target.map(v=>fmt(v,1)).join(", ")+") m · predicted contact miss "+fmt(shot.failure_prob*100,1)+"%";
  $("racketDetail").textContent=shot.racket_speed==null?"":`Racket head: ${fmt(shot.racket_speed,1)} m/s relative to body · swing ${fmt(shot.swing_length,2)} m · preparation ${fmt(shot.racket_preparation,2)} / ${fmt(shot.preparation_window,2)} s${shot.racket_limited?" · physically limited":""}`;
  $("jointDetail").textContent=shot.face_normal?`Inferred face normal: ${shot.face_normal.map(v=>fmt(v,2)).join(", ")} · feasible torso yaw ${fmt(shot.torso_yaw_deg,0)}° · elbow ${fmt(shot.elbow_angle_deg,0)}° (IK envelope)`:"";
  const bounce=frames.slice(0,i+1).reverse().find(a=>a.bounce_audit)?.bounce_audit; $("bounceDetail").textContent=bounce?`Last bounce: horizontal ${fmt(bounce.pre_horizontal_mps,1)}→${fmt(bounce.post_horizontal_mps,1)} m/s; signed top ${fmt(bounce.pre_topspin_rpm,0)}→${fmt(bounce.post_topspin_rpm,0)} RPM; total kinetic energy ${fmt(bounce.pre_energy_j,2)}→${fmt(bounce.post_energy_j,2)} J`:"";

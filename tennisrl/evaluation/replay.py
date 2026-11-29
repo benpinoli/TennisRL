@@ -71,7 +71,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
         row.update(racket_speed=float(info.racket_speed),racket_limit=float(info.racket_limit),racket_preparation=float(info.racket_preparation),swing_length=float(info.swing_length),racket_feasible=bool(info.racket_feasible),racket_limited=bool(info.racket_limited),preparation_window=float(state.preparation_window),face_normal=np.asarray(info.face_normal).tolist(),torso_yaw_deg=float(info.torso_yaw)*180/np.pi,elbow_angle_deg=float(info.elbow_angle)*180/np.pi)
         row["contact_side"]=int(strike_zone.contact_side(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),
             individuals[hitter].body,np.asarray(state.fatigue[hitter]),individuals[hitter].handedness,hitter,np,
-            individuals[hitter].fatigue,world.ball.radius)) if world.strike_mode==1 else None
+            individuals[hitter].fatigue,world.ball.radius,int(action.stroke))) if world.strike_mode==1 else None
         policy_id=int(kinds[hitter])
         if policy_id>=scripted.N_BASELINES:
             params=network.bank_get(bank,policy_id-scripted.N_BASELINES)
