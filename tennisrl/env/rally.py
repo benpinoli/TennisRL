@@ -180,6 +180,19 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             # advantage is already represented by the stroke-specific table.
             bonus=jnp.tile(jnp.array([profile.forehand_preference*.45,0.]),4)
             scores=jnp.minimum(slack,1.6)+.28*quality+bonus-.22*t
+            def flexibility(_):
+                # At each feasible stance count distinct ready families, not
+                # candidate hand positions. This preserves tactical options
+                # without preferring any particular stroke or reward.
+                def at_stance(pos,c):
+                    matched,options=strike_zone.matching_options(pos,ball[:3],profile.body,fatigue,
+                        profile.handedness,receiver,bounces,jnp,profile.fatigue,world.ball.radius)
+                    times=jax.vmap(lambda k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp))(options)
+                    ready=matched&(times<=available+preparation_credit+1e-6)
+                    return jnp.sum(jnp.stack((jnp.any(ready&((options==0)|(options==1))),jnp.any(ready&(options==2)),jnp.any(ready&(options==5)),jnp.any(ready&(options==7)))))
+                count=jax.vmap(at_stance)(bounded,local)
+                return .40*jnp.maximum(count-1,0)
+            scores=scores+jax.lax.cond(world.intercept_mode==2,flexibility,lambda _:jnp.zeros_like(scores),None)
             select=jnp.argmax(jnp.where(feasible,scores,-1e9))
             fallback=jnp.argmin(dist)
             selected=jnp.where(jnp.any(feasible),select,fallback)

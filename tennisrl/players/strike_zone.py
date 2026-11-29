@@ -85,11 +85,29 @@ def body_targets(ball_position,body,fatigue,handedness,hitter,xp=np,fatigue_para
 # Drives (base), slice, compact volley, overhead; each has two sides.
 FAMILY_IDS=(-1,2,5,7)
 
+
+def drive_height_limit(body):
+    """Provisional upper envelope for a full across-body drive.
+
+    The overhead reach envelope is not the drive envelope: an ordinary
+    drive can reach somewhat beyond standing height during a jump, but
+    not use the entire overhead clearance. Half the available vertical
+    jump is a transparent synthetic biomechanical prior for this stroke.
+    """
+    return body.height+.5*body.jump_height
+
+
+def height_eligible(z,body,stroke,xp=np):
+    drive=(stroke==0)|(stroke==1)|(stroke==9)
+    return xp.logical_not(drive)|(z<=drive_height_limit(body))
+
+
 def options(z,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,ball_radius=.0335):
     """Flatten four stroke-family shells, with physically eligible contact flags."""
     a=[geometry(z,body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius,k) for k in FAMILY_IDS]
     offsets=xp.concatenate([v[0] for v in a],axis=0);widths=xp.concatenate([v[1] for v in a]);depth=xp.concatenate([xp.broadcast_to(v[2],(2,)) for v in a])
-    allowed=xp.stack((xp.asarray(True),bounces>0,bounces==0,z>=.90*body.height))
+    b=effective_body(body,fatigue,fatigue_params,xp)
+    allowed=xp.stack(((bounces==0)|(z<=drive_height_limit(b)),bounces>0,bounces==0,z>=.90*body.height))
     valid=xp.concatenate([v[3] & allowed[i] for i,v in enumerate(a)])
     kinds=xp.stack((xp.where(bounces==0,5,0),xp.where(bounces==0,5,1),xp.asarray(2),xp.asarray(2),xp.asarray(5),xp.asarray(5),xp.asarray(7),xp.asarray(7))).astype(xp.int32)
     return offsets,widths,depth,valid,kinds

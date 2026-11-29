@@ -1,0 +1,43 @@
+{
+  "seed": 36119,
+  "n": 512,
+  "launched": 487,
+  "scope": "Identical frozen v5 intentions, v6 height geometry, launch and noise; only intercept scoring intervention.",
+  "return": {
+    "original": 0.7823408624229979,
+    "flexibility": 0.8480492813141683,
+    "difference": 0.06570841889117043,
+    "ci95": [
+      0.03841441997954116,
+      0.0930024178027997
+    ]
+  },
+  "drive_ready_return": {
+    "original": 0.09856262833675565,
+    "flexibility": 0.6611909650924025,
+    "difference": 0.5626283367556468,
+    "ci95": [
+      0.5167214929833223,
+      0.6085351805279714
+    ]
+  },
+  "both_ready_return": {
+    "original": 0.039014373716632446,
+    "flexibility": 0.27104722792607805,
+    "difference": 0.23203285420944558,
+    "ci95": [
+      0.1928106075149752,
+      0.27125510090391597
+    ]
+  },
+  "slice_ready_return": {
+    "original": 0.3347022587268994,
+    "flexibility": 0.3757700205338809,
+    "difference": 0.04106776180698152,
+    "ci95": [
+      -0.012255172134775623,
+      0.09439069574873865
+    ]
+  },
+  "passes_gate": true
+}

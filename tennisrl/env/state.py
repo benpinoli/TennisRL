@@ -13,7 +13,7 @@ from tennisrl.physics import Ball, Atmosphere, Court, Surface, HARD
 from tennisrl.players.movement import can_reach
 from tennisrl.players import strike_zone,racket
 from tennisrl.players.profiles import Profile
-from tennisrl.players.fatigue import effective_body
+from tennisrl.players.fatigue import effective_body,effective_fatigue
 
 
 class Reason(IntEnum):
@@ -38,7 +38,7 @@ class World(NamedTuple):
     noise_scale: float=1.
     runoff_length: float=5.
     runoff_width: float=4.
-    intercept_mode: int=1  # 0 legacy earliest, 1 robust full-flight margin
+    intercept_mode: int=2  # 0 earliest, 1 margin, 2 action flexibility
     strike_mode: int=1  # 1 narrow two-shell model; 0 historical circle audit
     racket_mode: int=1  # 1 bounded racket motion + passive impact; 0 legacy audit
 
@@ -224,8 +224,12 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8, c
     contact=racket.local_contact(sampled.positions[hitter],sampled.ball[:3],hitter,jnp)
     # Direct contact states are sampled independently but must have had
     # enough available preparation to place a compact racket at contact.
-    kind=jnp.where(sampled.incoming_bounces==0,5,jnp.where(jax.random.bernoulli(jax.random.fold_in(key,99)),0,1))
-    required=racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,fat,p.strokes,kind,jnp)
+    matched,kinds=strike_zone.matching_options(sampled.positions[hitter],sampled.ball[:3],p.body,fat,p.handedness,hitter,sampled.incoming_bounces,jnp,p.fatigue,world.ball.radius)
+    impairment=effective_fatigue(fat,p.fatigue,jnp)
+    times=jax.vmap(lambda kind:racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,impairment,p.strokes,kind,jnp))(kinds)
+    legacy_kind=jnp.where(sampled.incoming_bounces==0,5,jnp.where(jax.random.bernoulli(jax.random.fold_in(key,99)),0,1))
+    legacy_required=racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,fat,p.strokes,legacy_kind,jnp)
+    required=jnp.maximum(legacy_required,jnp.min(jnp.where(matched,times,1.)))
     return sampled._replace(preparation_window=jnp.where(world.racket_mode==1,jnp.maximum(sampled.preparation_window,required+.015),sampled.preparation_window))
 
 

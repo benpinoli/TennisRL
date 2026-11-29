@@ -117,7 +117,7 @@ def main():
     parser.add_argument("--entropy",type=float,default=.012)
     parser.add_argument("--dt",type=float,default=1/120)
     parser.add_argument("--noise",type=float,default=1.)
-    parser.add_argument("--controller",choices=["earliest","margin"],default="margin")
+    parser.add_argument("--controller",choices=["earliest","margin","flexibility"],default="flexibility")
     parser.add_argument("--randomize-world",action="store_true")
     parser.add_argument("--coverage",action="store_true")
     parser.add_argument("--fatigue-response-spread",type=float,default=0.)
@@ -141,7 +141,7 @@ def main():
     # draws distinct random pairing, state, fatigue, side and opponent.
     _,profiles=sample_population(args.seed+1000,args.population,fatigue_response_spread=args.fatigue_response_spread)
     population=stack_profiles(*profiles)
-    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode=int(args.controller=="margin"),strike_mode=int(args.strike_mode=="narrow"),racket_mode=int(args.racket_mode=="physical"))
+    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode={"earliest":0,"margin":1,"flexibility":2}[args.controller],strike_mode=int(args.strike_mode=="narrow"),racket_mode=int(args.racket_mode=="physical"))
     cfg=ppo.PPOConfig(learning_rate=args.learning_rate,entropy_weight=args.entropy)
     template=jnp.zeros(args.batch,jnp.int32)
     key=jax.random.key(args.seed)
@@ -171,14 +171,14 @@ def main():
     cumulative_points=0
     config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()}
     config["obs_dim"]=obs_dim
-    config["geometry_version"]=5
+    config["geometry_version"]=6
     config["frozen_fingerprints"]=fingerprints
     config["base_mixture"]=dict(zip(opponent_names,np.asarray(base_prob).tolist()))
     revision=source_revision()
     if args.resume:
         params,optimizer,bank,key,meta=checkpoint.load(args.resume)
         old=meta["config"]
-        if old.get("geometry_version")!=5:
+        if old.get("geometry_version")!=6:
             parser.error("Old checkpoint used different physical dynamics; use old Git revision or --initialize-from for transfer, not exact resume")
         for name in ("seed","hidden","population","history_size","history_interval","self_play_start",
                      "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread","policy_model","strike_mode","racket_mode"):
