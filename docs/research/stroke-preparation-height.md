@@ -1,0 +1,27 @@
+# Stroke-specific motor preparation versus ball contact height
+
+## Question and definition
+
+How much time is required for a representative stroke from a standard ready racket configuration, as a function of stroke type and ball contact height alone? Hold body dimensions (1.83 m height, 1.87 m wingspan, right-handed), fatigue (zero), stance (already positioned), and representative per-stroke racket-head velocity and face angle fixed. Motor preparation includes modeled ready-to-takeback transfer and a forward terminal swing, plus the existing v6 stroke-specific setup prior. It excludes visual recognition, footwork, follow-through, and waiting for the correct moment. This is not a universal minimum or measured actual stroke time.
+
+## Literature anchors
+
+- [Landlinger et al. (2010), Key Factors and Timing Patterns in the Tennis Forehand of Different Skill Levels](https://www.jssm.org/researchjssm-09-643.xml.xml): elite forehand forward swing duration 0.324 ± 0.086 s. [Table 1](https://www.jssm.org/mobile/ShowTable.php?TableId=table001&jid=jssm-09-643.xml) reports shoulder, elbow, wrist and racket horizontal speeds, and pelvis/trunk/shoulder/elbow angular velocity. Forward-swing duration is not total ready-to-hit time.
+- [Upper Extremity Kinematics and Electromyographic Activity in Uninjured Tennis Players (2022), Table 1](https://www.mdpi.com/2076-3417/12/9/4638): 20 USTA adolescent players (mean age 15), acceleration phase 0.3 ± 0.1 s FH and 0.2 ± 0.1 s two-handed BH; backswing preparation 1.1 ± 0.2 s and 1.0 ± 0.3 s, respectively. These are normal strokes under predictable ball-machine conditions, not emergency timing or tour minima.
+- [Chow et al. (1999), Movement characteristics of the tennis volley](https://pubmed.ncbi.nlm.nih.gov/10378913/): seven skilled subjects and high/mid/low heights; initial racket movement to impact 381 ms (fast balls) to 803 ms (slow), separate initial response times 226 ms forehand and 205 ms backhand. Includes lateral movement; not isolated racket transfer or minimum timing. [Institutional abstract](https://research.knu.ac.kr/en/publications/movement-characteristics-of-the-tennis-volley/).
+- [The Kinematics of Trunk and Upper Extremities in One-Handed and Two-Handed Backhand Stroke](https://pmc.ncbi.nlm.nih.gov/articles/PMC3588639/): true two-handed backhand is a closed kinetic chain, not a mirrored one-arm forehand. [Review](https://pmc.ncbi.nlm.nih.gov/articles/PMC4306773/) discusses shorter forward swing of two-handed backhand.
+- [Difference in racket head trajectory and muscle activity between the standard volley and the drop volley](https://pubmed.ncbi.nlm.nih.gov/34520488/): supplies evidence for compact blocking/drop-volley mechanics, not a height-only prep curve. [Overhead serve biomechanics stage model](https://pmc.ncbi.nlm.nih.gov/articles/PMC3445225/) supports distinction between cocking and acceleration, but service timing is not directly transferable to overhead smash.
+
+No directly applicable empirical height-only preparation curves for the whole stroke catalogue were found. The figures below are mechanical sensitivity estimates only, not measured tennis timing data.
+
+## Model experiment
+
+The v6 12-coordinate model `articulated_chain.fit_contact` solves the contact pose and its terminal racket velocity, with forehand-literature segment velocity budgets used as a provisional sensitivity across all stroke families. For four sampled terminal durations, it tests a monotone acceleration segment, joint rates/ranges, racket head/face/velocity error, and inferred neutral-to-takeback head transfer. Fit a neutral dominant-arm pose at the standard ready head position with a forward face; as an additional optimistic necessary bound on transfer, each coordinate's travel must fit its rate budget. Estimate
+
+`setup_k + min_accepted_paths(terminal_duration + max(head_transfer_time, joint_travel_rate_bound))`.
+
+The minimum is over searched candidates, not a proof of a global minimum. Transfer is not fully articulated; its lower bound does not demonstrate that the entire takeback path is feasible. Acceleration/torque, grip transitions, two-hand linkage, jump/ground dynamics, and stroke-specific segment-rate calibration are absent. The setup prior comes from v6 and is not newly measured. Forehand drive target racket-head speed 28 m/s; one-arm BH proxy 24; slice 13; drop 6; lob 16; volleys 6; half volley 7; overhead 28; flick 9. These are representative assumptions, not measured stroke-specific means. Model height geometry deliberately excludes ordinary drives above 2.005 m for this reference player, half-volley above 0.732 m, and overhead below 1.647 m. These are provisional v6 constraints. Runaround is forehand motor preparation plus separately modeled court movement.
+
+80 stroke-height cells, 63 fits, 14 geometric exclusions, 3 no-feasible-fit cells. No fit is not proof of a physical impossibility. Variation near contact heights can reflect solver pose selection, not actual biomechanics. Do not hard-code these values as calibrated truth; use them as candidate priors for a BYU controlled practice experiment, with randomized height, multiple trials and camera/racket motion tracking. No training dynamics or policy weights were changed.
+
+Reproduce with `python -m tools.stroke_prep_height --out runs/prep_height/prep_height_joint_bound.json --starts 5`. Raw output (including all terminal duration trials): `results/hypotheses/prep_height.json.gz`; compact table `results/hypotheses/prep_height.csv`.

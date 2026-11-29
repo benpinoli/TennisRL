@@ -109,3 +109,7 @@ E8 decisively supports H1a and **conditionally supports H2** for the tested neut
 ### Next scientific gate
 
 Keep the height/positioning interventions. Integrate the articulated model only after joint trajectory validity and computational costs are tested with held-out measured motion; first complete the takeback and two-hand linkage and constrain energy/torque and foot-ground dynamics. Before another 200k run, test the readiness-aware policy using a short paired pilot. Do not declare the human model calibrated from synthetic success.
+
+### E9 — exploratory height-only preparation sensitivity (no training change)
+
+See [stroke preparation versus height](stroke-preparation-height.md). The reference 1.83 m player has 63 fitted cells across 80 stroke-height combinations (14 excluded by current geometry, three unresolved). A neutral ready pose and per-coordinate rate-transfer bound were added to the offline timing calculation. Typical modeled estimates: forehand ~0.40 s, one-arm backhand proxy 0.41–0.46 s, slice 0.26–0.34 s, compact forehand volley 0.23–0.27 s, overhead ~0.55–0.59 s. Literature timing definitions differ; these are not empirical human minima or calibrated play constraints. The weak height slope for many strokes is itself a hypothesis to test, not a result to force into a stronger curve. No policy or dynamics edits.
