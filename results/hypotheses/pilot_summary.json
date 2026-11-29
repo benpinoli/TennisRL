@@ -1,0 +1,12 @@
+{
+  "points": 12800,
+  "updates": 100,
+  "attempts": 25329,
+  "active_seconds": 874.9079094510016,
+  "learner_launches": 9734,
+  "learner_80mph": 24,
+  "learner_85mph": 13,
+  "learner_85mph_winners": 6,
+  "racket_overlimit_count": 0,
+  "checkpoint_sha256": "c41ac0d27621517853f5cba1a98f67cd0a4f5b0fcc9cffbf4c25b952bc90a2ce"
+}

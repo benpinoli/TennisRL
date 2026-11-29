@@ -1,0 +1,135 @@
+{
+  "seed": 36129,
+  "checkpoint_points": 12800,
+  "scope": "Paired neutral synthetic FH contact, fixed target and recovery, native spin; frozen v6 pilot continuation, full noise.",
+  "rows": [
+    {
+      "prep": 0.25,
+      "pace": 0.74,
+      "drive": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 0,
+        "launches": 25,
+        "legal": 0,
+        "returns": 0,
+        "mean_legal_mph": null,
+        "drive_ready": 24,
+        "slice_ready": 128
+      },
+      "slice": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 63,
+        "launches": 124,
+        "legal": 110,
+        "returns": 99,
+        "mean_legal_mph": 47.46720886230469,
+        "drive_ready": 24,
+        "slice_ready": 128
+      },
+      "paired_n": 128,
+      "paired_win_diff": -0.4921875,
+      "ci95": [
+        -0.5791378201471592,
+        -0.4052371798528408
+      ]
+    },
+    {
+      "prep": 0.25,
+      "pace": 0.95,
+      "drive": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 0,
+        "launches": 25,
+        "legal": 0,
+        "returns": 0,
+        "mean_legal_mph": null,
+        "drive_ready": 24,
+        "slice_ready": 128
+      },
+      "slice": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 46,
+        "launches": 123,
+        "legal": 76,
+        "returns": 68,
+        "mean_legal_mph": 50.07178497314453,
+        "drive_ready": 24,
+        "slice_ready": 128
+      },
+      "paired_n": 128,
+      "paired_win_diff": -0.359375,
+      "ci95": [
+        -0.4428257171671518,
+        -0.2759242828328482
+      ]
+    },
+    {
+      "prep": 0.65,
+      "pace": 0.74,
+      "drive": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 83,
+        "launches": 126,
+        "legal": 126,
+        "returns": 99,
+        "mean_legal_mph": 70.55601501464844,
+        "drive_ready": 128,
+        "slice_ready": 128
+      },
+      "slice": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 63,
+        "launches": 124,
+        "legal": 109,
+        "returns": 98,
+        "mean_legal_mph": 47.597286224365234,
+        "drive_ready": 128,
+        "slice_ready": 128
+      },
+      "paired_n": 128,
+      "paired_win_diff": 0.15625,
+      "ci95": [
+        0.06810816526467117,
+        0.24439183473532883
+      ]
+    },
+    {
+      "prep": 0.65,
+      "pace": 0.95,
+      "drive": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 90,
+        "launches": 125,
+        "legal": 123,
+        "returns": 84,
+        "mean_legal_mph": 79.9285888671875,
+        "drive_ready": 128,
+        "slice_ready": 128
+      },
+      "slice": {
+        "n": 128,
+        "resolved": 128,
+        "wins": 47,
+        "launches": 123,
+        "legal": 76,
+        "returns": 67,
+        "mean_legal_mph": 50.39763259887695,
+        "drive_ready": 128,
+        "slice_ready": 128
+      },
+      "paired_n": 128,
+      "paired_win_diff": 0.3359375,
+      "ci95": [
+        0.23565551632485682,
+        0.4362194836751432
+      ]
+    }
+  ]
+}

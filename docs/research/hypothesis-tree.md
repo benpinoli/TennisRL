@@ -83,3 +83,29 @@ The E1 baseline and E5 intervention preregistrations were committed locally befo
 ### E8: first-shot payoff under equal tactical intent (pre-registered)
 
 E6 improved the same-budget rally, return and pace metrics, but slices remain dominant. On a fresh held-out seed 36129 with 128 low-fatigue neutral forehand-side snapshots, compare native-spin drives (+0.4) vs slices (−0.75), same landing target (10.4 m deep, 1.7 m lateral), recovery, profiles, RNG, continuation with the frozen v6 pilot, at 0.25 vs 0.65 s preparation and 0.74 vs 0.95 effort. Report launch legality, point win, speed, and paired win differences across resolved pairs. If a well-prepared drive gains >5 pp and the paired CI excludes zero, favor the policy-learning hypothesis for that cell; if the difference is negative or inconclusive, do not claim that a drive-only bias is justified. The fixed target is a limited tactical intervention and does not identify the global optimal shot type. No new training or reward change.
+
+### E6 and E8 completed learning/strategy results
+
+| Frozen checkpoint and environment | Mixed-prior mean attempts | Mean launch mph | Slice proportion | Return fraction | Drive launches | Racket infeasibility |
+|---|---:|---:|---:|---:|---:|---:|
+| v5 at 12,800, native v5 | 2.22 | 33.28 | 96.2% | 76.4% | 8 | 24.3% |
+| v6 at 12,800, native v6 | 2.68 | 39.17 | 94.1% | 84.4% | 29 | 20.8% |
+| v5 final at 200,064, native v5 | 2.65 | 33.10 | 81.9% | 77.2% | 31 | 15.0% |
+| v5 final at 200,064, evaluated in v6 | 5.55 | 32.59 | 88.5% | 90.9% | 173 | 5.5% |
+
+Each row evaluates 512 synthetic mixed-prior points, full noise, seed 12023. The v6 pilot finished 100 updates, 12,800 points and 25,329 attempts; 24 learner launches reached 80 mph, 13 reached 85 mph, zero racket budget violations. Held-out 1,536 points contained **zero** 80+ mph launches (2,734 total launches, 2,568 slices); no unresolved pilot points. Frozen old v5 in new v6 had 2.73% unresolved mixed-prior points at the 24-shot cap, so its increased mean is right-censored. The v6 pilot improved pace and return reliability at equal compute *points*, but has not learned credible professional forehand strategy. The v6 controller requires more computation per point.
+
+**E8: matched payoff, 128 resolved pairs each, v6 pilot continuation.** `legal` in the artifact means launched with no immediate out/net loss in the first exchange, including legal interceptions before a first bounce (not necessarily a measured landing).
+
+| Prep | Effort | Drive wins | Slice wins | Paired drive advantage (95% CI) | Legal drive mean mph |
+|---:|---:|---:|---:|---:|---:|
+| 0.25 s | 0.74 | 0/128 | 63/128 | −49.2 pp [−57.9,−40.5] | none |
+| 0.25 s | 0.95 | 0/128 | 46/128 | −35.9 pp [−44.3,−27.6] | none |
+| 0.65 s | 0.74 | 83/128 | 63/128 | +15.6 pp [+6.8,+24.4] | 70.6 |
+| 0.65 s | 0.95 | 90/128 | 47/128 | +33.6 pp [+23.6,+43.6] | 79.9 |
+
+E8 decisively supports H1a and **conditionally supports H2** for the tested neutral state and fixed target: the better first-shot decision reverses with preparation. The old contextual multinomial policy does observe a discretized prep time, but it does not directly represent each stroke family's ready/feasible status; the selected categorical features also omit incoming bounce count despite its presence in the raw observation. This creates the next falsifiable hypothesis **H2a (state aliasing)**: expose stroke eligibility, readiness margin, contact geometry and bounce count explicitly, and mask *provably infeasible* stroke choices during sampling, log probability, entropy and PPO. Compare against the same seed and points with an unchanged action reward and fixed world; masked and unmasked policies must both retain all feasible actions. Do not remove feasible slices or fix a target stroke proportion. A separate H2b exploration hypothesis should be tested only if H2a does not improve conditional tactical probability. Neither intervention has been implemented or trained in this sprint.
+
+### Next scientific gate
+
+Keep the height/positioning interventions. Integrate the articulated model only after joint trajectory validity and computational costs are tested with held-out measured motion; first complete the takeback and two-hand linkage and constrain energy/torque and foot-ground dynamics. Before another 200k run, test the readiness-aware policy using a short paired pilot. Do not declare the human model calibrated from synthetic success.
