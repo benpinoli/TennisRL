@@ -25,3 +25,5 @@ python -m tools.counterfactual --snapshot examples/contact_snapshot.json \
 ```
 
 These are not resumable training checkpoints. Full optimizer/RNG/league state is saved during your own training runs under the ignored `runs/` directory. Use `--initialize-from` for a new run initialized from an inference artifact.
+
+The completed v3 continuation is `seed43_million_point_policy.npz` (1,000,064 points); the full resumable checkpoint is `checkpoints/seed43_point_1000064.npz`. The new racket-v4 model and version-specific checkpoints live on the [racket-v4 branch](https://github.com/benpinoli/TennisRL/tree/racket-v4).

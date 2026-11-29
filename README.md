@@ -88,3 +88,7 @@ These are model-conditioned synthetic results, not empirical coaching recommenda
 Implemented: numerical 3D ball flight, spin-coupled bounce, court geometry, heterogeneous player movement and narrow 3D forehand/backhand contact zones, four-dimensional fatigue, stochastic stroke execution, independently sampled rally states, scripted baselines, and a batched JAX environment. Four CPU training experiments and multiple held-out cross-play studies are complete; see [results](results/README.md). Learned policies have not been calibrated to professional players or validated in real-world play. Start with synthetic data. Confirm data and code rights before using third-party materials, especially for commercial purposes. No license has been selected.
 
 For interpretable experiments, `python -m tools.train --policy-model multinomial` fits named contextual categorical action probabilities rather than hidden-layer neural policies. See [training](docs/training.md). Previous learned artifacts were generated under earlier simulator dynamics.
+
+## Million-point experiment status
+
+The [geometry-v3 control completed 1,000,064 points](results/million-control.md). The separate [racket-v4 branch](https://github.com/benpinoli/TennisRL/tree/racket-v4) includes physical swing/impact constraints and a safely paused 204,032-point model. Both have full resumable checkpoints and inference weights in their respective artifact folders.
