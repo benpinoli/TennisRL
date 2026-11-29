@@ -25,3 +25,7 @@ python -m tools.evaluate_realism runs/racket_v4_million/latest.npz --out runs/ra
 ```
 
 Checkpoint telemetry includes groundstroke speed, topspin, physically limited or infeasible strokes, racket speed limit violations, and counts of launches and unreturned shots at 80/85+ mph. Unreturned final strikes are a simulated winner proxy, not evidence of an outright clean real-world winner. Use the unselected held-out distributions and coaching plausibility checks as the primary result, not only curated long replays. Compare with scripted opponents, the initial policy and previous learned checkpoints, and inspect shot placement as a function of opponent movement. Preserve the full training checkpoint every 50 updates and mirror milestone weights remotely. Source branch and geometry version must match when resuming.
+
+## Current status: paused
+
+At user request the experiment was gracefully paused after 204,032 points (update 1,594). Both [full checkpoint](../artifacts/checkpoints/seed47_racket_v4_point_204032.npz) and [inference policy](../artifacts/seed47_racket_v4_paused_204032.npz) are preserved. See [paused results and remaining constraints](../results/racket-v4-paused-204032.md). No training restart is running.
