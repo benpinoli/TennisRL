@@ -1,0 +1,9 @@
+{
+  "switch_points": 221184,
+  "switch_update": 1728,
+  "checkpoint_sha256": "91c58f617ae1c524c9ae5ae4648626247fb7d5fe14623c6038e455307a3540f3",
+  "from": "original full-width backend",
+  "to": "active sorted chunk8",
+  "source_commit": "752bcd764f0ba07cc2c35206b0cccdbfe8051e12",
+  "note": "same weights, optimizer, historical bank, random key and count; not bitwise-identical future trajectories; evaluation backend unchanged"
+}

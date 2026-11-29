@@ -123,6 +123,7 @@ def main():
     parser.add_argument("--fatigue-response-spread",type=float,default=0.)
     parser.add_argument("--compact-factor",type=int,default=0,
                         help="Keep at most batch*factor learner samples; 0 keeps full padded batch")
+    parser.add_argument("--simulation-chunk",type=int,default=0,help="Optional active-point grouping; 0 original vector width. Numerical backend change is permitted on resume and recorded in config.")
     parser.add_argument("--save-every",type=int,default=10)
     parser.add_argument("--log-every",type=int,default=1)
     parser.add_argument("--out",type=Path,default=Path("runs/pilot"))
@@ -136,6 +137,7 @@ def main():
         parser.error("invalid training parameters")
     if not args.resume and (args.out/'latest.npz').exists():
         parser.error('output already has a checkpoint; resume or use a new directory')
+    if args.simulation_chunk<0 or (args.simulation_chunk and args.batch%args.simulation_chunk):parser.error("simulation chunk must divide batch")
     args.out.mkdir(parents=True,exist_ok=True)
     # Fixed training population regenerated from seed on resume; each point
     # draws distinct random pairing, state, fatigue, side and opponent.
@@ -233,7 +235,7 @@ def main():
         bank_id=jax.random.randint(kb,(args.batch,),0,bank_count,dtype=jnp.int32)
         opponents=jnp.where(historic,bank_id+scripted.N_BASELINES+fixed_count,baseline)
         combined_bank=bank if fixed_bank is None else jax.tree.map(lambda a,b:jnp.concatenate((a,b),axis=0),fixed_bank,bank)
-        final,trace=ppo.collect(kroll,params,combined_bank,states,pairs,sides,opponents,episode_world,args.horizon)
+        final,trace=ppo.collect(kroll,params,combined_bank,states,pairs,sides,opponents,episode_world,args.horizon,args.simulation_chunk)
         data=ppo.dataset_from(final,trace,sides)
         available_decisions=data.mask.sum()
         if args.compact_factor:

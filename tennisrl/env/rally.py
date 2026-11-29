@@ -1,5 +1,6 @@
 """JAX event-driven rally transition between independently sampled contacts."""
 from typing import NamedTuple
+from functools import partial
 import jax
 import jax.numpy as jnp
 from tennisrl.physics import core,Event
@@ -410,3 +411,24 @@ def step(key,state,action,profiles,world=World()):
 def batch_step(keys,states,actions,profiles,world=World()):
     """Independent rally transitions; pair profiles have leading batch axis."""
     return jax.vmap(lambda k,s,a,p:step(k,s,a,p,world))(keys,states,actions,profiles)
+
+
+@partial(jax.jit,static_argnames=("chunk",))
+def batch_step_grouped(keys,states,actions,profiles,world=World(),chunk=8):
+    """Dispatch independent active points in small groups, skip finished groups.
+
+    Same scalar step, same random key per point, same output ordering. The
+    changed XLA vector width may change float32 rounding; do not claim bitwise
+    identity with the historical full-width backend.
+    """
+    n=states.done.shape[0]
+    if n%chunk:raise ValueError("chunk must divide batch size")
+    order=jnp.argsort(states.done.astype(jnp.int32),stable=True)
+    def pack(x):return x[order].reshape((n//chunk,chunk)+x.shape[1:])
+    grouped=jax.tree.map(pack,(keys,states,actions,profiles))
+    def take(g):
+        k,s,a,p=g
+        return jax.lax.cond(jnp.any(~s.done),lambda _:batch_step(k,s,a,p,world),
+                            lambda _:(s,jax.vmap(_empty_info)(s)),None)
+    result=jax.lax.map(take,grouped);inverse=jnp.argsort(order)
+    return jax.tree.map(lambda x:x.reshape((n,)+x.shape[2:])[inverse],result)

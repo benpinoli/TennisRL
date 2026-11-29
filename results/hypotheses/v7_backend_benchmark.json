@@ -1,0 +1,754 @@
+{
+  "checkpoint": 214400,
+  "batch": 128,
+  "variants": [
+    {
+      "variant": "baseline",
+      "warmup_s": 44.65846360299838,
+      "times_s": [
+        9.920148408000387,
+        12.053305053999793
+      ],
+      "median_s": 10.98672673100009,
+      "points_per_s": 11.650421743797075,
+      "bitwise_equal": true,
+      "equivalent": true,
+      "differences": []
+    },
+    {
+      "variant": "active_sorted_chunk16",
+      "warmup_s": 39.128127723000944,
+      "times_s": [
+        2.4438839460017334,
+        3.033468494999397
+      ],
+      "median_s": 2.7386762205005653,
+      "points_per_s": 46.73790900941354,
+      "bitwise_equal": false,
+      "equivalent": false,
+      "differences": [
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            9
+          ],
+          "max_abs": 469.99591064453125
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            2
+          ],
+          "max_abs": 4.6985883712768555
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            2
+          ],
+          "max_abs": 4.995811462402344
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            4
+          ],
+          "max_abs": 0.0019571781158447266
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2
+          ],
+          "max_abs": 0.31639134883880615
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128
+          ],
+          "max_abs": 0.829059362411499
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128
+          ],
+          "max_abs": 1.0662696361541748
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 2
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            3
+          ],
+          "max_abs": 1.6592724323272705
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128,
+            111
+          ],
+          "max_abs": 2.6913044452667236
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128,
+            7
+          ],
+          "count": 51
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 6.689124584197998
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 0.7362827062606812
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 2
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 15
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 24.316465377807617
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 21.441194534301758
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 21.441194534301758
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 4
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 1856.0196533203125
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 15
+        }
+      ]
+    },
+    {
+      "variant": "active_sorted_chunk32",
+      "warmup_s": 44.29236971099817,
+      "times_s": [
+        4.507082056999934,
+        3.771077523997519
+      ],
+      "median_s": 4.139079790498727,
+      "points_per_s": 30.924748127307062,
+      "bitwise_equal": false,
+      "equivalent": false,
+      "differences": [
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            9
+          ],
+          "max_abs": 469.99591064453125
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            2
+          ],
+          "max_abs": 4.6985883712768555
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            2
+          ],
+          "max_abs": 4.995811462402344
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            4
+          ],
+          "max_abs": 0.0019571781158447266
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2
+          ],
+          "max_abs": 0.31639134883880615
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128
+          ],
+          "max_abs": 0.829059362411499
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128
+          ],
+          "max_abs": 1.0662696361541748
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 2
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            3
+          ],
+          "max_abs": 1.6592724323272705
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128,
+            111
+          ],
+          "max_abs": 2.6913044452667236
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128,
+            7
+          ],
+          "count": 51
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 6.689124584197998
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 0.7362827062606812
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 2
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 15
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 24.316465377807617
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 21.441194534301758
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 21.441194534301758
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 4
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 1856.0196533203125
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 15
+        }
+      ]
+    },
+    {
+      "variant": "active_sorted_chunk8",
+      "warmup_s": 39.76416061100099,
+      "times_s": [
+        2.036632280000049,
+        2.0524673799991433
+      ],
+      "median_s": 2.044549829999596,
+      "points_per_s": 62.60546851040812,
+      "bitwise_equal": false,
+      "equivalent": false,
+      "differences": [
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            9
+          ],
+          "max_abs": 469.99591064453125
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            2
+          ],
+          "max_abs": 4.6985883712768555
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            2
+          ],
+          "max_abs": 4.995811462402344
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            4
+          ],
+          "max_abs": 0.0019571781158447266
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2
+          ],
+          "max_abs": 0.31639134883880615
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128
+          ],
+          "max_abs": 0.829059362411499
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128
+          ],
+          "max_abs": 1.0662696361541748
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 2
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            128,
+            2,
+            3
+          ],
+          "max_abs": 1.6592724323272705
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128,
+            111
+          ],
+          "max_abs": 2.6913044452667236
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128,
+            7
+          ],
+          "count": 51
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 6.689124584197998
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 0.7362827062606812
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 2
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 3
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 15
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 24.316465377807617
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 21.441194534301758
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 21.441194534301758
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 1
+        },
+        {
+          "dtype": "bool",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 4
+        },
+        {
+          "dtype": "float32",
+          "shape": [
+            24,
+            128
+          ],
+          "max_abs": 1856.0196533203125
+        },
+        {
+          "dtype": "int32",
+          "shape": [
+            24,
+            128
+          ],
+          "count": 15
+        }
+      ]
+    }
+  ]
+}
