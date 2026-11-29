@@ -75,6 +75,64 @@ def compact_time(origin,contact,body,fatigue,xp=np):
     return rest_time(transfer_distance(origin,contact,body,xp),a,v,xp)
 
 
+def stroke_body(body,kind,xp=np):
+    """Compact hands can transfer and settle faster; no teleportation."""
+    compact=(kind==2)|(kind==3)|(kind==5)|(kind==6)|(kind==8)
+    boost=xp.where(compact,1.35,1.)
+    return body._replace(racket_prepare_acceleration=body.racket_prepare_acceleration*boost,
+                         racket_prepare_speed=body.racket_prepare_speed*xp.sqrt(boost),
+                         racket_braking=body.racket_braking*xp.where(compact,1.20,1.))
+
+
+def stroke_ready_time(origin,contact,body,impairment,table,kind,xp=np):
+    setup=table.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2])
+    return setup+compact_time(origin,contact,stroke_body(body,kind,xp),impairment,xp)
+
+
+def face_orientation(normal,hitter,window,kind,xp=np):
+    """Finite angular reorientation from a forward-ready face, yaw/pitch bounds.
+
+    This is a reduced-order wrist/forearm envelope, not an articulated
+    wrist trajectory. Angle limits and rate are synthetic priors.
+    """
+    f=1-2*hitter;local=normal*xp.asarray([f,f,1.],dtype=normal.dtype)
+    yaw=xp.arctan2(local[1],local[0]);pitch=xp.arctan2(local[2],xp.linalg.norm(local[:2]))
+    omega=xp.where((kind==5)|(kind==6),12.,10.)
+    yaw=xp.clip(yaw,-1.12,1.12);pitch=xp.clip(pitch,-1.15,1.00)
+    scale=xp.minimum(1.,omega*xp.maximum(window,0.)/xp.maximum(xp.sqrt(yaw*yaw+pitch*pitch),1e-8))
+    yaw=yaw*scale;pitch=pitch*scale
+    return xp.stack((xp.cos(pitch)*xp.cos(yaw)*f,xp.cos(pitch)*xp.sin(yaw)*f,xp.sin(pitch)))
+
+
+def joint_geometry(contact,normal,body,window,kind,hand_sign,hitter,xp=np):
+    """Search feasible torso yaw + two-link arm and racket-plane geometry.
+
+    Shoulder yaw is bounded by time and stroke. The wrist/handle lies one
+    racket length from the head in the string plane. The two arm links
+    determine elbow angle by the cosine rule. This is an IK envelope only.
+    """
+    f=1-2*hitter;n=normal*xp.asarray([f,f,1.],dtype=normal.dtype)
+    compact=(kind==2)|(kind==3)|(kind==5)|(kind==6)|(kind==8)
+    bound=xp.minimum(xp.where(compact,.55,1.10),4.5*xp.maximum(window,0.))
+    yaw=bound*xp.asarray([-1.,-.5,0.,.5,1.],dtype=contact.dtype)
+    shoulder_z=xp.clip(contact[2],body.height*body.crouch_shoulder_fraction,body.height*body.shoulder_height_fraction+body.jump_height)
+    # A shoulder can turn forward or back with torso yaw.
+    shoulder=xp.stack((-hand_sign*body.shoulder_width/2*xp.sin(yaw),hand_sign*body.shoulder_width/2*xp.cos(yaw),xp.full_like(yaw,shoulder_z)),axis=-1)
+    delta=contact-shoulder;dplane=delta-xp.sum(delta*n,axis=-1,keepdims=True)*n
+    shaft=dplane/xp.maximum(norm(dplane,xp)[:,None],1e-8)
+    handle=contact-body.racket_reach*shaft
+    distance=norm(handle-shoulder,xp)
+    arm=xp.maximum(.2,(body.wingspan-body.shoulder_width)/2)*(1+body.arm_asymmetry)
+    l1=.48*arm;l2=.52*arm
+    # elbow internal angle 25–175 degrees; a few cm effective grip/shoulder
+    # compliance accounts for the simplified anatomical endpoints.
+    lo=xp.sqrt(l1*l1+l2*l2-2*l1*l2*xp.cos(.4363));hi=xp.sqrt(l1*l1+l2*l2-2*l1*l2*xp.cos(3.054))+.04
+    error=xp.maximum(lo-distance,0.)+xp.maximum(distance-hi,0.)
+    index=xp.argmin(error+.002*xp.abs(yaw))
+    elbow=xp.arccos(xp.clip((l1*l1+l2*l2-distance[index]**2)/(2*l1*l2),-1.,1.))
+    return error[index]<=1e-5,yaw[index],elbow
+
+
 def recover(origin,body,fatigue,available,xp=np):
     """Rest-to-rest time-optimal straight segment toward the ready pose."""
     dest=ready_pose(body,xp);delta=dest-origin;d=norm(delta,xp)
@@ -184,7 +242,7 @@ def oblique_collision(velocity,omega,racket_velocity,face_normal,ball,body,xp=np
 
 
 def solve_impact(incoming,desired,origin,contact,body_velocity,body,fatigue,window,
-                 length_fraction,speed_fraction,hitter,ball,hand_sign,xp=np):
+                 length_fraction,speed_fraction,hitter,ball,hand_sign,xp=np,kind=-1):
     """Inverse desired impulse -> feasible face/head motion -> forward impact.
 
     A point impact cannot generate arbitrary axial angular impulse. Project
@@ -203,6 +261,10 @@ def solve_impact(incoming,desired,origin,contact,body_velocity,body,fatigue,wind
     qmag=norm(q,xp);qmax=body.racket_friction/xp.sqrt(1+body.racket_friction**2)
     q=q*xp.minimum(1.,qmax/xp.maximum(qmag,1e-8))
     normal=xp.sqrt(xp.maximum(0.,1-xp.sum(q*q)))*axis-xp.cross(axis,q)
+    normal=xp.where(kind<0,normal,face_orientation(normal,hitter,window,kind,xp))
+    joint_ok,_,_=joint_geometry(contact,normal,body,window,kind,hand_sign,hitter,xp)
+    # Legacy direct callers use kind=-1 to audit the v4 impact.
+    joint_ok=xp.where(kind<0,True,joint_ok)
     jn=xp.sum(J*normal);jt=J-jn*normal
     r=-ball.radius*normal;surface=v+xp.cross(w,r)
     inv=1/mass+1/body.racket_effective_mass
@@ -243,5 +305,5 @@ def solve_impact(incoming,desired,origin,contact,body_velocity,body,fatigue,wind
         return (norm(p-shoulder[None,:],xp)<=1.12*arm)&(p[:,2]>=.04)&(p[:,2]<=body.height+body.overhead_clearance+.10)
     good=inside(ends)&inside(mid)&(recoil_speed**2/radii<=body.racket_radial_acceleration+1e-5)
     i=xp.argmax(good.astype(xp.int32));end=xp.where(xp.any(good),ends[i],contact)
-    feasible=feasible&xp.any(good)
+    feasible=feasible&xp.any(good)&joint_ok
     return Impact(launch,actual,required,normal,impulse,cap,prep,length,feasible,(requested>cap+1e-4),end,braking_time)

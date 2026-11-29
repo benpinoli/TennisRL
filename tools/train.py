@@ -171,14 +171,14 @@ def main():
     cumulative_points=0
     config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()}
     config["obs_dim"]=obs_dim
-    config["geometry_version"]=4
+    config["geometry_version"]=5
     config["frozen_fingerprints"]=fingerprints
     config["base_mixture"]=dict(zip(opponent_names,np.asarray(base_prob).tolist()))
     revision=source_revision()
     if args.resume:
         params,optimizer,bank,key,meta=checkpoint.load(args.resume)
         old=meta["config"]
-        if old.get("geometry_version")!=4:
+        if old.get("geometry_version")!=5:
             parser.error("Old checkpoint used different physical dynamics; use old Git revision or --initialize-from for transfer, not exact resume")
         for name in ("seed","hidden","population","history_size","history_interval","self_play_start",
                      "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread","policy_model","strike_mode","racket_mode"):

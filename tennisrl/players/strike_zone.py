@@ -9,7 +9,7 @@ import numpy as np
 from .fatigue import effective_body
 
 
-def geometry(z,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335):
+def geometry(z,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335,stroke=-1):
     """Return (two global horizontal offsets, two widths, depth, height_valid).
 
     Index 0=forehand, 1=backhand. Arms originate at opposite shoulders.
@@ -23,9 +23,17 @@ def geometry(z,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_rad
     dominant=arm*(1+b.arm_asymmetry)
     nondominant=arm*(1-b.arm_asymmetry)
     backarm=xp.where(b.backhand_hands==2,xp.minimum(dominant,nondominant),dominant)
-    radii=xp.stack(((dominant+b.racket_reach)*b.strike_extension,
-                    (backarm+b.racket_reach)*b.strike_extension*b.backhand_reach_factor))
-    forward=b.strike_forward*b.height/1.83
+    # Stroke IDs: forehand/backhand=0/1, slice=2, drop=3, lob=4,
+    # volley=5, half-volley=6, overhead=7. One-handed compact reaches
+    # extend farther than the two-handed backhand drive without widening
+    # the narrow contact precision bands.
+    compact=(stroke==2)|(stroke==3)|(stroke==5)|(stroke==6)|(stroke==8)
+    extension=xp.where((stroke==5)|(stroke==2),.96,xp.where(compact,.90,b.strike_extension))
+    backarm=xp.where(compact,dominant,backarm)
+    backfactor=xp.where(compact,.98,b.backhand_reach_factor)
+    radii=xp.stack(((dominant+b.racket_reach)*extension,
+                    (backarm+b.racket_reach)*extension*backfactor))
+    forward=xp.where(stroke==5,.49,xp.where(stroke==2,.51,b.strike_forward))*b.height/1.83
     # A low lunge can lower either shoulder far enough for ankle-height
     # contact; the actual lateral extension still shrinks near the floor.
     crouch=xp.minimum(b.height*b.crouch_shoulder_fraction,
@@ -46,20 +54,53 @@ def geometry(z,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_rad
     return offsets,widths,xp.clip(b.strike_depth_width,.10,.40),valid
 
 
-def sides(position,ball_position,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335):
-    offsets,widths,depth,valid=geometry(ball_position[2],body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius)
+def sides(position,ball_position,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335,stroke=-1):
+    offsets,widths,depth,valid=geometry(ball_position[2],body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius,stroke)
     delta=xp.asarray(ball_position[:2])-xp.asarray(position)
     error=delta[None,:]-offsets
     # Bounded rectangular section of the curved shell. Narrow lateral interval
     # is independent of the depth tolerance; no broad radius can hit the ball.
-    return valid&(xp.abs(error[:,0])<=depth/2+1e-6)&(xp.abs(error[:,1])<=widths/2+1e-6)
+    ordinary=geometry(ball_position[2],body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius,-1)[0]
+    # Compact strokes can adjust elbow extension continuously between their
+    # ordinary and fully extended centers. The width of each precision band
+    # is unchanged; this is an active reach range, not a larger racket.
+    compact=(stroke==2)|(stroke==3)|(stroke==5)|(stroke==6)|(stroke==8)
+    lo=xp.minimum(ordinary[:,1],offsets[:,1])-widths/2
+    hi=xp.maximum(ordinary[:,1],offsets[:,1])+widths/2
+    lateral=xp.where(compact,(delta[1]>=lo-1e-6)&(delta[1]<=hi+1e-6),xp.abs(error[:,1])<=widths/2+1e-6)
+    return valid&(xp.abs(error[:,0])<=depth/2+1e-6)&lateral
 
 
-def contact_side(position,ball_position,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335):
-    matched=sides(position,ball_position,body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius)
+def contact_side(position,ball_position,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335,stroke=-1):
+    matched=sides(position,ball_position,body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius,stroke)
     return xp.where(matched[0],0,xp.where(matched[1],1,-1))
 
 
-def body_targets(ball_position,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335):
-    offsets,widths,depth,valid=geometry(ball_position[2],body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius)
+def body_targets(ball_position,body,fatigue,handedness,hitter,xp=np,fatigue_params=None,ball_radius=.0335,stroke=-1):
+    offsets,widths,depth,valid=geometry(ball_position[2],body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius,stroke)
     return xp.asarray(ball_position[:2])[None,:]-offsets,widths,depth,valid
+
+
+# Candidate envelopes used by both receiver planning and actual contact.
+# Drives (base), slice, compact volley, overhead; each has two sides.
+FAMILY_IDS=(-1,2,5,7)
+
+def options(z,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,ball_radius=.0335):
+    """Flatten four stroke-family shells, with physically eligible contact flags."""
+    a=[geometry(z,body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius,k) for k in FAMILY_IDS]
+    offsets=xp.concatenate([v[0] for v in a],axis=0);widths=xp.concatenate([v[1] for v in a]);depth=xp.concatenate([xp.broadcast_to(v[2],(2,)) for v in a])
+    allowed=xp.stack((xp.asarray(True),bounces>0,bounces==0,z>=.90*body.height))
+    valid=xp.concatenate([v[3] & allowed[i] for i,v in enumerate(a)])
+    kinds=xp.stack((xp.where(bounces==0,5,0),xp.where(bounces==0,5,1),xp.asarray(2),xp.asarray(2),xp.asarray(5),xp.asarray(5),xp.asarray(7),xp.asarray(7))).astype(xp.int32)
+    return offsets,widths,depth,valid,kinds
+
+
+def matching_options(position,ball_position,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,ball_radius=.0335):
+    offsets,widths,depth,valid,kinds=options(ball_position[2],body,fatigue,handedness,hitter,bounces,xp,fatigue_params,ball_radius)
+    err=xp.asarray(ball_position[:2])-xp.asarray(position)-offsets
+    delta=xp.asarray(ball_position[:2])-xp.asarray(position)
+    base=xp.tile(offsets[:2,1],4)
+    compact=xp.asarray([False,False,True,True,True,True,False,False])
+    lo=xp.minimum(base,offsets[:,1])-widths/2;hi=xp.maximum(base,offsets[:,1])+widths/2
+    lateral=xp.where(compact,(delta[1]>=lo-1e-6)&(delta[1]<=hi+1e-6),xp.abs(err[:,1])<=widths/2+1e-6)
+    return valid&(xp.abs(err[:,0])<=depth/2+1e-6)&lateral,kinds

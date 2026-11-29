@@ -4,6 +4,8 @@ import jax.numpy as jnp
 from tennisrl.env.action import Action, preferred_stroke
 from tennisrl.env.state import get_profile
 from tennisrl.players.profiles import Stroke
+from tennisrl.players import strike_zone,racket
+from tennisrl.players.fatigue import effective_fatigue
 
 # Inclusive choice counts for independent categorical heads.
 DEPTH=jnp.array([3.2,5.8,8.2,10.4],jnp.float32)
@@ -24,9 +26,15 @@ N_LOGITS=sum(SIZES)
 def decode(choice,state,profiles):
     p=get_profile(profiles,state.hitter)
     stroke=STROKES[choice[4]]
-    stroke=jnp.where(stroke<0,preferred_stroke(state.hitter,p,state.ball,
-                                              state.positions[state.hitter],
-                                              state.incoming_bounces),stroke).astype(jnp.int32)
+    auto=preferred_stroke(state.hitter,p,state.ball,state.positions[state.hitter],state.incoming_bounces)
+    matched,kinds=strike_zone.matching_options(state.positions[state.hitter],state.ball[:3],p.body,state.fatigue[state.hitter],p.handedness,state.hitter,state.incoming_bounces,jnp,p.fatigue)
+    local=racket.local_contact(state.positions[state.hitter],state.ball[:3],state.hitter,jnp)
+    imp=effective_fatigue(state.fatigue[state.hitter],p.fatigue,jnp)
+    times=jax.vmap(lambda k:racket.stroke_ready_time(state.racket_origins[state.hitter],local,p.body,imp,p.strokes,k,jnp))(kinds)
+    ready=matched&(times<=state.preparation_window+1e-5)
+    fallback=kinds[jnp.argmax(jnp.where(ready,1.,-1.))]
+    auto=jnp.where(jnp.any(ready&(kinds==auto)),auto,jnp.where(jnp.any(ready),fallback,auto))
+    stroke=jnp.where(stroke<0,auto,stroke).astype(jnp.int32)
     return Action(jnp.stack((DEPTH[choice[0]],LATERAL[choice[1]])),PACE[choice[2]],
                   SPIN[choice[3]],stroke,
                   jnp.stack((RECOVERY_DEPTH[choice[5]],RECOVERY_LATERAL[choice[6]])))

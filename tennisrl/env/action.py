@@ -6,7 +6,7 @@ from tennisrl.physics import core
 from tennisrl.players.profiles import Stroke
 from tennisrl.players.fatigue import execution_factors, effective_body, effective_fatigue
 from tennisrl.players.movement import reach_radius
-from tennisrl.players import racket
+from tennisrl.players import racket,strike_zone
 
 
 class Action(NamedTuple):
@@ -55,6 +55,9 @@ class Execution(NamedTuple):
     racket_feasible: object
     racket_limited: object
     followthrough: object
+    face_normal: object
+    torso_yaw: object
+    elbow_angle: object
 
 
 def integrate_duration(state, time, ball, air, steps=20):
@@ -106,7 +109,7 @@ def preferred_stroke(hitter, player, ball, position, bounce_count):
     base=jnp.where(forehand,int(Stroke.FOREHAND),int(Stroke.BACKHAND))
     overhead=(ball[2]>1.12*player.body.height)&(jnp.linalg.norm(ball[3:6])<23.)
     volley=(bounce_count==0)&(jnp.abs(ball[0])<6.5)
-    return jnp.where(overhead,int(Stroke.OVERHEAD),jnp.where(volley,int(Stroke.VOLLEY),base)).astype(jnp.int32)
+    return jnp.where(volley,int(Stroke.VOLLEY),jnp.where(overhead,int(Stroke.OVERHEAD),base)).astype(jnp.int32)
 
 
 def execute(key, action, incoming, position, velocity, fatigue, pressure, profile,
@@ -157,13 +160,17 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     desired=h_min+pace*(max_speed*.91-h_min)
     horizontal_speed=jnp.clip(desired*(1+table.pace_sigma[kind]*sigma*z[2]),2.,max_speed)
     requested=jnp.clip(action.spin,-1.,1.)
+    # Slices describe a cut/downward stroke; do not command positive top
+    # as if it were a groundstroke. Actual rebound may retain incoming spin.
+    cut=(kind==int(Stroke.SLICE))|(kind==int(Stroke.DROP))
+    requested=requested.at[1].set(jnp.where((racket_mode==1)&cut,jnp.minimum(requested[1],0.),requested[1]))
     height_spin=jnp.where(racket_mode==1,racket.height_spin_factor(incoming[2],b,ball.radius,jnp),1.)
     requested_rpm=requested_spin_rpm(requested,table,kind)
     requested_rpm=requested_rpm.at[1].set(jnp.where(requested_rpm[1]>0,requested_rpm[1]*height_spin,requested_rpm[1]))
     spins=requested_rpm*spin_factor+table.spin_sigma[kind]*sigma*z[3:6]
     spins=jnp.clip(spins,-jnp.stack((table.axialspin_limit[kind],table.backspin_limit[kind],
                                    table.sidespin_limit[kind]))*spin_factor,
-                          jnp.stack((table.axialspin_limit[kind],table.topspin_limit[kind]*height_spin,
+                          jnp.stack((table.axialspin_limit[kind],jnp.where((racket_mode==1)&cut,0.,table.topspin_limit[kind]*height_spin),
                                      table.sidespin_limit[kind]))*spin_factor)
     aim=target[:2]-incoming[:2]
     axis=aim/jnp.maximum(jnp.linalg.norm(aim),1e-6)
@@ -174,8 +181,8 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     origin=racket.ready_pose(b,jnp) if racket_origin is None else racket_origin
     hand_sign=jnp.where(back,profile.handedness,-profile.handedness)
     def constrained(_):
-        return racket.solve_impact(incoming,desired_launch,origin,contact,velocity,b,impairment,preparation_window,
-                                   table.swing_length[kind],table.racket_speed_fraction[kind],hitter,ball,hand_sign,jnp)
+        return racket.solve_impact(incoming,desired_launch,origin,contact,velocity,racket.stroke_body(b,kind,jnp),impairment,jnp.maximum(0.,preparation_window-preparation),
+                                   table.swing_length[kind],table.racket_speed_fraction[kind],hitter,ball,hand_sign,jnp,kind)
     def legacy(_):
         zero=jnp.zeros(3,incoming.dtype);scalar=jnp.float32(0.)
         return racket.Impact(desired_launch,zero,zero,zero,zero,scalar,scalar,scalar,jnp.bool_(True),jnp.bool_(False),contact,scalar)
@@ -192,6 +199,7 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     workload=table.energy[kind]*(.28+.55*pace**2+.12*difficulty)
     recovery=table.recovery[kind]*(1+.5*impairment[0]+.5*impairment[1])*(1+.25*difficulty)
     recovery=jnp.maximum(recovery,impact.braking_time)
+    _,yaw,elbow=racket.joint_geometry(contact,impact.face_normal,b,jnp.maximum(0.,preparation_window-preparation),kind,hand_sign,hitter,jnp)
     return Execution(launch,sampled_target,missed,failure,difficulty,workload,
                      recovery,preparation,residual,limited,jnp.linalg.norm(impact.racket_velocity-jnp.concatenate((velocity,jnp.zeros(1,velocity.dtype))))*jnp.where(racket_mode==1,1.,0.),impact.speed_limit,
-                     impact.preparation_required,impact.swing_length,impact.feasible,impact.limited,impact.followthrough)
+                     impact.preparation_required+jnp.where(racket_mode==1,preparation,0.),impact.swing_length,impact.feasible,impact.limited,impact.followthrough,impact.face_normal,yaw,elbow)

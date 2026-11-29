@@ -80,6 +80,9 @@ class StepInfo(NamedTuple):
     swing_length: object
     racket_feasible: object
     racket_limited: object
+    face_normal: object
+    torso_yaw: object
+    elbow_angle: object
 
 
 def stack_profiles(*profiles):
@@ -183,7 +186,27 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8, c
         return standard._replace(ball=jnp.concatenate((xy,jnp.reshape(z,(1,)),incoming,spin)).astype(jnp.float32),
                                  positions=pos.astype(jnp.float32),velocities=vel.astype(jnp.float32),
                                  readiness=readiness.astype(jnp.float32),incoming_bounces=bounces.astype(jnp.int32))
-    sampled=jax.lax.cond(coverage>0,broader,lambda _:standard,operand=None)
+    # Mixed training prior: plausible neutral baseline (65%), tactical
+    # attack/defense (25%), broad exposed stress states (10%). This is a
+    # synthetic correlated prior rather than observed match frequencies.
+    mix_key=jax.random.fold_in(key,833);mk,m1,m2,m3=jax.random.split(mix_key,4)
+    regime=jax.random.uniform(mk,());broad=broader(None)
+    def neutral(s):
+        depth=jax.random.uniform(m1,(2,),minval=9.4,maxval=12.)
+        own_y=jax.random.uniform(m2,(),minval=-1.8,maxval=1.8)
+        opp_y=jnp.clip(.18*own_y+jax.random.normal(m3,())*.32,-.9,.9)
+        y=jnp.zeros(2).at[hitter].set(own_y).at[1-hitter].set(opp_y)
+        pos=jnp.stack((depth*sides,y),axis=1)
+        vel=jnp.clip(s.velocities,-1.3,1.3).at[1-hitter].set(s.velocities[1-hitter]*.25)
+        ball=s.ball.at[:2].add(pos[hitter]-s.positions[hitter])
+        return s._replace(ball=ball,positions=pos,velocities=vel,readiness=jnp.zeros(2),incoming_bounces=jnp.int32(1),preparation_window=jnp.maximum(s.preparation_window,.38))
+    def tactical(s):
+        # An approach/net or wide hitter is plausible, but the opponent's
+        # position is not independently maximally exposed every point.
+        pos=s.positions.at[1-hitter,1].set(jnp.clip(.3*s.positions[hitter,1]+jax.random.normal(m3,())*.8,-2.5,2.5))
+        return s._replace(positions=pos)
+    mixed=jax.lax.cond(regime<.65,lambda _:neutral(standard),lambda _:jax.lax.cond(regime<.90,lambda _:tactical(broad),lambda _:broad,None),None)
+    sampled=jax.lax.cond(coverage==0,lambda _:standard,lambda _:jax.lax.cond(coverage==2,lambda _:broad,lambda _:mixed,None),None)
     # Direct contact snapshots must lie in a real side-specific strike shell.
     # Balance FH/BH coverage independently of the receiver's tactical preference.
     def align(s):
@@ -201,7 +224,8 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8, c
     contact=racket.local_contact(sampled.positions[hitter],sampled.ball[:3],hitter,jnp)
     # Direct contact states are sampled independently but must have had
     # enough available preparation to place a compact racket at contact.
-    required=racket.compact_time(sampled.racket_origins[hitter],contact,b,fat,jnp)
+    kind=jnp.where(sampled.incoming_bounces==0,5,jnp.where(jax.random.bernoulli(jax.random.fold_in(key,99)),0,1))
+    required=racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,fat,p.strokes,kind,jnp)
     return sampled._replace(preparation_window=jnp.where(world.racket_mode==1,jnp.maximum(sampled.preparation_window,required+.015),sampled.preparation_window))
 
 
@@ -229,8 +253,8 @@ def validate_state(state,profiles,world=World()):
             raise ValueError("Contact ball must be above court on hitter side")
         p=get_profile(profiles,hitter)
         if world.strike_mode==1:
-            valid=strike_zone.contact_side(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,
-                                         np.asarray(state.fatigue[hitter]),p.handedness,hitter,np,p.fatigue,world.ball.radius)>=0
+            valid=np.any(strike_zone.matching_options(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,
+                                         np.asarray(state.fatigue[hitter]),p.handedness,hitter,state.incoming_bounces,np,p.fatigue,world.ball.radius)[0])
         else:
             valid=can_reach(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,
                            np.asarray(state.fatigue[hitter]),np,p.fatigue)
@@ -240,7 +264,8 @@ def validate_state(state,profiles,world=World()):
             raise ValueError("Current hitter must be ready at a contact snapshot")
         if world.racket_mode==1:
             contact=racket.local_contact(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),hitter,np)
-            required=racket.compact_time(np.asarray(state.racket_origins[hitter]),contact,p.body,np.asarray(state.fatigue[hitter]),np)
+            matched,kinds=strike_zone.matching_options(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,np.asarray(state.fatigue[hitter]),p.handedness,hitter,state.incoming_bounces,np,p.fatigue,world.ball.radius)
+            required=min([float(racket.stroke_ready_time(np.asarray(state.racket_origins[hitter]),contact,p.body,np.asarray(state.fatigue[hitter]),p.strokes,k,np)) for k,ok in zip(kinds,matched) if ok],default=float("inf"))
             if float(state.preparation_window)+1e-3<float(required):
                 raise ValueError("Insufficient physical racket preparation for contact snapshot")
 

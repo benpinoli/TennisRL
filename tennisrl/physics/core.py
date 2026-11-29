@@ -36,6 +36,12 @@ def topspin_rpm(state,air,xp):
     return xp.dot(state[6:9],axis)*60/(2*xp.pi)
 
 
+def kinetic_energy(state,ball,xp):
+    """Ball translation plus rotation, in joules (not gravitational potential)."""
+    inertia=ball.inertia_ratio*ball.mass*ball.radius**2
+    return .5*ball.mass*xp.sum(state[3:6]**2)+.5*inertia*xp.sum(state[6:9]**2)
+
+
 def rk4(state, dt, ball, air, xp):
     k1 = derivative(state, ball, air, xp)
     k2 = derivative(state + dt * k1 / 2, ball, air, xp)

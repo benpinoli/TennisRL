@@ -156,8 +156,9 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
         # rather than a radius around the ball. A forehand bonus can make a
         # runaround attractive, but never makes an unreachable target legal.
         def narrow(_):
-            targets,widths,depth,height_ok=strike_zone.body_targets(ball[:3],profile.body,fatigue,
-                profile.handedness,receiver,jnp,profile.fatigue,world.ball.radius)
+            offsets,widths,depth,height_ok,kinds=strike_zone.options(ball[2],profile.body,fatigue,
+                profile.handedness,receiver,bounces,jnp,profile.fatigue,world.ball.radius)
+            targets=ball[:2]-offsets
             bounded=jax.vmap(lambda p:_bound(p,jnp.zeros(2,ball.dtype),side,world)[0])(targets)
             delta=bounded-drift
             dist=jnp.linalg.norm(delta,axis=1)
@@ -167,10 +168,9 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             anisotropy=jnp.where(dist<1e-5,1.,anisotropy)
             available=jnp.maximum(0.,t-wait)
             travel=jax.vmap(lambda v,scale:jax.lax.cond(world.racket_mode==1,lambda _: _stopping_travel(available,v,body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(available,v,body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
-            kinds=jax.vmap(lambda p:preferred_stroke(receiver,profile,ball,p,bounces))(bounded)
             required=jnp.maximum(prep,profile.strokes.preparation[kinds]*(1+.3*impairment[1]+.3*impairment[2]))
             local=jax.vmap(lambda p:racket.local_contact(p,ball[:3],receiver,jnp))(bounded)
-            compact=jax.vmap(lambda c:racket.compact_time(origin,c,body,impairment,jnp))(local)
+            compact=jax.vmap(lambda c,k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp))(local,kinds)
             required=jnp.where(world.racket_mode==1,compact,required)
             slack=travel-dist+.5*jnp.minimum(widths,depth)-.10*jnp.maximum(0.,jnp.linalg.norm(vel)-projected)
             clipped=jnp.linalg.norm(targets-bounded,axis=1)>.02
@@ -178,7 +178,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             quality=1-jnp.minimum(1.,jnp.abs(ball[2]/body.height-profile.strokes.preferred_height[kinds]))
             # Preference is calibrated in equivalent metres of margin. Skill
             # advantage is already represented by the stroke-specific table.
-            bonus=jnp.array([profile.forehand_preference*.75,0.])
+            bonus=jnp.tile(jnp.array([profile.forehand_preference*.45,0.]),4)
             scores=jnp.minimum(slack,1.6)+.28*quality+bonus-.22*t
             select=jnp.argmax(jnp.where(feasible,scores,-1e9))
             fallback=jnp.argmin(dist)
@@ -244,14 +244,14 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
             frac=jnp.clip(remaining/.45,.12,1.)
             nominal=forecast.target+prediction_noise*frac
             predicted=ball.at[:2].add(ball[3:5]*.045)
-            offsets,_,_,_=strike_zone.geometry(ball[2],rp.body,e.fatigue[receiver],
-                rp.handedness,receiver,jnp,rp.fatigue,world.ball.radius)
+            offsets,_,_,eligible,_=strike_zone.options(ball[2],rp.body,e.fatigue[receiver],
+                rp.handedness,receiver,bounces,jnp,rp.fatigue,world.ball.radius)
             follow=predicted[:2]-offsets[forecast.hand]
             # After the chosen window, attempt a later interception on the
             # nearest feasible side if still alive.
-            nearest=jnp.argmin(jnp.linalg.norm(ball[:2]-offsets-rpos,axis=1))
+            nearest=jnp.argmin(jnp.where(eligible,jnp.linalg.norm(ball[:2]-offsets-rpos,axis=1),1e6))
             follow_late=predicted[:2]-offsets[nearest]
-            follow=jnp.where(remaining<-.12,follow_late,follow)
+            follow=jnp.where((remaining<-.12)|(~eligible[forecast.hand]),follow_late,follow)
             return jnp.where(remaining<-.045,follow,nominal)
         rtarget=jax.lax.cond(world.strike_mode==1,narrow_target,lambda _:rtarget,operand=None)
         rtarget,_=_bound(rtarget,jnp.zeros(2,ball.dtype),side,world)
@@ -276,10 +276,14 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         impairment=effective_fatigue(rf,rp.fatigue,jnp)
         prep=jnp.maximum(base_prep,rp.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
         local=racket.local_contact(rpos,ball[:3],receiver,jnp)
-        prep=jnp.where(world.racket_mode==1,racket.compact_time(receiver_origin,local,rp.body,impairment,jnp),prep)
-        in_zone=jnp.any(strike_zone.sides(rpos,ball[:3],rp.body,rf,rp.handedness,receiver,jnp,rp.fatigue,world.ball.radius))
+        matched,kinds=strike_zone.matching_options(rpos,ball[:3],rp.body,rf,rp.handedness,receiver,bounces,jnp,rp.fatigue,world.ball.radius)
+        ready_times=jax.vmap(lambda k:racket.stroke_ready_time(receiver_origin,local,rp.body,impairment,rp.strokes,k,jnp))(kinds)
+        available=preparation_credit+jnp.maximum(0.,t-reaction_wait)
+        prepared=matched&(ready_times<=available+1e-6)
+        prep=jnp.where(world.racket_mode==1,0.,prep)
+        in_zone=jnp.where(world.racket_mode==1,jnp.any(prepared),jnp.any(matched))
         reachable=jnp.where(world.strike_mode==1,in_zone,can_reach(rpos,ball[:3],rp.body,rf,jnp,rp.fatigue))
-        timing=(world.racket_mode==0)|(~forecast.found)|(t>=forecast.planned_time-.05)
+        timing=(world.racket_mode==0)|(~forecast.found)|(t>=forecast.planned_time-.05)|jnp.any(prepared&(kinds==int(Stroke.VOLLEY)))
         contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+jnp.maximum(0.,prep-preparation_credit))&(readiness[receiver]<=0)&reachable&timing
         # Carry actual ready/follow-through endpoints between strikes. The
         # receiver origin is frozen at the start of its current prep window.
@@ -323,7 +327,7 @@ def _empty_info(state):
     return StepInfo(jnp.bool_(False),state.ball,jnp.zeros(2,state.ball.dtype),
                     jnp.zeros(3,state.ball.dtype),jnp.bool_(False),jnp.float32(0),
                     jnp.bool_(False),jnp.float32(0),jnp.float32(0),jnp.float32(0),
-                    jnp.bool_(False),jnp.int32(0),jnp.float32(0),jnp.float32(0),jnp.float32(0),jnp.float32(0),jnp.bool_(False),jnp.bool_(False))
+                    jnp.bool_(False),jnp.int32(0),jnp.float32(0),jnp.float32(0),jnp.float32(0),jnp.float32(0),jnp.bool_(False),jnp.bool_(False),jnp.zeros(3,state.ball.dtype),jnp.float32(0),jnp.float32(0))
 
 
 def prepare_attempt(key,state,action,profiles,world):
@@ -334,14 +338,17 @@ def prepare_attempt(key,state,action,profiles,world):
     k1,k2=jax.random.split(key)
     hand=strike_zone.contact_side(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],
                                   profile.handedness,hitter,jnp,profile.fatigue,world.ball.radius)
-    reachable=jnp.where(world.strike_mode==1,hand>=0,can_reach(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],jnp,profile.fatigue))
+    family_hand=strike_zone.contact_side(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],profile.handedness,hitter,jnp,profile.fatigue,world.ball.radius,action.stroke)
+    union,_=strike_zone.matching_options(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],profile.handedness,hitter,state.incoming_bounces,jnp,profile.fatigue,world.ball.radius)
+    reachable=jnp.where(world.strike_mode==1,jnp.any(union),can_reach(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],jnp,profile.fatigue))
     valid=reachable&(state.readiness[hitter]<=1e-5)&(state.ball[0]*(2*hitter-1)>0)
     execution=execute(k1,action,state.ball,state.positions[hitter],state.velocities[hitter],
                       state.fatigue[hitter],state.pressure[hitter],profile,hitter,
                       state.incoming_bounces,world.ball,world.air,world.noise_scale,state.preparation_window,
                       state.racket_origins[hitter],world.racket_mode)
     wrong_hand=(world.strike_mode==1)&(((action.stroke==int(Stroke.FOREHAND))|(action.stroke==int(Stroke.RUNAROUND)))&(hand!=0)|((action.stroke==int(Stroke.BACKHAND))&(hand!=1)))
-    execution=execution._replace(missed=execution.missed|wrong_hand)
+    wrong_family=(world.racket_mode==1)&(hand<0)&(family_hand<0)
+    execution=execution._replace(missed=execution.missed|wrong_hand|wrong_family)
     fatigue=state.fatigue.at[hitter].set(stroke_load(state.fatigue[hitter],execution.workload,profile.fatigue,jnp))
     readiness=state.readiness.at[hitter].set(execution.recovery_delay)
     s=state._replace(fatigue=fatigue,readiness=readiness,shot_count=state.shot_count+1,
@@ -358,7 +365,7 @@ def _step_active(key,state,action,profiles,world):
                   jnp.bool_(False),jnp.float32(0),jnp.bool_(False),execution.difficulty,
                   execution.failure_prob,execution.residual,execution.speed_limited,jnp.int32(0),
                   execution.racket_speed,execution.racket_limit,execution.racket_preparation,execution.swing_length,
-                  execution.racket_feasible,execution.racket_limited)
+                  execution.racket_feasible,execution.racket_limited,execution.face_normal,execution.torso_yaw,execution.elbow_angle)
     def failed(_):
         reason=jnp.where(valid,int(Reason.MISSED_CONTACT),int(Reason.INVALID_CONTACT)).astype(jnp.int32)
         return s._replace(done=jnp.bool_(True),winner=jnp.where(valid,receiver,-1).astype(jnp.int32),reason=reason),info

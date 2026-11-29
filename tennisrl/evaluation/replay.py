@@ -68,7 +68,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                  first_landing=np.asarray(info.first_landing).tolist() if info.landed else None,
                  launch_speed=float(np.linalg.norm(info.launch[3:6])) if info.launched else None,
                  launch_spin_rpm=(np.asarray(info.launch[6:])*60/(2*np.pi)).tolist() if info.launched else None)
-        row.update(racket_speed=float(info.racket_speed),racket_limit=float(info.racket_limit),racket_preparation=float(info.racket_preparation),swing_length=float(info.swing_length),racket_feasible=bool(info.racket_feasible),racket_limited=bool(info.racket_limited),preparation_window=float(state.preparation_window))
+        row.update(racket_speed=float(info.racket_speed),racket_limit=float(info.racket_limit),racket_preparation=float(info.racket_preparation),swing_length=float(info.swing_length),racket_feasible=bool(info.racket_feasible),racket_limited=bool(info.racket_limited),preparation_window=float(state.preparation_window),face_normal=np.asarray(info.face_normal).tolist(),torso_yaw_deg=float(info.torso_yaw)*180/np.pi,elbow_angle_deg=float(info.elbow_angle)*180/np.pi)
         row["contact_side"]=int(strike_zone.contact_side(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),
             individuals[hitter].body,np.asarray(state.fatigue[hitter]),individuals[hitter].handedness,hitter,np,
             individuals[hitter].fatigue,world.ball.radius)) if world.strike_mode==1 else None
@@ -107,8 +107,15 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                 if i==0:event="CONTACT"
                 elif trace.bounces[i]!=trace.bounces[i-1]:event="BOUNCE"
                 if i==count and next_state.done:event=row["reason"]
-                frames.append(_frame(trace.ball[i],trace.positions[i],trace.velocities[i],trace.fatigue[i],
-                                     float(next_state.elapsed) if i==count else start+float(trace.time[i]),n,hitter,trace.bounces[i],event))
+                frame=_frame(trace.ball[i],trace.positions[i],trace.velocities[i],trace.fatigue[i],
+                                     float(next_state.elapsed) if i==count else start+float(trace.time[i]),n,hitter,trace.bounces[i],event)
+                if i>0 and trace.bounces[i]!=trace.bounces[i-1]:
+                    before=core.rk4(np.asarray(trace.ball[i-1],float),float(trace.time[i]-trace.time[i-1]),world.ball,world.air,np)
+                    after=np.asarray(trace.ball[i],float)
+                    frame['bounce_audit']={'pre_horizontal_mps':float(np.linalg.norm(before[3:5])),'post_horizontal_mps':float(np.linalg.norm(after[3:5])),
+                        'pre_topspin_rpm':float(core.topspin_rpm(before,world.air,np)),'post_topspin_rpm':float(core.topspin_rpm(after,world.air,np)),
+                        'pre_energy_j':float(core.kinetic_energy(before,world.ball,np)),'post_energy_j':float(core.kinetic_energy(after,world.ball,np))}
+                frames.append(frame)
         state=next_state
     # Enrich sampled frames with exact height-dependent shells and force
     # decomposition, not independent visualization guesses.
@@ -120,9 +127,13 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
         f["magnus_down_g"]=float(-lift[2]/world.air.gravity)
         if world.strike_mode==1:
             f["zones"]=[]
+            f["compact_zones"]=[]
             for i,p in enumerate(individuals):
                 offsets,widths,depth,valid=strike_zone.geometry(b[2],p.body,np.asarray(f["fatigue"][i]),p.handedness,i,np,p.fatigue,world.ball.radius)
                 f["zones"].append(dict(offsets=offsets.tolist(),widths=widths.tolist(),depth=float(depth),valid=valid.tolist()))
+                compact=5 if f["bounces"]==0 else 2
+                o,w,d,v=strike_zone.geometry(b[2],p.body,np.asarray(f["fatigue"][i]),p.handedness,i,np,p.fatigue,world.ball.radius,compact)
+                f["compact_zones"].append(dict(offsets=o.tolist(),widths=w.tolist(),depth=float(d),valid=v.tolist()))
     profiles3d=[]
     for i,p in enumerate(individuals):
         slices=[]

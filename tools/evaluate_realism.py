@@ -56,7 +56,7 @@ def main():
     params,meta=checkpoint.load_policy(args.model);world=World(max_shots=24,noise_scale=args.noise)
     profiles=profile_pairs(args.seed+1000,args.points);key=jax.random.key(args.seed);keys=jax.random.split(key,args.points)
     outputs={}
-    for name,wide in [('standard',0),('broad',1)]:
+    for name,wide in [('standard',0),('mixed',1),('stress',2)]:
         states=sample_batch(keys,profiles,world,.05,.65,wide)
         outputs[name]=measure(key,params,states,profiles,world,args.opponent)
         print(name,'point attempts',outputs[name]['attempt_distribution'],'85+ mph unreturned',outputs[name]['unreturned_85mph'],flush=True)
