@@ -18,7 +18,7 @@ CHOICES=(("short 3.2m","mid 5.8m","deep 8.2m","baseline 10.4m"),
          ("far right -3.35m","right -1.7m","center","left 1.7m","far left 3.35m"),
          ("22%","48%","74%","95%"),
          ("flat","moderate topspin","heavy topspin","backspin","left sidespin","right sidespin"),
-         ("auto FH/BH","slice","drop","lob","defensive flick"),
+         ("auto FH/BH","slice","drop","lob","defensive flick","volley","half volley","overhead"),
          ("net -4.8m","midcourt -8m","baseline -10.5m","deep -12.2m"),
          ("right -2.7m","center","left 2.7m"))
 
@@ -26,8 +26,10 @@ CHOICES=(("short 3.2m","mid 5.8m","deep 8.2m","baseline 10.4m"),
 def probabilities(params,obs):
     logits,value=network.forward(params,obs)
     groups={}
+    prefix=grid.sample_logits(jax.random.key(0),logits,True,params.action_w)[0]
+    conditional=grid.conditional_logps(logits,prefix,params.action_w)
     for i,head in enumerate(HEADS):
-        p=np.asarray(jax.nn.softmax(logits[grid.OFFSETS[i]:grid.OFFSETS[i+1]]))
+        p=np.asarray(jnp.exp(conditional[i]))
         groups[head]={name:float(v) for name,v in zip(CHOICES[i],p)}
     return groups,float((value+1)/2)
 
@@ -59,7 +61,7 @@ def main():
     active=[name for name,v in zip(context.FEATURE_NAMES,f) if v>.5]
     original,value=probabilities(params,obs)
     payload=dict(active_features=active,probabilities=original,critic_estimate=value,
-                 target_frame="hitter-centric (positive x to opponent)",model=str(args.checkpoint))
+                 probability_scope="Conditional on preceding greedily selected action heads; not marginal probabilities",target_frame="hitter-centric (positive x to opponent)",model=str(args.checkpoint))
     # List actual coefficients for every named active context and head.
     weights=np.asarray(params.actor_w)
     payload["logit_contributions"]={name:weights[i].tolist() for i,name in enumerate(context.FEATURE_NAMES) if f[i]>.5}

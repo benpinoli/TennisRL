@@ -44,7 +44,7 @@ header,main{max-width:1390px;margin:auto;padding:18px 24px}header{display:flex;a
 <div class="stat"><label>Signed topspin</label><strong id="spinStat">—</strong><small>RPM (+topspin / −backspin)</small></div>
 <div class="stat"><label>Height</label><strong id="heightStat">—</strong><small>m above court</small></div><div class="stat"><label>Downward acceleration</label><strong id="downStat">—</strong><small>g, gravity + drag + Magnus</small></div><div class="stat"><label>Magnus only</label><strong id="magnusStat">—</strong><small>g downward</small></div>
 <div class="stat"><label>Shot</label><strong id="shotStat">—</strong><small id="strokeStat">—</small></div>
-</div><p class="fine" id="spinVector"></p><p class="fine" id="shotDetail"></p></div><div class="card" style="margin-top:14px"><h2>Policy probabilities</h2><div id="policyProbs"></div><p class="fine" id="policyContext"></p></div>
+</div><p class="fine" id="spinVector"></p><p class="fine" id="shotDetail"></p><p class="fine" id="racketDetail"></p></div><div class="card" style="margin-top:14px"><h2>Policy probabilities</h2><div id="policyProbs"></div><p class="fine" id="policyContext"></p></div>
 <div class="card" style="margin-top:14px"><h2>Player states</h2><div id="players"></div><p class="fine">Fatigue is a four-dimensional state, not a percentage of match time. Values are illustrative.</p><h2 style="margin-top:12px">3D strike shells · front projection</h2><svg id="zoneView" viewBox="0 0 320 180" style="width:100%;background:#0b1b29;border-radius:8px" role="img" aria-label="Height versus lateral strike zone shells"><g id="zoneShapes"></g><line id="zoneBallHeight" x1="5" x2="315" stroke="#d6fa68" stroke-width="1.6" stroke-dasharray="4 3"/></svg><p class="fine">Vertical slices show the initial fatigue-conditioned shells; the dashed line is current ball height. Top-down zones update as fatigue and height change.</p></div>
 <div class="card shots"><h2>Shot timeline</h2><div id="shotlist" class="shotlist"></div><p class="fine">Click a shot to jump to its racket contact. The target is intended, not guaranteed.</p></div>
 </aside>
@@ -56,7 +56,7 @@ header,main{max-width:1390px;margin:auto;padding:18px 24px}header{display:flex;a
 const cases=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id), svgNS="http://www.w3.org/2000/svg";
 let replay,frames,landingMarks=[],contactStarts=[],t=0,playing=false,last=0,activeShot=-1,elevMax=5;
 const heads=["Depth","Lateral aim","Pace","Spin","Stroke","Recovery depth","Recovery lateral"];
-const choices=[["3.2m","5.8m","8.2m","10.4m"],["R 3.35","R 1.7","Center","L 1.7","L 3.35"],["22%","48%","74%","95%"],["Flat","Top","Heavy top","Back","Side R","Side L"],["Auto","Slice","Drop","Lob","Flick"],["Net","Mid","Baseline","Deep"],["Right","Center","Left"]];
+const choices=[["3.2m","5.8m","8.2m","10.4m"],["R 3.35","R 1.7","Center","L 1.7","L 3.35"],["22%","48%","74%","95%"],["Flat","Top","Heavy top","Back","Side R","Side L"],["Auto","Slice","Drop","Lob","Flick","Volley","Half volley","Overhead"],["Net","Mid","Baseline","Deep"],["Right","Center","Left"]];
 const labels=["Legs","Upper body","Coordination","Endurance"],colors=["#67d9ff","#ffb45d"],reasonNames={ACTIVE:"Returned",DOUBLE_BOUNCE:"Second bounce · no return",OUT:"Out",NET:"Net",MISSED_CONTACT:"Missed contact",SHOT_LIMIT:"Shot limit",FLIGHT_TIMEOUT:"Flight timeout",INVALID_CONTACT:"Invalid contact"};
 const norm=v=>Math.hypot(...v), fmt=(v,n=1)=>Number(v).toFixed(n);
 function create(tag,attrs,parent){let e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
@@ -88,6 +88,7 @@ function render(){
  $("downStat").textContent=f.down_g==null?"—":fmt(f.down_g,2)+"g";$("magnusStat").textContent=f.magnus_down_g==null?"—":fmt(f.magnus_down_g,2)+"g";$("heightStat").textContent=fmt(z,2);$("shotStat").textContent=f.shot+" / "+replay.shots.length;$("strokeStat").textContent=shot.stroke;
  $("spinVector").textContent="Total spin "+fmt(norm(omega),0)+" RPM · vector (x, y, z): "+omega.map(v=>fmt(v,0)).join(" · ");
  $("shotDetail").textContent="Player "+(shot.hitter?"B":"A")+(shot.contact_side==null?"":shot.contact_side===0?" · forehand zone":" · backhand zone")+" · effort "+fmt(shot.effort*100,0)+"% · target ("+shot.intended_target.map(v=>fmt(v,1)).join(", ")+") m · predicted contact miss "+fmt(shot.failure_prob*100,1)+"%";
+ $("racketDetail").textContent=shot.racket_speed==null?"":`Racket head: ${fmt(shot.racket_speed,1)} m/s relative to body · swing ${fmt(shot.swing_length,2)} m · preparation ${fmt(shot.racket_preparation,2)} / ${fmt(shot.preparation_window,2)} s${shot.racket_limited?" · physically limited":""}`;
  f.fatigue.forEach((fat,p)=>{fat.forEach((v,j)=>{$("fill"+p+j).style.width=fmt(100*v,2)+"%";$("fat"+p+j).textContent=fmt(100*v,0)+"%"});$("vel"+p).textContent=fmt(norm(f.velocity[p])*2.23694,1)+" mph"});
  if(f.zones){for(let p=0;p<2;p++){let group=$("zones"+p);group.replaceChildren();let zdata=f.zones[p];for(let j=0;j<2;j++){if(!zdata.valid[j])continue;let [dx,dy]=zdata.offsets[j],w=zdata.widths[j],d=zdata.depth;create("rect",{x:dx-d/2,y:-dy-w/2,width:d,height:w,fill:colors[p],"fill-opacity":.7,stroke:"#fff","stroke-width":.055},group);let txt=create("text",{x:dx,y:-dy-.32,"text-anchor":"middle",fill:colors[p],"font-size":.32,"font-weight":"bold"},group);txt.textContent=j?"B":"F"}}}
  const maxZ=Math.max(...replay.player_heights)+.65;
@@ -95,7 +96,7 @@ function render(){
  $("zoneBallHeight").setAttribute("y1",yy);$("zoneBallHeight").setAttribute("y2",yy);
  if(activeShot!==f.shot){activeShot=f.shot;document.querySelectorAll(".shot").forEach((e,j)=>e.classList.toggle("active",j===f.shot-1));
  $("policyProbs").replaceChildren();if(shot.policy_probs){for(let h=0;h<heads.length;h++){let row=el("p","fine",heads[h]+": ",$("policyProbs"));let vals=shot.policy_probs[h];for(let k=0;k<vals.length;k++){let v=el("span",null,choices[h][k]+" "+fmt(vals[k]*100,0)+"%"+(k===vals.length-1?"":" · "),row);if(k===shot.action_indices[h]){v.style.color="#d6fa68";v.style.fontWeight="bold"}}}
- $("policyContext").textContent=shot.active_context?"Active context: "+shot.active_context.join("; "):"Neural policy probabilities; chosen options highlighted.";
+ $("policyContext").textContent=shot.active_context?"Conditional action probabilities given earlier choices. Active context: "+shot.active_context.join("; "):"Neural policy probabilities; chosen options highlighted.";
  }else{$("policyContext").textContent="Scripted policy (no learned probabilities)."}}
 
  let event="";

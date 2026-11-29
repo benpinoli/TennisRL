@@ -15,7 +15,7 @@ def choose(key,policy_id,bank,state,profiles,world,greedy=False):
         params=network.bank_get(bank,jnp.clip(policy_id-scripted.N_BASELINES,0,bank.b1.shape[0]-1))
         obs=observe(state,profiles,state.hitter,world=world)
         logits,_=network.forward(params,obs)
-        return grid.sample_logits(key,logits,greedy)[0]
+        return grid.sample_logits(key,logits,greedy,params.action_w)[0]
     return jax.lax.cond(policy_id<scripted.N_BASELINES,baseline,learned,operand=None)
 
 

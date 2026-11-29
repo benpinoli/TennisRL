@@ -9,6 +9,7 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 from tennisrl.env.state import observe,World
+from tennisrl.physics import core
 from tennisrl.env.rally import batch_step
 from tennisrl.policies import grid,scripted,network
 
@@ -24,6 +25,12 @@ class Trace(NamedTuple):
     contact: object
     physics_steps: object
     launch_speed: object
+    racket_speed: object
+    racket_limit: object
+    racket_limited: object
+    racket_feasible: object
+    launch_topspin: object
+    stroke: object
 
 
 class Dataset(NamedTuple):
@@ -87,22 +94,24 @@ def collect(key,params,bank,states,profiles,learner_sides,opponents,world=World(
             logits,values=network.forward(params,obs)
             opp_logits,_=jax.vmap(network.forward)(opp_params,obs)
             keys=jax.random.split(ks,batch*3).reshape(3,batch)
-            learner_choice,lp,_=jax.vmap(grid.sample_logits)(keys[0],logits)
-            learned_choice,_,_=jax.vmap(grid.sample_logits)(keys[1],opp_logits)
+            learner_choice,lp,_=jax.vmap(lambda k,l:grid.sample_logits(k,l,False,params.action_w))(keys[0],logits)
+            learned_choice,_,_=jax.vmap(lambda k,l,w:grid.sample_logits(k,l,False,w))(keys[1],opp_logits,opp_params.action_w)
             script_choice=jax.vmap(scripted.choose)(keys[2],opponents,states,profiles)
             opp_choice=jnp.where((opponents<scripted.N_BASELINES)[:,None],script_choice,learned_choice)
             choice=jnp.where(actor[:,None],learner_choice,opp_choice)
             actions=jax.vmap(grid.decode)(choice,states,profiles)
             nxt,info=batch_step(jax.random.split(kstep,batch),states,actions,profiles,world)
             trace=Trace(obs,choice,lp,values,active,actor,info.launched,info.contact,
-                        info.physics_steps,jnp.where(info.launched,jnp.linalg.norm(info.launch[:,3:6],axis=-1),0.))
+                        info.physics_steps,jnp.where(info.launched,jnp.linalg.norm(info.launch[:,3:6],axis=-1),0.),
+                        info.racket_speed,info.racket_limit,info.racket_limited,info.racket_feasible,
+                        jnp.where(info.launched,jax.vmap(lambda s:core.topspin_rpm(s,world.air,jnp))(info.launch),0.),actions.stroke)
             return nxt,trace
         def finished(_):
             z=jnp.zeros(batch,jnp.float32)
             false=jnp.zeros(batch,jnp.bool_)
             return states,Trace(jnp.zeros((batch,obs_dim),jnp.float32),
                                 jnp.zeros((batch,len(grid.SIZES)),jnp.int32),
-                                z,z,false,false,false,false,jnp.zeros(batch,jnp.int32),z)
+                                z,z,false,false,false,false,jnp.zeros(batch,jnp.int32),z,z,z,false,false,z,jnp.zeros(batch,jnp.int32))
         nxt,trace=jax.lax.cond(jnp.any(~states.done),active_play,finished,operand=None)
         return (nxt,key),trace
     (final,_),trace=jax.lax.scan(loop,(states,key),None,length=horizon)
@@ -128,7 +137,7 @@ def dataset_from(final,trace,learner_sides):
 
 def loss(params,data,config):
     logits,value=network.forward(params,data.observations)
-    lp,entropy=grid.log_prob(logits,data.choices)
+    lp,entropy=grid.log_prob(logits,data.choices,params.action_w)
     ratio=jnp.exp(jnp.clip(lp-data.old_logp,-20.,20.))
     count=jnp.maximum(data.mask.sum(),1.)
     avg=lambda x:(x*data.mask).sum()/count

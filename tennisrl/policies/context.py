@@ -2,7 +2,7 @@
 
 No hidden layers. Each active named categorical feature contributes an
 additive coefficient to the logits of the seven action heads. Inputs use
-the stable 95-dimensional observation schema (see env.state.observe).
+the racket-v4 101-dimensional observation schema (see env.state.observe).
 """
 import jax
 import jax.numpy as jnp
@@ -25,8 +25,13 @@ GROUPS=(
     ("endurance_fatigue",("low","medium","high")),
     ("pressure",("low","high")),
     ("surface_restitution",("low","medium","high")),
+    ("prep_window",("compact","partial","full")),
+    ("vertical_ball_velocity",("falling","near_apex","rising")),
+    ("racket_origin_side",("opposite","neutral","same")),
+    ("racket_speed_cap",("low","medium","high")),
+    ("stroke_speed_cap",("low","medium","high")),
 )
-INTERACTIONS=((0,1),(1,2),(6,7),(0,10),(2,8),(5,6))
+INTERACTIONS=((0,1),(1,2),(6,7),(0,10),(2,8),(5,6),(0,15),(1,15),(1,16),(15,17),(15,18))
 FEATURE_NAMES=tuple(f"{name}={v}" for name,values in GROUPS for v in values)+tuple(
     f"{GROUPS[a][0]}={va} & {GROUPS[b][0]}={vb}"
     for a,b in INTERACTIONS for va in GROUPS[a][1] for vb in GROUPS[b][1])
@@ -61,6 +66,11 @@ def features(obs):
         *[_bin(obs[...,i],(.30,.65)) for i in range(17,21)],
         _bin(obs[...,27],(.6,)),
         _bin(obs[...,90],(.74,.84)),
+        _bin(obs[...,30],(.25,.43)),
+        _bin(incoming[...,2],(-1.,1.)),
+        _bin(obs[...,96]*1.5*jnp.sign(rel_y),(-.20,.20)),
+        _bin(obs[...,98]*35.,(30.,34.)),
+        _bin(jnp.where(-hand*rel_y>=0,obs[...,46],obs[...,47])*45.,(37.,43.)),
     ]
     onehots=[jax.nn.one_hot(i,len(g[1]),dtype=obs.dtype) for i,g in zip(ids,GROUPS)]
     # Shape (..., categories_a*categories_b), exactly ordered as labels.

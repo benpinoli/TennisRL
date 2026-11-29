@@ -1,3 +1,5 @@
+> **Experimental racket-v4 branch:** [new physical model, constraints and million-point run](docs/racket-v4.md). The v3 control is preserved on main.
+
 # TennisRL
 
 **Player-specific stochastic simulation, competitive self-play, and optimal tactical and biomechanical control.**

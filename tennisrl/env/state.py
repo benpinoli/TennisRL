@@ -11,7 +11,7 @@ import jax.numpy as jnp
 import numpy as np
 from tennisrl.physics import Ball, Atmosphere, Court, Surface, HARD
 from tennisrl.players.movement import can_reach
-from tennisrl.players import strike_zone
+from tennisrl.players import strike_zone,racket
 from tennisrl.players.profiles import Profile
 from tennisrl.players.fatigue import effective_body
 
@@ -40,6 +40,7 @@ class World(NamedTuple):
     runoff_width: float=4.
     intercept_mode: int=1  # 0 legacy earliest, 1 robust full-flight margin
     strike_mode: int=1  # 1 narrow two-shell model; 0 historical circle audit
+    racket_mode: int=1  # 1 bounded racket motion + passive impact; 0 legacy audit
 
 
 class RallyState(NamedTuple):
@@ -57,6 +58,7 @@ class RallyState(NamedTuple):
     done: object
     winner: object               # -1 unresolved, 0 / 1 otherwise
     reason: object               # Reason value
+    racket_origins: object       # (2,3) local head at start of available preparation / current recovery
 
 
 class StepInfo(NamedTuple):
@@ -72,6 +74,12 @@ class StepInfo(NamedTuple):
     inverse_residual: object
     speed_limited: object
     physics_steps: object
+    racket_speed: object
+    racket_limit: object
+    racket_preparation: object
+    swing_length: object
+    racket_feasible: object
+    racket_limited: object
 
 
 def stack_profiles(*profiles):
@@ -139,7 +147,7 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8, c
                       hitter,jnp.where(vol,0,1).astype(jnp.int32),
                       jax.random.uniform(k[13],(),minval=.12,maxval=.70).astype(jnp.float32),
                       jnp.float32(0),jnp.int32(0),
-                      jnp.bool_(False),jnp.int32(-1),jnp.int32(Reason.ACTIVE))
+                      jnp.bool_(False),jnp.int32(-1),jnp.int32(Reason.ACTIVE),racket.ready_pose(profiles.body,jnp))
 
 
     def broader(_):
@@ -189,13 +197,18 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8, c
         error=jax.random.uniform(ke,(2,),minval=-.3,maxval=.3)*jnp.array([depth,widths[hand]])
         xy=s.positions[hitter]+offsets[hand]+error
         return s._replace(ball=s.ball.at[:3].set(jnp.concatenate((xy,jnp.reshape(z,(1,))))))
-    return jax.lax.cond(world.strike_mode==1,align,lambda s:s,sampled)
+    sampled=jax.lax.cond(world.strike_mode==1,align,lambda s:s,sampled)
+    contact=racket.local_contact(sampled.positions[hitter],sampled.ball[:3],hitter,jnp)
+    # Direct contact states are sampled independently but must have had
+    # enough available preparation to place a compact racket at contact.
+    required=racket.compact_time(sampled.racket_origins[hitter],contact,b,fat,jnp)
+    return sampled._replace(preparation_window=jnp.where(world.racket_mode==1,jnp.maximum(sampled.preparation_window,required+.015),sampled.preparation_window))
 
 
 def validate_state(state,profiles,world=World()):
     """Host-side validation for external snapshots; returns None or raises."""
     for name,shape in (("ball",(9,)),("positions",(2,2)),("velocities",(2,2)),
-                       ("fatigue",(2,4)),("readiness",(2,)),("pressure",(2,))):
+                       ("fatigue",(2,4)),("readiness",(2,)),("pressure",(2,)),("racket_origins",(2,3))):
         arr=np.asarray(getattr(state,name))
         if arr.shape!=shape or not np.all(np.isfinite(arr)):
             raise ValueError(f"{name} must be finite with shape {shape}")
@@ -225,6 +238,11 @@ def validate_state(state,profiles,world=World()):
             raise ValueError("Contact outside hitter's current strike zone")
         if float(state.readiness[hitter])>1e-5:
             raise ValueError("Current hitter must be ready at a contact snapshot")
+        if world.racket_mode==1:
+            contact=racket.local_contact(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),hitter,np)
+            required=racket.compact_time(np.asarray(state.racket_origins[hitter]),contact,p.body,np.asarray(state.fatigue[hitter]),np)
+            if float(state.preparation_window)+1e-3<float(required):
+                raise ValueError("Insufficient physical racket preparation for contact snapshot")
 
 
 def observe(state,profiles,observer,oracle=False,world=World()):
@@ -256,11 +274,13 @@ def observe(state,profiles,observer,oracle=False,world=World()):
         world.surface.restitution,world.surface.friction,world.surface.tangential_retention,
         world.ball.drag,world.ball.spin_decay],state.ball.dtype)
     other_f=jnp.where(oracle,state.fatigue[other],jnp.zeros(4,state.ball.dtype))
+    racket_features=jnp.concatenate((state.racket_origins[observer]/jnp.array([1.5,1.5,3.]),
+                         jnp.array([p.body.racket_max_speed/35.,p.body.racket_acceleration/360.,p.body.racket_prepare_acceleration/160.],state.ball.dtype)))
     return jnp.concatenate((ball,state.positions[observer]*sign/pos_scale,
                             state.positions[other]*sign/pos_scale,
                             state.velocities[observer]*sign/8.,
                             state.velocities[other]*sign/8.,
-                            state.fatigue[observer],other_f,context,body,stroke_features,world_features))
+                            state.fatigue[observer],other_f,context,body,stroke_features,world_features,racket_features))
 
 def next_point(key,previous_state,profiles,rest_seconds=20.,world=World(),coverage=0):
     """Carry post-point fatigue through rest into a fresh contact snapshot.

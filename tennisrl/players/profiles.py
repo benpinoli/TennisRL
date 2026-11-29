@@ -38,6 +38,8 @@ class StrokeTable(NamedTuple):
     height_tolerance: object   # fraction of standing height
     failure_prob: object       # baseline missed/mistimed-contact probability
     topspin_reference: object  # ordinary positive-spin intent, rpm (not a ceiling)
+    swing_length: object       # maximum terminal swing path length, m
+    racket_speed_fraction: object # fraction of body racket-head limit
 
 
 def default_strokes():
@@ -60,6 +62,8 @@ def default_strokes():
         np.array([.008,.012,.012,.018,.02,.012,.025,.018,.03,.015], np.float32),
         # ATP groundstroke anchors; remaining strokes are synthetic priors.
         np.array([2750,1850,200,150,1800,600,900,700,800,2850.], np.float32),
+        np.array([1.65,1.45,.90,.50,1.20,.45,.38,1.40,.35,1.65],np.float32),
+        np.array([1.,.88,.62,.32,.72,.52,.45,1.04,.42,1.],np.float32),
     )
 
 
@@ -139,7 +143,13 @@ def sample_profile(rng, archetype=None, spread=.055, fatigue_response_spread=0.)
         reaction_time=float(np.clip(.20*reaction,.11,.34)),
         turn_rate=float(np.clip(10*acc,6.,15.)),
         lateral_speed_fraction=float(np.clip(rng.normal(.92,.035),.79,1.)),
-        shoulder_width=float(np.clip(.44*h/1.83,.36,.54)))
+        shoulder_width=float(np.clip(.44*h/1.83,.36,.54)),
+        racket_max_speed=float(np.clip(33.*np.sqrt(pace),27.,37.)),
+        racket_acceleration=float(np.clip(360.*acc*np.sqrt(pace),260.,460.)),
+        racket_braking=float(np.clip(240.*acc,180.,320.)),
+        racket_radial_acceleration=float(np.clip(1150.*acc,850.,1450.)),
+        racket_prepare_speed=float(np.clip(10.*np.sqrt(acc),8.,12.)),
+        racket_prepare_acceleration=float(np.clip(160.*acc,110.,210.)))
     s = base.strokes
     perturb = np.exp(rng.normal(0.,spread,len(Stroke))).astype(np.float32)
     stroke_pace = (pace*perturb).astype(np.float32)

@@ -68,6 +68,26 @@ def metrics(final,trace,sides,opponents,elapsed,opponent_names=None):
                learner_choice_counts=[[int(((trace.choices[...,i]==j)&actor).sum()) for j in range(n)]
                                       for i,n in enumerate(grid.SIZES)],
                terminal_reasons={str(i):int((final.reason==i).sum()) for i in range(8)})
+    # These are diagnostics only; reward and PPO objective are unchanged.
+    learner_launch=trace.actor&trace.launched
+    mph=np.asarray(trace.launch_speed)[learner_launch]*2.23694
+    winner_launch=trace.active&(np.arange(trace.active.shape[0])[:,None]==trace.active.sum(0)[None,:]-1)&trace.actor&trace.launched&(final.winner[None,:]==sides[None,:])&(final.reason[None,:]==4)
+    winner_mph=np.asarray(trace.launch_speed)[winner_launch]*2.23694
+    spin=np.asarray(trace.launch_topspin)[learner_launch]
+    ground=learner_launch&((trace.stroke==0)|(trace.stroke==1)|(trace.stroke==9))
+    ground_mph=np.asarray(trace.launch_speed)[ground]*2.23694
+    stats.update(mean_groundstroke_mph=float(ground_mph.mean()) if len(ground_mph) else None,
+                 learner_groundstrokes=int(ground.sum()),
+                 mean_learner_topspin_rpm=float(spin.mean()) if len(spin) else None,
+                 p90_abs_learner_topspin_rpm=float(np.quantile(np.abs(spin),.90)) if len(spin) else None,
+                 racket_overlimit_count=int(((trace.racket_speed>trace.racket_limit+1e-3)&trace.actor&trace.launched).sum()),
+                 learner_launches=int(learner_launch.sum()),mean_learner_mph=float(mph.mean()) if len(mph) else None,
+                 p90_learner_mph=float(np.quantile(mph,.90)) if len(mph) else None,
+                 learner_shots_80mph=int((mph>=80).sum()),learner_shots_85mph=int((mph>=85).sum()),
+                 learner_winners=int(len(winner_mph)),learner_winners_80mph=int((winner_mph>=80).sum()),
+                 learner_winners_85mph=int((winner_mph>=85).sum()),
+                 racket_limited_fraction=float((trace.racket_limited&trace.actor).sum()/max(1,trace.actor.sum())),
+                 racket_infeasible_fraction=float(((~trace.racket_feasible)&trace.actor).sum()/max(1,trace.actor.sum())))
     names=opponent_names or [x.name.lower() for x in scripted.Baseline]
     for i,label in enumerate([*names,"historical"]):
         category=(opponents==i) if i<len(names) else (opponents>=len(names))
@@ -86,6 +106,7 @@ def main():
     parser.add_argument("--hidden",type=int,default=96)
     parser.add_argument("--policy-model",choices=["neural","multinomial"],default="neural")
     parser.add_argument("--strike-mode",choices=["narrow","circle"],default="narrow")
+    parser.add_argument("--racket-mode",choices=["physical","legacy"],default="physical")
     parser.add_argument("--population",type=int,default=88)
     parser.add_argument("--history-size",type=int,default=8)
     parser.add_argument("--history-interval",type=int,default=10)
@@ -120,7 +141,7 @@ def main():
     # draws distinct random pairing, state, fatigue, side and opponent.
     _,profiles=sample_population(args.seed+1000,args.population,fatigue_response_spread=args.fatigue_response_spread)
     population=stack_profiles(*profiles)
-    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode=int(args.controller=="margin"),strike_mode=int(args.strike_mode=="narrow"))
+    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode=int(args.controller=="margin"),strike_mode=int(args.strike_mode=="narrow"),racket_mode=int(args.racket_mode=="physical"))
     cfg=ppo.PPOConfig(learning_rate=args.learning_rate,entropy_weight=args.entropy)
     template=jnp.zeros(args.batch,jnp.int32)
     key=jax.random.key(args.seed)
@@ -150,17 +171,17 @@ def main():
     cumulative_points=0
     config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()}
     config["obs_dim"]=obs_dim
-    config["geometry_version"]=3
+    config["geometry_version"]=4
     config["frozen_fingerprints"]=fingerprints
     config["base_mixture"]=dict(zip(opponent_names,np.asarray(base_prob).tolist()))
     revision=source_revision()
     if args.resume:
         params,optimizer,bank,key,meta=checkpoint.load(args.resume)
         old=meta["config"]
-        if old.get("geometry_version")!=3:
+        if old.get("geometry_version")!=4:
             parser.error("Old checkpoint used different physical dynamics; use old Git revision or --initialize-from for transfer, not exact resume")
         for name in ("seed","hidden","population","history_size","history_interval","self_play_start",
-                     "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread","policy_model","strike_mode"):
+                     "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread","policy_model","strike_mode","racket_mode"):
             if old.get(name,{"controller":"earliest","randomize_world":False,"compact_factor":0,"coverage":False,"fatigue_response_spread":0.}.get(name))!=config[name]:
                 parser.error(f"resume requires same {name} (checkpoint {old.get(name)}, requested {config[name]})")
         if old.get("frozen_fingerprints",{})!=fingerprints:

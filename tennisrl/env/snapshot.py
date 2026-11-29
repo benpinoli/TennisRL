@@ -4,10 +4,11 @@ from pathlib import Path
 import jax.numpy as jnp
 import numpy as np
 from .state import RallyState,Reason,World,validate_state
+from tennisrl.players.racket import ready_pose
 
 
 def from_contact(ball,positions,velocities,fatigue,hitter,profiles,world=World(),
-                 readiness=(0.,0.),pressure=(0.,0.),incoming_bounces=1,preparation_window=.5):
+                 readiness=(0.,0.),pressure=(0.,0.),incoming_bounces=1,preparation_window=.5,racket_origins=None):
     """Construct a new contact episode from explicit SI coordinates.
 
     ball is the 9-vector (angular velocity in rad/s), not a launch command.
@@ -18,7 +19,7 @@ def from_contact(ball,positions,velocities,fatigue,hitter,profiles,world=World()
     state=RallyState(f(ball),f(positions),f(velocities),f(fatigue),
                      f(readiness),f(pressure),jnp.int32(hitter),jnp.int32(incoming_bounces),
                      f(preparation_window),jnp.float32(0),jnp.int32(0),jnp.bool_(False),
-                     jnp.int32(-1),jnp.int32(Reason.ACTIVE))
+                     jnp.int32(-1),jnp.int32(Reason.ACTIVE),ready_pose(profiles.body,jnp) if racket_origins is None else f(racket_origins))
     validate_state(state,profiles,world)
     return state
 
@@ -33,7 +34,7 @@ def from_dict(data,profiles,world=World()):
         return from_contact(data["ball"],data["positions"],data["velocities"],data["fatigue"],
                             data["hitter"],profiles,world,data.get("readiness",(0.,0.)),
                             data.get("pressure",(0.,0.)),data.get("incoming_bounces",1),
-                            data.get("preparation_window",.5))
+                            data.get("preparation_window",.5),data.get("racket_origins"))
     ints={"hitter","incoming_bounces","shot_count","winner","reason"}
     state=RallyState(*(jnp.asarray(data[name],jnp.int32 if name in ints else
                                    (jnp.bool_ if name=="done" else jnp.float32))

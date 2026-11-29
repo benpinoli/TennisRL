@@ -5,7 +5,7 @@ import jax.numpy as jnp
 from tennisrl.physics import core,Event
 from tennisrl.players.fatigue import effective_body,effective_fatigue,evolve,stroke_load
 from tennisrl.players.movement import advance,reach_radius,can_reach,movement_effort
-from tennisrl.players import strike_zone
+from tennisrl.players import strike_zone,racket
 from tennisrl.players.profiles import Stroke
 from .state import RallyState, StepInfo, Reason, World, get_profile
 from .action import execute,preferred_stroke
@@ -38,6 +38,7 @@ class Exchange(NamedTuple):
     landing: object
     landed: object
     steps: object
+    racket_origins: object
 
 
 def _terminal_event(ball,event,bounces,receiver_side,world):
@@ -60,6 +61,22 @@ def _travel_distance(time, projected_speed, body):
     v0=jnp.clip(projected_speed,0.,body.max_speed)
     ramp=jnp.minimum(t,jnp.maximum(0.,body.max_speed-v0)/body.acceleration)
     return reverse_distance+v0*ramp+.5*body.acceleration*ramp**2+body.max_speed*jnp.maximum(0.,t-ramp)
+
+
+def _stopping_travel(time, projected_speed, body):
+    """Conservative distance to a controllable intercept, including braking."""
+    a=body.acceleration;b=body.braking;vmax=body.max_speed
+    reverse_t=jnp.minimum(time,jnp.maximum(0.,-projected_speed)/b)
+    reverse=projected_speed*reverse_t+.5*b*reverse_t**2
+    t=jnp.maximum(0.,time-reverse_t)
+    v0=jnp.clip(projected_speed,0.,vmax)
+    # Accelerate to peak, optionally cruise, then brake before contact.
+    peak=jnp.clip((t+v0/a)/(1/a+1/b),v0,vmax)
+    ramp=(peak-v0)/a;stop=peak/b
+    cruise=jnp.maximum(0.,t-ramp-stop)
+    distance=.5*(peak+v0)*ramp+peak*cruise+.5*peak*stop
+    short=v0*t-.5*b*t*t
+    return reverse+jnp.maximum(0.,jnp.where(t< v0/b,short,distance))
 
 
 def _receiver_window(receiver_profile, fatigue, readiness, reaction_remaining=-1.):
@@ -101,6 +118,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
     fatigue=state.fatigue[receiver]
     impairment=effective_fatigue(fatigue,profile.fatigue,jnp)
     body,wait,prep=_receiver_window(profile,fatigue,state.readiness[receiver],reaction_remaining)
+    origin=racket.recover(state.racket_origins[receiver],body,impairment,jnp.maximum(0.,wait-state.readiness[receiver]),jnp)
     dt=jnp.where(world.strike_mode==1,jnp.minimum(world.dt,1/120),world.dt*2)
     initial=Forecast(launch,jnp.float32(0),jnp.int32(initial_bounces),jnp.bool_(False),
                      jnp.bool_(False),pos,jnp.float32(0),jnp.float32(-1e9),jnp.int32(0),jnp.int32(0))
@@ -148,9 +166,12 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             anisotropy=jnp.sqrt(direction[:,0]**2+(body.lateral_speed_fraction*direction[:,1])**2)
             anisotropy=jnp.where(dist<1e-5,1.,anisotropy)
             available=jnp.maximum(0.,t-wait)
-            travel=jax.vmap(lambda v,scale:_travel_distance(available,v,body._replace(max_speed=body.max_speed*scale)))(projected,anisotropy)
+            travel=jax.vmap(lambda v,scale:jax.lax.cond(world.racket_mode==1,lambda _: _stopping_travel(available,v,body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(available,v,body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
             kinds=jax.vmap(lambda p:preferred_stroke(receiver,profile,ball,p,bounces))(bounded)
             required=jnp.maximum(prep,profile.strokes.preparation[kinds]*(1+.3*impairment[1]+.3*impairment[2]))
+            local=jax.vmap(lambda p:racket.local_contact(p,ball[:3],receiver,jnp))(bounded)
+            compact=jax.vmap(lambda c:racket.compact_time(origin,c,body,impairment,jnp))(local)
+            required=jnp.where(world.racket_mode==1,compact,required)
             slack=travel-dist+.5*jnp.minimum(widths,depth)-.10*jnp.maximum(0.,jnp.linalg.norm(vel)-projected)
             clipped=jnp.linalg.norm(targets-bounded,axis=1)>.02
             feasible=height_ok&(~clipped)&(ball[0]*side>0)&(reason==int(Reason.ACTIVE))&(t>=wait+jnp.maximum(0.,required-preparation_credit))&(slack>=0)
@@ -187,10 +208,12 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
     target=forecast.target+prediction_noise
     target,_=_bound(target,jnp.zeros(2,launch.dtype),side,world)
     recovery_target,_=_bound(recovery_target,jnp.zeros(2,launch.dtype),-side,world)
-    _,reaction_wait,base_prep=_receiver_window(rp,state.fatigue[receiver],state.readiness[receiver],reaction_remaining)
+    rb,reaction_wait,base_prep=_receiver_window(rp,state.fatigue[receiver],state.readiness[receiver],reaction_remaining)
+    ri=effective_fatigue(state.fatigue[receiver],rp.fatigue,jnp)
+    receiver_origin=racket.recover(state.racket_origins[receiver],rb,ri,jnp.maximum(0.,reaction_wait-state.readiness[receiver]),jnp)
     initial=Exchange(launch,state.positions,state.velocities,state.fatigue,state.readiness,
                      jnp.float32(0),jnp.float32(preparation_credit),jnp.int32(initial_bounces),jnp.bool_(False),jnp.int32(Reason.ACTIVE),
-                     jnp.zeros(3,launch.dtype),jnp.bool_(False),jnp.int32(0))
+                     jnp.zeros(3,launch.dtype),jnp.bool_(False),jnp.int32(0),state.racket_origins)
 
     def cond(e):
         return (~e.contact)&(e.reason==int(Reason.ACTIVE))&(e.time<world.max_flight_time)&(e.steps<2400)
@@ -252,13 +275,21 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         kind=preferred_stroke(receiver,rp,ball,rpos,bounces)
         impairment=effective_fatigue(rf,rp.fatigue,jnp)
         prep=jnp.maximum(base_prep,rp.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
+        local=racket.local_contact(rpos,ball[:3],receiver,jnp)
+        prep=jnp.where(world.racket_mode==1,racket.compact_time(receiver_origin,local,rp.body,impairment,jnp),prep)
         in_zone=jnp.any(strike_zone.sides(rpos,ball[:3],rp.body,rf,rp.handedness,receiver,jnp,rp.fatigue,world.ball.radius))
         reachable=jnp.where(world.strike_mode==1,in_zone,can_reach(rpos,ball[:3],rp.body,rf,jnp,rp.fatigue))
-        contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+jnp.maximum(0.,prep-preparation_credit))&(readiness[receiver]<=0)&reachable
+        timing=(world.racket_mode==0)|(~forecast.found)|(t>=forecast.planned_time-.05)
+        contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+jnp.maximum(0.,prep-preparation_credit))&(readiness[receiver]<=0)&reachable&timing
+        # Carry actual ready/follow-through endpoints between strikes. The
+        # receiver origin is frozen at the start of its current prep window.
+        h_origin=racket.recover(state.racket_origins[hitter],hp.body,effective_fatigue(hf,hp.fatigue,jnp),jnp.maximum(0.,t-state.readiness[hitter]),jnp)
+        r_origin=jnp.where(t>=reaction_wait,receiver_origin,racket.recover(state.racket_origins[receiver],rb,ri,jnp.maximum(0.,t-state.readiness[receiver]),jnp))
+        rackets=e.racket_origins.at[hitter].set(h_origin).at[receiver].set(r_origin)
         return Exchange(ball,e.positions.at[receiver].set(rpos).at[hitter].set(hpos),
                         e.velocities.at[receiver].set(rvel).at[hitter].set(hvel),
                         e.fatigue.at[receiver].set(rf).at[hitter].set(hf),
-                        readiness,t,preparation_credit+jnp.maximum(0.,t-reaction_wait),bounces,contact,reason,landing,e.landed|landed,e.steps+1)
+                        readiness,t,preparation_credit+jnp.maximum(0.,t-reaction_wait),bounces,contact,reason,landing,e.landed|landed,e.steps+1,rackets)
 
     if record:
         # Recording uses exactly the same update closure; the training path
@@ -292,7 +323,7 @@ def _empty_info(state):
     return StepInfo(jnp.bool_(False),state.ball,jnp.zeros(2,state.ball.dtype),
                     jnp.zeros(3,state.ball.dtype),jnp.bool_(False),jnp.float32(0),
                     jnp.bool_(False),jnp.float32(0),jnp.float32(0),jnp.float32(0),
-                    jnp.bool_(False),jnp.int32(0))
+                    jnp.bool_(False),jnp.int32(0),jnp.float32(0),jnp.float32(0),jnp.float32(0),jnp.float32(0),jnp.bool_(False),jnp.bool_(False))
 
 
 def prepare_attempt(key,state,action,profiles,world):
@@ -307,12 +338,14 @@ def prepare_attempt(key,state,action,profiles,world):
     valid=reachable&(state.readiness[hitter]<=1e-5)&(state.ball[0]*(2*hitter-1)>0)
     execution=execute(k1,action,state.ball,state.positions[hitter],state.velocities[hitter],
                       state.fatigue[hitter],state.pressure[hitter],profile,hitter,
-                      state.incoming_bounces,world.ball,world.air,world.noise_scale,state.preparation_window)
+                      state.incoming_bounces,world.ball,world.air,world.noise_scale,state.preparation_window,
+                      state.racket_origins[hitter],world.racket_mode)
     wrong_hand=(world.strike_mode==1)&(((action.stroke==int(Stroke.FOREHAND))|(action.stroke==int(Stroke.RUNAROUND)))&(hand!=0)|((action.stroke==int(Stroke.BACKHAND))&(hand!=1)))
     execution=execution._replace(missed=execution.missed|wrong_hand)
     fatigue=state.fatigue.at[hitter].set(stroke_load(state.fatigue[hitter],execution.workload,profile.fatigue,jnp))
     readiness=state.readiness.at[hitter].set(execution.recovery_delay)
-    s=state._replace(fatigue=fatigue,readiness=readiness,shot_count=state.shot_count+1)
+    s=state._replace(fatigue=fatigue,readiness=readiness,shot_count=state.shot_count+1,
+                     racket_origins=state.racket_origins.at[hitter].set(execution.followthrough))
     return s,execution,valid,k2
 
 
@@ -323,7 +356,9 @@ def _step_active(key,state,action,profiles,world):
     missed=execution.missed|(~valid)
     info=StepInfo(~missed,execution.launch,execution.sampled_target,jnp.zeros(3,state.ball.dtype),
                   jnp.bool_(False),jnp.float32(0),jnp.bool_(False),execution.difficulty,
-                  execution.failure_prob,execution.residual,execution.speed_limited,jnp.int32(0))
+                  execution.failure_prob,execution.residual,execution.speed_limited,jnp.int32(0),
+                  execution.racket_speed,execution.racket_limit,execution.racket_preparation,execution.swing_length,
+                  execution.racket_feasible,execution.racket_limited)
     def failed(_):
         reason=jnp.where(valid,int(Reason.MISSED_CONTACT),int(Reason.INVALID_CONTACT)).astype(jnp.int32)
         return s._replace(done=jnp.bool_(True),winner=jnp.where(valid,receiver,-1).astype(jnp.int32),reason=reason),info
@@ -338,7 +373,7 @@ def _step_active(key,state,action,profiles,world):
         next_state=RallyState(e.ball,e.positions,e.velocities,e.fatigue,e.readiness,
                               s.pressure,jnp.where(e.contact,receiver,hitter).astype(jnp.int32),
                               e.bounces,e.preparation_window,s.elapsed+e.time,s.shot_count,done,
-                              winner.astype(jnp.int32),reason)
+                              winner.astype(jnp.int32),reason,e.racket_origins)
         return next_state,info._replace(first_landing=e.landing,landed=e.landed,
                                        duration=e.time,contact=e.contact,physics_steps=e.steps)
     return jax.lax.cond(missed,failed,successful,operand=None)

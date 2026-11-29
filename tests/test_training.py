@@ -32,7 +32,7 @@ class TrainingTests(unittest.TestCase):
         actor=jnp.array([[True,True,True],[False,False,True]])
         z=jnp.zeros((t,b))
         trace=Trace(jnp.zeros((t,b,d)),jnp.zeros((t,b,len(SIZES)),jnp.int32),
-                    z,z,active,actor,active,active,z.astype(jnp.int32),z)
+                    z,z,active,actor,active,active,z.astype(jnp.int32),z,z,z,active,active,z,z.astype(jnp.int32))
         data=dataset_from(SimpleNamespace(winner=jnp.array([0,0,-1])),trace,jnp.array([0,1,0]))
         np.testing.assert_array_equal(data.mask,[1,1,0,0,0,0])
         np.testing.assert_array_equal(data.returns,[1,-1,0,1,-1,0])

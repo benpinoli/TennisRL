@@ -68,6 +68,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                  first_landing=np.asarray(info.first_landing).tolist() if info.landed else None,
                  launch_speed=float(np.linalg.norm(info.launch[3:6])) if info.launched else None,
                  launch_spin_rpm=(np.asarray(info.launch[6:])*60/(2*np.pi)).tolist() if info.launched else None)
+        row.update(racket_speed=float(info.racket_speed),racket_limit=float(info.racket_limit),racket_preparation=float(info.racket_preparation),swing_length=float(info.swing_length),racket_feasible=bool(info.racket_feasible),racket_limited=bool(info.racket_limited),preparation_window=float(state.preparation_window))
         row["contact_side"]=int(strike_zone.contact_side(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),
             individuals[hitter].body,np.asarray(state.fatigue[hitter]),individuals[hitter].handedness,hitter,np,
             individuals[hitter].fatigue,world.ball.radius)) if world.strike_mode==1 else None
@@ -76,8 +77,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
             params=network.bank_get(bank,policy_id-scripted.N_BASELINES)
             obs=observe(state,profiles,state.hitter,world=world)
             logits,_=network.forward(params,obs)
-            row["policy_probs"]=[np.asarray(jax.nn.softmax(logits[grid.OFFSETS[i]:grid.OFFSETS[i+1]])).tolist()
-                                 for i in range(len(grid.SIZES))]
+            row["policy_probs"]=[np.asarray(jnp.exp(lp)).tolist() for lp in grid.conditional_logps(logits,choice,params.action_w)]
             row["action_indices"]=np.asarray(choice).tolist()
             if network.is_multinomial(params):
                 row["active_context"]=[name for name,v in zip(context.FEATURE_NAMES,np.asarray(context.features(obs))) if v>.5]

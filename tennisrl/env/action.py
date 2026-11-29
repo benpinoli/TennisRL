@@ -6,6 +6,7 @@ from tennisrl.physics import core
 from tennisrl.players.profiles import Stroke
 from tennisrl.players.fatigue import execution_factors, effective_body, effective_fatigue
 from tennisrl.players.movement import reach_radius
+from tennisrl.players import racket
 
 
 class Action(NamedTuple):
@@ -47,6 +48,13 @@ class Execution(NamedTuple):
     preparation: object
     residual: object
     speed_limited: object
+    racket_speed: object
+    racket_limit: object
+    racket_preparation: object
+    swing_length: object
+    racket_feasible: object
+    racket_limited: object
+    followthrough: object
 
 
 def integrate_duration(state, time, ball, air, steps=20):
@@ -102,7 +110,8 @@ def preferred_stroke(hitter, player, ball, position, bounce_count):
 
 
 def execute(key, action, incoming, position, velocity, fatigue, pressure, profile,
-            hitter, bounce_count, ball, air, noise_scale=1., preparation_window=1.):
+            hitter, bounce_count, ball, air, noise_scale=1., preparation_window=1.,
+            racket_origin=None, racket_mode=0):
     """Conditional intention-to-execution distribution with bounded output."""
     table=profile.strokes
     kind=jnp.clip(action.stroke,0,len(Stroke)-1)
@@ -148,23 +157,41 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     desired=h_min+pace*(max_speed*.91-h_min)
     horizontal_speed=jnp.clip(desired*(1+table.pace_sigma[kind]*sigma*z[2]),2.,max_speed)
     requested=jnp.clip(action.spin,-1.,1.)
-    spins=requested_spin_rpm(requested,table,kind)*spin_factor+table.spin_sigma[kind]*sigma*z[3:6]
+    height_spin=jnp.where(racket_mode==1,racket.height_spin_factor(incoming[2],b,ball.radius,jnp),1.)
+    requested_rpm=requested_spin_rpm(requested,table,kind)
+    requested_rpm=requested_rpm.at[1].set(jnp.where(requested_rpm[1]>0,requested_rpm[1]*height_spin,requested_rpm[1]))
+    spins=requested_rpm*spin_factor+table.spin_sigma[kind]*sigma*z[3:6]
     spins=jnp.clip(spins,-jnp.stack((table.axialspin_limit[kind],table.backspin_limit[kind],
                                    table.sidespin_limit[kind]))*spin_factor,
-                          jnp.stack((table.axialspin_limit[kind],table.topspin_limit[kind],
+                          jnp.stack((table.axialspin_limit[kind],table.topspin_limit[kind]*height_spin,
                                      table.sidespin_limit[kind]))*spin_factor)
     aim=target[:2]-incoming[:2]
     axis=aim/jnp.maximum(jnp.linalg.norm(aim),1e-6)
     omega=jnp.array([spins[0]*axis[0]-spins[1]*axis[1],
                      spins[0]*axis[1]+spins[1]*axis[0],spins[2]])*(2*jnp.pi/60)
-    launch,residual,limited=solve_launch(incoming[:3],target,horizontal_speed,omega,max_speed,ball,air)
+    desired_launch,residual,limited=solve_launch(incoming[:3],target,horizontal_speed,omega,max_speed,ball,air)
+    contact=racket.local_contact(position,incoming[:3],hitter,jnp)
+    origin=racket.ready_pose(b,jnp) if racket_origin is None else racket_origin
+    hand_sign=jnp.where(back,profile.handedness,-profile.handedness)
+    def constrained(_):
+        return racket.solve_impact(incoming,desired_launch,origin,contact,velocity,b,impairment,preparation_window,
+                                   table.swing_length[kind],table.racket_speed_fraction[kind],hitter,ball,hand_sign,jnp)
+    def legacy(_):
+        zero=jnp.zeros(3,incoming.dtype);scalar=jnp.float32(0.)
+        return racket.Impact(desired_launch,zero,zero,zero,zero,scalar,scalar,scalar,jnp.bool_(True),jnp.bool_(False),contact,scalar)
+    impact=jax.lax.cond(racket_mode==1,constrained,legacy,operand=None)
+    launch=impact.launch
+    limited=limited|impact.limited
     # A failed contact is distinct from a successfully struck ball landing out.
     failure=jnp.clip(table.failure_prob[kind]*(1+difficulty)**2*error_factor*
                      (1+profile.pressure_sensitivity*pressure),0.,.65)
     # Independent uniform variate derived from the final normal.
     uniform=jax.scipy.special.ndtr(z[6]/jnp.maximum(noise_scale,1e-8))
-    missed=(uniform<failure)&(noise_scale>0)
+    invalid_family=((kind==int(Stroke.VOLLEY))&(bounce_count>0))|((kind==int(Stroke.HALF_VOLLEY))&((bounce_count==0)|(incoming[2]>.40*b.height)|(incoming[5]<0.)))|((kind==int(Stroke.OVERHEAD))&(incoming[2]<.90*b.height))
+    missed=((uniform<failure)&(noise_scale>0))|(~impact.feasible)|((racket_mode==1)&((jnp.linalg.norm(impact.impulse)<1e-6)|invalid_family))
     workload=table.energy[kind]*(.28+.55*pace**2+.12*difficulty)
     recovery=table.recovery[kind]*(1+.5*impairment[0]+.5*impairment[1])*(1+.25*difficulty)
+    recovery=jnp.maximum(recovery,impact.braking_time)
     return Execution(launch,sampled_target,missed,failure,difficulty,workload,
-                     recovery,preparation,residual,limited)
+                     recovery,preparation,residual,limited,jnp.linalg.norm(impact.racket_velocity-jnp.concatenate((velocity,jnp.zeros(1,velocity.dtype))))*jnp.where(racket_mode==1,1.,0.),impact.speed_limit,
+                     impact.preparation_required,impact.swing_length,impact.feasible,impact.limited,impact.followthrough)

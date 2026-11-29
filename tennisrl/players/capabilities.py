@@ -29,6 +29,16 @@ class Player(NamedTuple):
     backhand_reach_factor: float = .92
     backhand_hands: int = 2
     overhead_clearance: float = .61  # two feet above head, approximate
+    # Functional racket-head capacities (pro-inspired priors, not fitted).
+    racket_max_speed: float = 33.0 # m/s, measured elite peak anchor
+    racket_acceleration: float = 360.0 # m/s² during terminal swing
+    racket_braking: float = 240.0 # m/s², follow-through deceleration
+    racket_radial_acceleration: float = 1150.0 # m/s², curved distal swing constraint
+    racket_prepare_speed: float = 10.0 # m/s, ready-to-takeback transfer
+    racket_prepare_acceleration: float = 160.0 # m/s²
+    racket_effective_mass: float = .16 # kg at impact point
+    racket_restitution: float = .78 # normal ball/string COR
+    racket_friction: float = .50 # effective string impulse ratio
 
 
 def contact_envelope(player=Player()):

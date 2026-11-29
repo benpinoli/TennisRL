@@ -71,8 +71,8 @@ class RevisedPhysicsTests(unittest.TestCase):
         self.assertTrue(np.all(recover_between_points(tired,25.,p.fatigue)<tired))
 
     def test_policy_named_features(self):
-        p=network.initialize_multinomial(jax.random.key(1),95)
-        x=jnp.zeros(95)
+        p=network.initialize_multinomial(jax.random.key(1),101)
+        x=jnp.zeros(101)
         features=context.features(x)
         self.assertEqual(int(features.sum()),len(context.GROUPS)+len(context.INTERACTIONS))
         self.assertEqual(len(features),len(context.FEATURE_NAMES))

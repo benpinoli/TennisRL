@@ -20,8 +20,12 @@ from tools.benchmark_rally import profile_pairs
 
 def measure(params, observations):
     logits,_=network.forward(params,observations)
-    probs=[np.asarray(jax.nn.softmax(logits[:,a:b],axis=-1))
-           for a,b in zip(grid.OFFSETS,grid.OFFSETS[1:])]
+    # Marginal frequencies from common random action draws, preserving learned
+    # autoregressive dependencies rather than treating base logits as marginals.
+    n=observations.shape[0];draws=32
+    keys=jax.random.split(jax.random.key(557),n*draws).reshape(n,draws)
+    selected=jax.vmap(lambda ks,l:jax.vmap(lambda k:grid.sample_logits(k,l,False,params.action_w)[0])(ks))(keys,logits)
+    probs=[np.asarray(jax.nn.one_hot(selected[...,i],size).mean(1)) for i,size in enumerate(grid.SIZES)]
     # Axes are hitter-centric; positive y is left when looking at opponent.
     lateral=np.asarray(grid.LATERAL)
     results={
@@ -75,7 +79,7 @@ def main():
         label,path=item.split('=',1)
         params,meta=load_policy(path)
         models[label]={'checkpoint_points':meta.get('cumulative_points'),**probe(params,obs)}
-    output={'seed':args.seed,'held_out_contact_states':args.points,'scope':'Paired observation-conditioned intended target probabilities; no rollout or reward shaping.', 'models':models}
+    output={'seed':args.seed,'held_out_contact_states':args.points,'scope':'Paired observation-conditioned intended target probabilities, 32 common-random draws per state; no rollout or reward shaping.', 'models':models}
     s=json.dumps(output,indent=2)+'\n'
     if args.out:args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(s)
     else:print(s,end='')
