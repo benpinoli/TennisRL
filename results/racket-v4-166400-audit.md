@@ -34,3 +34,7 @@ Reproduce:
 python -m tools.evaluate_player_speeds artifacts/checkpoints/seed47_racket_v4_point_166400.npz --chunks 8 --batch 512 --out runs/racket_v4_million/player_speed_audit.json
 python -m tools.probe_returns
 ```
+
+### Full-point sensitivity at 192,000 points
+
+A separate 512-point-per-condition self-play audit used the 192,000-point checkpoint and full Gaussian noise. The current independent contact sampler produced mean 1.58 attempts (median 1), 38.5% returns; centering only the receiving player's initial position, readiness and racket pose increased this to 2.30 (median 2), 60.0%; a jointly neutral baseline prior with both players near the baseline and plausible groundstroke preparation produced 2.63 (median 2), 65.1% returns. Neutral-baseline self-play had three unreturned 85+ mph strikes and a 53.2 mph mean forehand. These are unselected samples, not curated demonstrations. They show sensitivity to the starting distribution, not experimental proof of real-world validity. Neutral-state evaluation leaves the ongoing training sampler unchanged. See `python -m tools.evaluate_state_priors artifacts/checkpoints/seed47_racket_v4_point_192000.npz --out runs/racket_v4_million/state_prior_audit.json`.
