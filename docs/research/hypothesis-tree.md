@@ -2,6 +2,25 @@
 
 **Baseline:** frozen racket-v5, seed 51, 200,064 points. No weights will be altered while diagnosing it. The outcome to explain is 80.6% slice launches, ~33 mph mean, only one 80+ mph launch in 1,536 random evaluation points, and a selected 103.6 mph forehand ~0.59 m above the hitter's head. We do not prescribe stroke preferences or reward pace. The physical model must make realistic choices available; point wins remain the sole training reward.
 
+## Current tree
+
+```mermaid
+flowchart TD
+    R["Why does racket-v5 favor slow slices?"] --> M["H1: mechanical accessibility"]
+    R --> P["H2: learned policy preference"]
+    R --> B["Physical validity"]
+    M --> A["H1a: limited preparation — supported"]
+    M --> I["H1b: intercept positioning — supported, replicated correction"]
+    M --> N["H1c: noise/aim failure — not sufficient in well-prepared state"]
+    P --> C["E3: paired point win effect inconclusive"]
+    B --> H["H3: excess drive height — corrected"]
+    B --> J["H4: endpoint-only joint geometry — insufficient"]
+    J --> K["E4: fixed head arc audit"]
+    J --> L["E7: independent articulated forward kinematics"]
+    I --> T["E6: fresh same-budget learning pilot"]
+    H --> T
+```
+
 ## Tree and pre-registered tests (before measuring)
 
 | ID | Hypothesis / competing explanation | Controlled test | Prediction / decision rule | Status |
@@ -45,3 +64,18 @@ The V6-H test exactly preserved the waist-height cell and rejected high drives, 
 | E4/E4b / H4 | 32 waist-height high-effort FH launches, all with a geometrically valid sampled dominant-arm path, no impact energy creation. Restricted yaw/shaft/elbow search median peak upper-arm 110.7 rad/s, elbow 66.4; expanded pose search 36.9 and 47.4 rad/s. At 35-rad/s sensitivity, 0/32 → 2/32 pass. | Endpoint-only IK is not enough. Expanded pose freedom matters, but most forehand paths still have high joint-rate demands in this approximate audit. Do not gate simulation on unvalidated rates. Need joint-control model with time-varying grip/arm pose, torso/pelvis and shoulder translation, coordinated angular acceleration and measured rate/torque constraints. |
 
 Raw experiment data: `results/hypotheses/` (gzip-compressed JSON for larger tables; extract with `gzip -dc`). Every row is tied to a deterministic seed and code in `tools/hypothesis_*.py`.
+
+### H4c: data-anchored forward articulated model (pre-registered)
+
+Landlinger et al. (2010), [Key factors and timing patterns in the tennis forehand](https://pmc.ncbi.nlm.nih.gov/articles/PMC3761808/), [Table 1](https://www.jssm.org/mobile/ShowTable.php?TableId=table001&jid=jssm-09-643.xml), gives elite sample (n=6) mean peak angular velocities: pelvis 540.5±40.5 deg/s, trunk 745±82.1 deg/s, shoulder internal rotation 793.7±83.0 deg/s, elbow extension 277.5±95.9 deg/s, and horizontal racket head 33.1±2.4 m/s. Another [study](https://pubmed.ncbi.nlm.nih.gov/21309302/) reports elite shoulder translation 2.0 m/s at contact. These are averages, not universal hard limits; the audit's upper-arm vector rate is not identical to shoulder internal rotation. Elbow internal-angle change is more directly comparable in magnitude, but peak extension and peak flexion need not be equal. The [biomechanical scoping review](https://pmc.ncbi.nlm.nih.gov/articles/PMC10434869/) supports coupled trunk/arm/racket motion rather than a prescribed identical head arc.
+
+**E7:** test an independent forward kinematic chain whose state is joint angles and velocities (pelvis yaw, thorax relative rotation and tilt, pelvis height, shoulder 3-axis rotation, elbow flexion, forearm pronation, wrist flexion/deviation). Recover target racket-head position, face orientation and terminal velocity from matched simulated forehands; solve a bounded joint pose and velocity, then reconstruct a continuous acceleration segment from rest. Data anchors above are used as mean + 2 SD sensitivity limits on the comparable axes; other rates and ranges explicitly provisional. A feasible counterexample to an impossible fixed shoulder path supports the missing kinetic-chain hypothesis. Failure to find a path does not prove human impossibility. Criteria: ≤2 cm contact position error, ≤5° face error, ≤0.5 m/s contact velocity error, bounded joint positions/rates at all samples and adequate remaining prep time including ready-to-takeback transfer. Report failure modes and exact solver tolerances; do not alter training or calibrate on these examples. The current chain is one arm and terminal swing, with no joint torque or bilateral grip dynamics; it is not yet a production dynamics engine.
+
+**E7b:** the first forward-chain fit achieves the exact endpoint but can demand excessive proximal segment speed. Apply Landlinger Table 1 peak *horizontal* segment-speed sensitivity budgets (elite mean + 2 SD: shoulder 3.8, elbow 7.5, wrist 12.6 m/s) at the endpoint and verify them over the sampled trajectory; report outcomes on the same held-out E7 targets. This tests the alternative explanation that extra degrees of freedom just move the unrealistic speed into the proximal segments. These are small-sample descriptive bounds, not hard physiological maxima.
+
+| Test | Result | Inference / decision |
+|---|---|---|
+| E7 / H4c | 12 matched forehand terminal states, all bounded pose/velocity fits passed. Some horizontal proximal speeds exceeded the literature sensitivity budgets. | Endpoint agreement alone still insufficient; run E7b. |
+| E7b / H4c | 12/12 fitted after adding horizontal proximal speed budgets; 11/12 original and reconstructed launches landed legally, including 80.5 and 89.9 mph. Maximum contact position error 0.011 mm, face error 0.0175°, terminal velocity error 0.000002 m/s; maximum reconstructed ball-velocity deviation 0.000183 m/s. Peak horizontal shoulder/elbow/wrist speeds ≤3.761/7.269/12.587 m/s. All collision energy changes negative. | Supports existence of a more plausible *kinematic* chain for these synthetic cases, not proof of physical human realizability. The rate budgets mix measured descriptive anchors and provisional axes. Complete takeback, bilateral hand linkage, joint torque/work constraints, ground reaction forces, clinically plausible joint ranges and held-out real motion data remain required before integration. The prototype stays offline. |
+
+The E1 baseline and E5 intervention preregistrations were committed locally before measuring (commits `350aeee` and `b00694f`); this remote branch was created after the initial results and publishes that evidence together. Future hypothesis tests should also publish the pre-registration commit remotely before data collection.

@@ -36,3 +36,13 @@ class ArticulatedPathTests(unittest.TestCase):
         np.testing.assert_allclose(np.linalg.norm(shaft,axis=1),b.racket_reach,atol=1e-6)
         np.testing.assert_allclose(np.sum(shaft*face,axis=1),0.,atol=1e-6)
         self.assertLessEqual(x['peak_rate_rad_s']['torso'],4.5+1e-6)
+
+    def test_forward_chain_rigid_links_and_jacobian(self):
+        from tennisrl.players import articulated_chain as chain
+        b=default_profile().body;lo,hi,rates,trunk=chain.bounds(b);q=(lo+hi)/2;q[5]=-.8;q[8]=.6;q[10]=-.5
+        p=chain.pose(q,b,-1);arm=(b.wingspan-b.shoulder_width)/2*(1+b.arm_asymmetry)
+        self.assertAlmostEqual(np.linalg.norm(p['elbow']-p['shoulder']),.48*arm,places=7)
+        self.assertAlmostEqual(np.linalg.norm(p['wrist']-p['elbow']),.52*arm,places=7)
+        shaft=p['head']-p['wrist'];self.assertAlmostEqual(np.linalg.norm(shaft),b.racket_reach,places=7);self.assertAlmostEqual(np.dot(shaft,p['face']),0.,places=7)
+        dq=np.linspace(-1.,1.,len(q));eps=1e-5;derivative=(chain.pose(q+eps*dq,b,-1)['head']-chain.pose(q-eps*dq,b,-1)['head'])/(2*eps)
+        np.testing.assert_allclose(chain.jacobian(q,b,-1)@dq,derivative,atol=1e-6)
