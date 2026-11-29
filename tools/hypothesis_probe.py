@@ -38,7 +38,7 @@ def ready_flags(s,ps):
     h=s.hitter;p=get_profile(ps,h);f=s.fatigue[h];imp=effective_fatigue(f,p.fatigue,jnp);body=effective_body(p.body,f,p.fatigue,jnp)
     matched,kinds=strike_zone.matching_options(s.positions[h],s.ball[:3],p.body,f,p.handedness,h,s.incoming_bounces,jnp,p.fatigue)
     local=racket.local_contact(s.positions[h],s.ball[:3],h,jnp)
-    times=jax.vmap(lambda k:racket.stroke_ready_time(s.racket_origins[h],local,body,imp,p.strokes,k,jnp))(kinds)
+    times=jax.vmap(lambda k:racket.stroke_ready_time(s.racket_origins[h],local,body,imp,p.strokes,k,jnp,p.handedness))(kinds)
     ready=matched&(times<=s.preparation_window+1e-6)
     return jnp.stack((jnp.any(ready&((kinds==0)|(kinds==1))),jnp.any(ready&(kinds==2)),s.incoming_bounces>0))
 

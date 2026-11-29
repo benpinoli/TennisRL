@@ -8,6 +8,7 @@ bounded kinematic approximation, not a full musculoskeletal simulation.
 """
 from typing import NamedTuple
 import numpy as np
+from . import preparation as prep_study
 
 
 class Impact(NamedTuple):
@@ -30,7 +31,7 @@ def norm(x,xp):
 
 
 def ready_pose(body,xp=np):
-    return xp.stack((.34*body.height/1.83,0.*body.height,.59*body.height),axis=-1)
+    return xp.stack((.34*body.height/1.83,0.*body.height,.93*body.height),axis=-1)
 
 
 def local_contact(position,ball_xyz,hitter,xp=np):
@@ -84,9 +85,19 @@ def stroke_body(body,kind,xp=np):
                          racket_braking=body.racket_braking*xp.where(compact,1.20,1.))
 
 
-def stroke_ready_time(origin,contact,body,impairment,table,kind,xp=np):
+def stroke_ready_time(origin,contact,body,impairment,table,kind,xp=np,handedness=1):
+    """Use E9b total time once, not an extra delay atop the entire swing.
+
+    Correct the neutral-ready reference by the modeled actual origin transfer
+    and profile setup/fatigue. Original necessary transfer still bounds it.
+    The existing impact solver separately checks the actual feasible swing.
+    """
     setup=table.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2])
-    return setup+compact_time(origin,contact,stroke_body(body,kind,xp),impairment,xp)
+    sb=stroke_body(body,kind,xp)
+    transfer=compact_time(origin,contact,sb,impairment,xp)
+    neutral=compact_time(ready_pose(body,xp),contact,sb,xp.zeros_like(impairment),xp)
+    reference,reference_setup=prep_study.reference_time(contact[2],body,kind,-handedness*contact[1]<0,xp)
+    return xp.maximum(setup+transfer,reference-reference_setup+setup+transfer-neutral)
 
 
 def face_orientation(normal,hitter,window,kind,xp=np):

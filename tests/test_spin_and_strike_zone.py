@@ -75,6 +75,6 @@ class RevisedPhysicsTests(unittest.TestCase):
         x=jnp.zeros(101)
         features=context.features(x)
         self.assertEqual(int(features.sum()),len(context.GROUPS)+len(context.INTERACTIONS))
-        self.assertEqual(len(features),len(context.FEATURE_NAMES))
+        self.assertEqual(len(features),len(context.BASE_FEATURE_NAMES))
         logits,_=network.forward(p,x)
         np.testing.assert_allclose(logits,0.)

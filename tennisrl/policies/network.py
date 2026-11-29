@@ -29,9 +29,8 @@ def initialize(key,obs_dim,hidden=96):
 
 def initialize_multinomial(key,obs_dim):
     """A zero-hidden-layer actor; existing NPZ layout remains compatible."""
-    from .context import N_FEATURES
-    if obs_dim!=101:
-        raise ValueError("Racket-v4 contextual policy requires 101-feature observation schema")
+    from .context import feature_count
+    N_FEATURES=feature_count(obs_dim)
     return Network(jnp.zeros((obs_dim,0),jnp.float32),jnp.zeros(0,jnp.float32),
                    jnp.zeros((0,0),jnp.float32),jnp.zeros(0,jnp.float32),
                    jnp.zeros((N_FEATURES,N_LOGITS),jnp.float32),jnp.zeros(N_LOGITS,jnp.float32),

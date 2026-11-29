@@ -117,3 +117,7 @@ See [stroke preparation versus height](stroke-preparation-height.md). The refere
 ### E9b — eye-level initial racket correction
 
 User identified that the E9 ready position should be centered and eye-level. Controlled rerun with head at 1.7019 m for reference 1.83 m player, centered grip and 15° forward shaft tilt, otherwise same conditions. Low forehand prep changed from ~0.40 to 0.46 seconds; low volley from ~0.24 to 0.27. Higher forehands ~0.41, overhead ~0.54–0.56. This supports ready-pose dependence, and does not establish calibrated timing. See [E9b details](stroke-preparation-height.md#e9b--corrected-eye-level-central-ready-position). No training changes.
+
+### E10 — eye-level readiness and policy state representation, scale gate
+
+User requested E9b timing integration and explicit margin features in a new training run. See [racket-v7 preregistration](racket-v7.md). Joint intervention: eye-level ready pose, interpolated provisional motor time by stroke/height with origin/fatigue correction, ten continuous preparation margins and incoming bounce status in policy. Fresh same-seed training, unchanged point-win rewards. Evaluate at 1M; if >50% of unselected held-out launches are slices, resume to 5M and re-evaluate. No further experiment if still slices until diagnosis. V6 remains the control; attribution among the joint changes requires a later controlled ablation.

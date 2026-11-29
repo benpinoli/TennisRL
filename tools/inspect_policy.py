@@ -58,13 +58,14 @@ def main():
         p.error("Use a contextual multinomial checkpoint")
     obs=observe(state,profiles,state.hitter,world=world)
     f=np.asarray(context.features(obs))
-    active=[name for name,v in zip(context.FEATURE_NAMES,f) if v>.5]
+    active=[name for name,v in zip(context.FEATURE_NAMES,f) if abs(v)>1e-6]
     original,value=probabilities(params,obs)
     payload=dict(active_features=active,probabilities=original,critic_estimate=value,
                  probability_scope="Conditional on preceding greedily selected action heads; not marginal probabilities",target_frame="hitter-centric (positive x to opponent)",model=str(args.checkpoint))
     # List actual coefficients for every named active context and head.
     weights=np.asarray(params.actor_w)
-    payload["logit_contributions"]={name:weights[i].tolist() for i,name in enumerate(context.FEATURE_NAMES) if f[i]>.5}
+    payload["logit_contributions"]={name:(weights[i]*f[i]).tolist() for i,name in enumerate(context.FEATURE_NAMES[:len(f)]) if abs(f[i])>1e-6}
+    if obs.shape[-1]>=111:payload["preparation_margins_s"]={name:float(obs[101+i]) for i,name in enumerate(context.STROKE_MARGIN_NAMES)}
     payload["intercept_logits"]=np.asarray(params.actor_b).tolist()
     if args.shift:
         try:

@@ -79,6 +79,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
             logits,_=network.forward(params,obs)
             row["policy_probs"]=[np.asarray(jnp.exp(lp)).tolist() for lp in grid.conditional_logps(logits,choice,params.action_w)]
             row["action_indices"]=np.asarray(choice).tolist()
+            if obs.shape[-1]>=111:row["preparation_margins_s"]={n:float(obs[101+i]) for i,n in enumerate(context.STROKE_MARGIN_NAMES)}
             if network.is_multinomial(params):
                 row["active_context"]=[name for name,v in zip(context.FEATURE_NAMES,np.asarray(context.features(obs))) if v>.5]
         shots.append(row)

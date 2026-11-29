@@ -35,7 +35,15 @@ INTERACTIONS=((0,1),(1,2),(6,7),(0,10),(2,8),(5,6),(0,15),(1,15),(1,16),(15,17),
 FEATURE_NAMES=tuple(f"{name}={v}" for name,values in GROUPS for v in values)+tuple(
     f"{GROUPS[a][0]}={va} & {GROUPS[b][0]}={vb}"
     for a,b in INTERACTIONS for va in GROUPS[a][1] for vb in GROUPS[b][1])
+BASE_FEATURE_NAMES=FEATURE_NAMES
+STROKE_MARGIN_NAMES=("forehand","backhand","slice","drop","lob","volley","half_volley","overhead","flick","runaround")
+FEATURE_NAMES=BASE_FEATURE_NAMES+tuple("prep_margin_"+k for k in STROKE_MARGIN_NAMES)+( "incoming_bounced", )
 N_FEATURES=len(FEATURE_NAMES)
+
+def feature_count(obs_dim):
+    if obs_dim==101:return len(BASE_FEATURE_NAMES)
+    if obs_dim==111:return N_FEATURES
+    raise ValueError(f"Unsupported observation dimension {obs_dim}")
 
 
 def _bin(x,thresholds):
@@ -76,4 +84,9 @@ def features(obs):
     # Shape (..., categories_a*categories_b), exactly ordered as labels.
     products=[(onehots[a][..., :,None]*onehots[b][...,None,:]).reshape(obs.shape[:-1]+(-1,))
               for a,b in INTERACTIONS]
-    return jnp.concatenate((*onehots,*products),axis=-1)
+    base=jnp.concatenate((*onehots,*products),axis=-1)
+    if obs.shape[-1]==101:return base
+    # Continuous signed time margins, scaled but never binned; bounce status
+    # distinguishes groundstroke from volley. No hard-coded preference.
+    margins=jnp.clip(obs[...,101:111]/.5,-2.,2.)
+    return jnp.concatenate((base,margins,obs[...,29:30]),axis=-1)

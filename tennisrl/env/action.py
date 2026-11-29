@@ -196,11 +196,13 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     # Independent uniform variate derived from the final normal.
     uniform=jax.scipy.special.ndtr(z[6]/jnp.maximum(noise_scale,1e-8))
     invalid_family=(~strike_zone.height_eligible(incoming[2],b,kind,jnp))|((kind==int(Stroke.VOLLEY))&(bounce_count>0))|((kind==int(Stroke.HALF_VOLLEY))&((bounce_count==0)|(incoming[2]>.40*b.height)|(incoming[5]<0.)))|((kind==int(Stroke.OVERHEAD))&(incoming[2]<.90*b.height))
-    missed=((uniform<failure)&(noise_scale>0))|(~impact.feasible)|((racket_mode==1)&((jnp.linalg.norm(impact.impulse)<1e-6)|invalid_family))
+    timing_required=racket.stroke_ready_time(origin,contact,b,impairment,table,kind,jnp,profile.handedness)
+    timing_ok=(racket_mode==0)|(preparation_window+1e-5>=timing_required)
+    missed=((uniform<failure)&(noise_scale>0))|(~impact.feasible)|(~timing_ok)|((racket_mode==1)&((jnp.linalg.norm(impact.impulse)<1e-6)|invalid_family))
     workload=table.energy[kind]*(.28+.55*pace**2+.12*difficulty)
     recovery=table.recovery[kind]*(1+.5*impairment[0]+.5*impairment[1])*(1+.25*difficulty)
     recovery=jnp.maximum(recovery,impact.braking_time)
     _,yaw,elbow=racket.joint_geometry(contact,impact.face_normal,b,jnp.maximum(0.,preparation_window-preparation),kind,hand_sign,hitter,jnp)
     return Execution(launch,sampled_target,missed,failure,difficulty,workload,
                      recovery,preparation,residual,limited,jnp.linalg.norm(impact.racket_velocity-jnp.concatenate((velocity,jnp.zeros(1,velocity.dtype))))*jnp.where(racket_mode==1,1.,0.),impact.speed_limit,
-                     impact.preparation_required+jnp.where(racket_mode==1,preparation,0.),impact.swing_length,impact.feasible,impact.limited,impact.followthrough,impact.face_normal,yaw,elbow,impact.racket_velocity)
+                     jnp.where(racket_mode==1,jnp.maximum(impact.preparation_required+preparation,timing_required),impact.preparation_required),impact.swing_length,impact.feasible & timing_ok,impact.limited,impact.followthrough,impact.face_normal,yaw,elbow,impact.racket_velocity)

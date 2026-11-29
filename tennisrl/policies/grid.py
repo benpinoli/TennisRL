@@ -30,7 +30,7 @@ def decode(choice,state,profiles):
     matched,kinds=strike_zone.matching_options(state.positions[state.hitter],state.ball[:3],p.body,state.fatigue[state.hitter],p.handedness,state.hitter,state.incoming_bounces,jnp,p.fatigue)
     local=racket.local_contact(state.positions[state.hitter],state.ball[:3],state.hitter,jnp)
     imp=effective_fatigue(state.fatigue[state.hitter],p.fatigue,jnp)
-    times=jax.vmap(lambda k:racket.stroke_ready_time(state.racket_origins[state.hitter],local,p.body,imp,p.strokes,k,jnp))(kinds)
+    times=jax.vmap(lambda k:racket.stroke_ready_time(state.racket_origins[state.hitter],local,p.body,imp,p.strokes,k,jnp,p.handedness))(kinds)
     ready=matched&(times<=state.preparation_window+1e-5)
     fallback=kinds[jnp.argmax(jnp.where(ready,1.,-1.))]
     auto=jnp.where(jnp.any(ready&(kinds==auto)),auto,jnp.where(jnp.any(ready),fallback,auto))

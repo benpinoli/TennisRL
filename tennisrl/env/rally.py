@@ -170,7 +170,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             travel=jax.vmap(lambda v,scale:jax.lax.cond(world.racket_mode==1,lambda _: _stopping_travel(available,v,body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(available,v,body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
             required=jnp.maximum(prep,profile.strokes.preparation[kinds]*(1+.3*impairment[1]+.3*impairment[2]))
             local=jax.vmap(lambda p:racket.local_contact(p,ball[:3],receiver,jnp))(bounded)
-            compact=jax.vmap(lambda c,k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp))(local,kinds)
+            compact=jax.vmap(lambda c,k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp,profile.handedness))(local,kinds)
             required=jnp.where(world.racket_mode==1,compact,required)
             slack=travel-dist+.5*jnp.minimum(widths,depth)-.10*jnp.maximum(0.,jnp.linalg.norm(vel)-projected)
             clipped=jnp.linalg.norm(targets-bounded,axis=1)>.02
@@ -187,7 +187,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
                 def at_stance(pos,c):
                     matched,options=strike_zone.matching_options(pos,ball[:3],profile.body,fatigue,
                         profile.handedness,receiver,bounces,jnp,profile.fatigue,world.ball.radius)
-                    times=jax.vmap(lambda k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp))(options)
+                    times=jax.vmap(lambda k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp,profile.handedness))(options)
                     ready=matched&(times<=available+preparation_credit+1e-6)
                     return jnp.sum(jnp.stack((jnp.any(ready&((options==0)|(options==1))),jnp.any(ready&(options==2)),jnp.any(ready&(options==5)),jnp.any(ready&(options==7)))))
                 count=jax.vmap(at_stance)(bounded,local)
@@ -290,7 +290,7 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         prep=jnp.maximum(base_prep,rp.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
         local=racket.local_contact(rpos,ball[:3],receiver,jnp)
         matched,kinds=strike_zone.matching_options(rpos,ball[:3],rp.body,rf,rp.handedness,receiver,bounces,jnp,rp.fatigue,world.ball.radius)
-        ready_times=jax.vmap(lambda k:racket.stroke_ready_time(receiver_origin,local,rp.body,impairment,rp.strokes,k,jnp))(kinds)
+        ready_times=jax.vmap(lambda k:racket.stroke_ready_time(receiver_origin,local,rp.body,impairment,rp.strokes,k,jnp,rp.handedness))(kinds)
         available=preparation_credit+jnp.maximum(0.,t-reaction_wait)
         prepared=matched&(ready_times<=available+1e-6)
         prep=jnp.where(world.racket_mode==1,0.,prep)

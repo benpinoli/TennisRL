@@ -226,9 +226,9 @@ def sample_state(key, profiles, world=World(), fatigue_min=0., fatigue_max=.8, c
     # enough available preparation to place a compact racket at contact.
     matched,kinds=strike_zone.matching_options(sampled.positions[hitter],sampled.ball[:3],p.body,fat,p.handedness,hitter,sampled.incoming_bounces,jnp,p.fatigue,world.ball.radius)
     impairment=effective_fatigue(fat,p.fatigue,jnp)
-    times=jax.vmap(lambda kind:racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,impairment,p.strokes,kind,jnp))(kinds)
+    times=jax.vmap(lambda kind:racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,impairment,p.strokes,kind,jnp,p.handedness))(kinds)
     legacy_kind=jnp.where(sampled.incoming_bounces==0,5,jnp.where(jax.random.bernoulli(jax.random.fold_in(key,99)),0,1))
-    legacy_required=racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,fat,p.strokes,legacy_kind,jnp)
+    legacy_required=racket.stroke_ready_time(sampled.racket_origins[hitter],contact,b,fat,p.strokes,legacy_kind,jnp,p.handedness)
     required=jnp.maximum(legacy_required,jnp.min(jnp.where(matched,times,1.)))
     return sampled._replace(preparation_window=jnp.where(world.racket_mode==1,jnp.maximum(sampled.preparation_window,required+.015),sampled.preparation_window))
 
@@ -269,7 +269,7 @@ def validate_state(state,profiles,world=World()):
         if world.racket_mode==1:
             contact=racket.local_contact(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),hitter,np)
             matched,kinds=strike_zone.matching_options(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,np.asarray(state.fatigue[hitter]),p.handedness,hitter,state.incoming_bounces,np,p.fatigue,world.ball.radius)
-            required=min([float(racket.stroke_ready_time(np.asarray(state.racket_origins[hitter]),contact,p.body,np.asarray(state.fatigue[hitter]),p.strokes,k,np)) for k,ok in zip(kinds,matched) if ok],default=float("inf"))
+            required=min([float(racket.stroke_ready_time(np.asarray(state.racket_origins[hitter]),contact,p.body,np.asarray(state.fatigue[hitter]),p.strokes,k,np,p.handedness)) for k,ok in zip(kinds,matched) if ok],default=float("inf"))
             if float(state.preparation_window)+1e-3<float(required):
                 raise ValueError("Insufficient physical racket preparation for contact snapshot")
 
@@ -305,11 +305,16 @@ def observe(state,profiles,observer,oracle=False,world=World()):
     other_f=jnp.where(oracle,state.fatigue[other],jnp.zeros(4,state.ball.dtype))
     racket_features=jnp.concatenate((state.racket_origins[observer]/jnp.array([1.5,1.5,3.]),
                          jnp.array([p.body.racket_max_speed/35.,p.body.racket_acceleration/360.,p.body.racket_prepare_acceleration/160.],state.ball.dtype)))
+    local=racket.local_contact(state.positions[observer],state.ball[:3],observer,jnp)
+    impairment=effective_fatigue(state.fatigue[observer],p.fatigue,jnp)
+    kinds=jnp.arange(10,dtype=jnp.int32)
+    times=jax.vmap(lambda k:racket.stroke_ready_time(state.racket_origins[observer],local,p.body,impairment,p.strokes,k,jnp,p.handedness))(kinds)
+    margins=state.preparation_window-times
     return jnp.concatenate((ball,state.positions[observer]*sign/pos_scale,
                             state.positions[other]*sign/pos_scale,
                             state.velocities[observer]*sign/8.,
                             state.velocities[other]*sign/8.,
-                            state.fatigue[observer],other_f,context,body,stroke_features,world_features,racket_features))
+                            state.fatigue[observer],other_f,context,body,stroke_features,world_features,racket_features,margins))
 
 def next_point(key,previous_state,profiles,rest_seconds=20.,world=World(),coverage=0):
     """Carry post-point fatigue through rest into a fresh contact snapshot.
