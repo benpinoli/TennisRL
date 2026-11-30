@@ -85,6 +85,8 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
     """One fully simulated point with actual physics samples and action metadata.
 
     The same splitting convention as evaluation.policies.point is used.
+    For an optional learned receiver controller, controller_side=-2 applies
+    it to both players; -1 leaves both fixed, 0 or 1 selects one player.
     Every terminal decision is verified against ordinary step, so replay
     does not interpolate player paths or substitute a different simulator.
     """
@@ -110,7 +112,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
             from tennisrl.training import controller as controller_policy
             ok,prepared,fkey,fallback,info=controller_attempt(k2,state,action,profiles,world)
             if bool(ok):
-                if 1-hitter==controller_side:
+                if controller_side==-2 or 1-hitter==controller_side:
                     x=controller_policy.features(prepared,info.launch,profiles,world)
                     logits,_=controller_policy.forward(controller_params,x)
                     controller_probs=np.asarray(jax.nn.softmax(logits)).tolist()
