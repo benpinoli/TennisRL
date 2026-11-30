@@ -1,0 +1,106 @@
+{
+  "checkpoint": 313600,
+  "points": 768,
+  "seeds": [
+    53120,
+    53121,
+    53122,
+    53123,
+    53124,
+    53125
+  ],
+  "times_s": {
+    "baseline": [
+      1.5500602469983278,
+      1.5068644780003524,
+      1.8286134059999313,
+      1.8482014889996208,
+      2.1122548829989682,
+      2.1584538460010663
+    ],
+    "compact8": [
+      1.1209375520011235,
+      1.1451704380015144,
+      1.1842264769984467,
+      1.9686267870019947,
+      3.320345780997741,
+      3.3893190720009443
+    ]
+  },
+  "median_points_per_s": {
+    "baseline": 69.62547947359509,
+    "compact8": 81.19629382154594
+  },
+  "winner_disagreements": 0,
+  "winner_disagreement_fraction": 0.0,
+  "first_choice_disagreements": 0,
+  "mean_attempt_delta": 0.0,
+  "launch_fraction_delta": 0.0,
+  "racket_overlimit": [
+    0,
+    0
+  ],
+  "passes_predeclared_gates": true,
+  "paired_batches": [
+    {
+      "seed": 53120,
+      "winner_mismatches": 0,
+      "first_choice_mismatches": 0,
+      "first_launch_mismatches": 0,
+      "first_contact_mismatches": 0,
+      "first_launch_max_speed_error_mps": 0.0,
+      "mean_attempt_delta": 0.0,
+      "changed_point_lengths": 0
+    },
+    {
+      "seed": 53121,
+      "winner_mismatches": 0,
+      "first_choice_mismatches": 0,
+      "first_launch_mismatches": 0,
+      "first_contact_mismatches": 0,
+      "first_launch_max_speed_error_mps": 0.0,
+      "mean_attempt_delta": 0.0,
+      "changed_point_lengths": 0
+    },
+    {
+      "seed": 53122,
+      "winner_mismatches": 0,
+      "first_choice_mismatches": 0,
+      "first_launch_mismatches": 0,
+      "first_contact_mismatches": 0,
+      "first_launch_max_speed_error_mps": 0.0,
+      "mean_attempt_delta": 0.0,
+      "changed_point_lengths": 0
+    },
+    {
+      "seed": 53123,
+      "winner_mismatches": 0,
+      "first_choice_mismatches": 0,
+      "first_launch_mismatches": 0,
+      "first_contact_mismatches": 0,
+      "first_launch_max_speed_error_mps": 0.0,
+      "mean_attempt_delta": 0.0,
+      "changed_point_lengths": 0
+    },
+    {
+      "seed": 53124,
+      "winner_mismatches": 0,
+      "first_choice_mismatches": 0,
+      "first_launch_mismatches": 0,
+      "first_contact_mismatches": 0,
+      "first_launch_max_speed_error_mps": 0.0,
+      "mean_attempt_delta": 0.0,
+      "changed_point_lengths": 0
+    },
+    {
+      "seed": 53125,
+      "winner_mismatches": 0,
+      "first_choice_mismatches": 0,
+      "first_launch_mismatches": 0,
+      "first_contact_mismatches": 0,
+      "first_launch_max_speed_error_mps": 0.0,
+      "mean_attempt_delta": 0.0,
+      "changed_point_lengths": 0
+    }
+  ]
+}
