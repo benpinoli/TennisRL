@@ -45,6 +45,8 @@ class World(NamedTuple):
     split_step_mode: int=0  # 0 V8; 1 V9 joint; 2 pulse only; 3 onset only; 4 V10 active first stride
     shoe_traction: float=.85  # distinct from ball/court friction, provisional
     run_through_mode: int=0  # 0 V11 unpaced pursuit; 1 V12 time-synchronized running
+    footwork_experiment: int=0  # 1 split impulse; 2 braking plant; 3 early settling; 4 full post-hit plant
+    footwork_side: int=-1  # -1 both; otherwise experimental player only
 
 
 class RallyState(NamedTuple):

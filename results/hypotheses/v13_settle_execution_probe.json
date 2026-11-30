@@ -1,0 +1,28 @@
+{
+  "n": 241,
+  "mean_moving_speed_mps": 3.8503005504608154,
+  "scope": "Identical realized contact position, racket origin, action, ball, fatigue and random key; velocity counterfactually zeroed only in execution kernel, not a feasible trajectory or point-winning test.",
+  "moving": {
+    "launch_success": 0.9045643210411072,
+    "launch_speed_mph": 50.508548736572266,
+    "failure_prob": 0.07017602771520615,
+    "difficulty": 0.8249749541282654,
+    "target_error": 1.5589218139648438,
+    "racket_speed": 22.702077865600586
+  },
+  "stationary": {
+    "launch_success": 0.9211618304252625,
+    "launch_speed_mph": 53.495147705078125,
+    "failure_prob": 0.05834827944636345,
+    "difficulty": 0.6478360295295715,
+    "target_error": 1.4035236835479736,
+    "racket_speed": 22.407760620117188
+  },
+  "both_launch_n": 217,
+  "both_launch_mean_speed_mph": [
+    51.427642822265625,
+    54.39949417114258
+  ],
+  "gained_launches": 5,
+  "lost_launches": 1
+}

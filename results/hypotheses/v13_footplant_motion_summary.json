@@ -1,0 +1,1674 @@
+{
+  "footplant_motion": {
+    "checkpoint_points": 1000064,
+    "scope": "Curated exact V12 replay launches with experimental modes, first flight fixed launch/random draw; mode2 acts on hitter post contact, forced settle cases act on receiver",
+    "rows": [
+      {
+        "index": 308,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 72.2168960571289,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": false,
+            "duration": 1.3102096319198608,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.47785013914108276,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.22580043971538544,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.024029888212680817,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 308,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 51.38753128051758,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.10208797454834,
+            "receiver_max_step_dv_mps": 0.02853332832455635,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.024788569658994675,
+            "hitter_speed_at_0p2_mps": 4.6335039138793945,
+            "hitter_projected_displacement_0p2_m": 1.1051597595214844,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.051909923553467,
+            "receiver_max_step_dv_mps": 0.515695333480835,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.024788569658994675,
+            "hitter_speed_at_0p2_mps": 4.6335039138793945,
+            "hitter_projected_displacement_0p2_m": 1.1051597595214844,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.10208797454834,
+            "receiver_max_step_dv_mps": 0.02853332832455635,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.20930683612823486,
+            "hitter_speed_at_0p2_mps": 4.448977947235107,
+            "hitter_projected_displacement_0p2_m": 1.0682563781738281,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.10208797454834,
+            "receiver_max_step_dv_mps": 0.02853332832455635,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.024788569658994675,
+            "hitter_speed_at_0p2_mps": 4.6335039138793945,
+            "hitter_projected_displacement_0p2_m": 1.1051597595214844,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 377,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 28.47734832763672,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.02137155272066593,
+            "hitter_speed_at_0p2_mps": 2.4235689640045166,
+            "hitter_projected_displacement_0p2_m": 0.4426176846027374,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": false,
+            "duration": 2.8924825191497803,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.11885000020265579,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.02137155272066593,
+            "hitter_speed_at_0p2_mps": 2.4235689640045166,
+            "hitter_projected_displacement_0p2_m": 0.4426176846027374,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.23459111154079437,
+            "hitter_speed_at_0p2_mps": 2.2103888988494873,
+            "hitter_projected_displacement_0p2_m": 0.399976909160614,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.02137155272066593,
+            "hitter_speed_at_0p2_mps": 2.4235689640045166,
+            "hitter_projected_displacement_0p2_m": 0.4426176846027374,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 377,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 11.903371810913086,
+        "results": {
+          "0": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.019276723265647888,
+            "hitter_speed_at_0p2_mps": 4.579049587249756,
+            "hitter_projected_displacement_0p2_m": 1.0546045303344727,
+            "receiver_settled_last160ms_share": null
+          },
+          "1": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.5279843807220459,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.019276723265647888,
+            "hitter_speed_at_0p2_mps": 4.579049587249756,
+            "hitter_projected_displacement_0p2_m": 1.0546045303344727,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.2648228704929352,
+            "hitter_speed_at_0p2_mps": 4.333507061004639,
+            "hitter_projected_displacement_0p2_m": 1.0054960250854492,
+            "receiver_settled_last160ms_share": null
+          },
+          "3": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.019276723265647888,
+            "hitter_speed_at_0p2_mps": 4.579049587249756,
+            "hitter_projected_displacement_0p2_m": 1.0546045303344727,
+            "receiver_settled_last160ms_share": null
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 49.22502136230469,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.0501834154129028,
+            "receiver_contact_mps": 1.0200445652008057,
+            "receiver_max_step_dv_mps": 0.3795888125896454,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.48725003004074097,
+            "hitter_speed_at_0p2_mps": 1.1061153411865234,
+            "hitter_projected_displacement_0p2_m": 0.08191905915737152,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 2,
+        "intent": "balanced_either_run_through",
+        "mph": 56.87119674682617,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.024812009185552597,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.039513297379016876,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.2865239381790161,
+            "receiver_contact_mps": 6.180294513702393,
+            "receiver_max_step_dv_mps": 0.7933910489082336,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.024812009185552597,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.039513297379016876,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.21168361604213715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.023896880447864532,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.024812009185552597,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.039513297379016876,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 302,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 96.0318832397461,
+        "results": {
+          "0": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.027514254674315453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.03852909430861473,
+            "receiver_settled_last160ms_share": null
+          },
+          "1": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.2176605463027954,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.027514254674315453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.03852909430861473,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.3101752698421478,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.01763438992202282,
+            "receiver_settled_last160ms_share": null
+          },
+          "3": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.027514254674315453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.03852909430861473,
+            "receiver_settled_last160ms_share": null
+          }
+        }
+      },
+      {
+        "index": 372,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 38.22571563720703,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.016753222793340683,
+            "hitter_speed_at_0p2_mps": 0.40311095118522644,
+            "hitter_projected_displacement_0p2_m": 0.03791053593158722,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": false,
+            "duration": 2.440155029296875,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.37153229117393494,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.016753222793340683,
+            "hitter_speed_at_0p2_mps": 0.40311095118522644,
+            "hitter_projected_displacement_0p2_m": 0.03791053593158722,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.32343214750289917,
+            "hitter_speed_at_0p2_mps": 0.40312474966049194,
+            "hitter_projected_displacement_0p2_m": 0.013275820761919022,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.016753222793340683,
+            "hitter_speed_at_0p2_mps": 0.40311095118522644,
+            "hitter_projected_displacement_0p2_m": 0.03791053593158722,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 372,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 53.8996696472168,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.544660210609436,
+            "receiver_contact_mps": 3.3294525146484375,
+            "receiver_max_step_dv_mps": 0.02388921007514,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.028355557471513748,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097554445266724,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.5113264322280884,
+            "receiver_contact_mps": 3.626115322113037,
+            "receiver_max_step_dv_mps": 0.5674375295639038,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.028355557471513748,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097554445266724,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.544660210609436,
+            "receiver_contact_mps": 3.3294525146484375,
+            "receiver_max_step_dv_mps": 0.02388921007514,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.06291291117668152,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097504377365112,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.544660210609436,
+            "receiver_contact_mps": 3.3294525146484375,
+            "receiver_max_step_dv_mps": 0.02388921007514,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.028355557471513748,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097554445266724,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 35.34723663330078,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.66465824842453,
+            "receiver_max_step_dv_mps": 0.028842492029070854,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.6535154581069946,
+            "receiver_max_step_dv_mps": 0.500117838382721,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.66465824842453,
+            "receiver_max_step_dv_mps": 0.028842492029070854,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.22183386981487274,
+            "hitter_speed_at_0p2_mps": 1.3931390047073364,
+            "hitter_projected_displacement_0p2_m": 0.23922303318977356,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.9355878829956055,
+            "receiver_contact_mps": 0.07763425260782242,
+            "receiver_max_step_dv_mps": 0.028842512518167496,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 57.72597885131836,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.366880178451538,
+            "receiver_contact_mps": 3.179629325866699,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.025187237188220024,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0243690088391304,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.383547067642212,
+            "receiver_contact_mps": 3.193112373352051,
+            "receiver_max_step_dv_mps": 0.45367857813835144,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.025187237188220024,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0243690088391304,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.366880178451538,
+            "receiver_contact_mps": 3.179629325866699,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.18374736607074738,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.014127004891633987,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.366880178451538,
+            "receiver_contact_mps": 3.179629325866699,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.025187237188220024,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0243690088391304,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 308,
+        "shot": 1,
+        "intent": "forced_balanced_settle",
+        "mph": 72.2168960571289,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.1961416006088257,
+            "receiver_contact_mps": 4.88281774520874,
+            "receiver_max_step_dv_mps": 0.029087932780385017,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.1961416006088257,
+            "receiver_contact_mps": 4.734414577484131,
+            "receiver_max_step_dv_mps": 0.029087932780385017,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 1,
+        "intent": "forced_balanced_settle",
+        "mph": 49.22502136230469,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.1640738248825073,
+            "receiver_contact_mps": 0.11304037272930145,
+            "receiver_max_step_dv_mps": 0.02912980504333973,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.1640738248825073,
+            "receiver_contact_mps": 0.15234781801700592,
+            "receiver_max_step_dv_mps": 0.02912980504333973,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 1.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 1,
+        "intent": "forced_balanced_settle",
+        "mph": 35.34723663330078,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.9355878829956055,
+            "receiver_contact_mps": 0.14738720655441284,
+            "receiver_max_step_dv_mps": 0.028842518106102943,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.9355878829956055,
+            "receiver_contact_mps": 0.14791886508464813,
+            "receiver_max_step_dv_mps": 0.028842518106102943,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          }
+        }
+      }
+    ]
+  },
+  "footplant_motion_refined": {
+    "checkpoint_points": 1000064,
+    "scope": "Curated exact V12 replay launches with experimental modes, first flight fixed launch/random draw; mode2 acts on hitter post contact, forced settle cases act on receiver",
+    "rows": [
+      {
+        "index": 308,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 72.2168960571289,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.0655843019485474,
+            "receiver_contact_mps": 6.074708461761475,
+            "receiver_max_step_dv_mps": 0.47785013914108276,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.22580043971538544,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.024029888212680817,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 308,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 51.38753128051758,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.10208797454834,
+            "receiver_max_step_dv_mps": 0.02853332832455635,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.024788569658994675,
+            "hitter_speed_at_0p2_mps": 4.6335039138793945,
+            "hitter_projected_displacement_0p2_m": 1.1051597595214844,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.046082973480225,
+            "receiver_max_step_dv_mps": 0.515695333480835,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.024788569658994675,
+            "hitter_speed_at_0p2_mps": 4.6335039138793945,
+            "hitter_projected_displacement_0p2_m": 1.1051597595214844,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.10208797454834,
+            "receiver_max_step_dv_mps": 0.02853332832455635,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.20930683612823486,
+            "hitter_speed_at_0p2_mps": 4.448977947235107,
+            "hitter_projected_displacement_0p2_m": 1.0682563781738281,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.320302128791809,
+            "receiver_contact_mps": 4.10208797454834,
+            "receiver_max_step_dv_mps": 0.02853332832455635,
+            "hitter_speed_pre_mps": 6.418141841888428,
+            "hitter_first_step_dv_mps": 0.024788569658994675,
+            "hitter_speed_at_0p2_mps": 4.6335039138793945,
+            "hitter_projected_displacement_0p2_m": 1.1051597595214844,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 377,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 28.47734832763672,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.02137155272066593,
+            "hitter_speed_at_0p2_mps": 2.4235689640045166,
+            "hitter_projected_displacement_0p2_m": 0.4426176846027374,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": false,
+            "duration": 2.8924825191497803,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.11885000020265579,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.02137155272066593,
+            "hitter_speed_at_0p2_mps": 2.4235689640045166,
+            "hitter_projected_displacement_0p2_m": 0.4426176846027374,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.23459111154079437,
+            "hitter_speed_at_0p2_mps": 2.2103888988494873,
+            "hitter_projected_displacement_0p2_m": 0.399976909160614,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.02137155272066593,
+            "hitter_speed_at_0p2_mps": 2.4235689640045166,
+            "hitter_projected_displacement_0p2_m": 0.4426176846027374,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 377,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 11.903371810913086,
+        "results": {
+          "0": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.019276723265647888,
+            "hitter_speed_at_0p2_mps": 4.579049587249756,
+            "hitter_projected_displacement_0p2_m": 1.0546045303344727,
+            "receiver_settled_last160ms_share": null
+          },
+          "1": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.5279843807220459,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.019276723265647888,
+            "hitter_speed_at_0p2_mps": 4.579049587249756,
+            "hitter_projected_displacement_0p2_m": 1.0546045303344727,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.2648228704929352,
+            "hitter_speed_at_0p2_mps": 4.333507061004639,
+            "hitter_projected_displacement_0p2_m": 1.0054960250854492,
+            "receiver_settled_last160ms_share": null
+          },
+          "3": {
+            "contact": false,
+            "duration": 0.8500843048095703,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.019276723265647888,
+            "hitter_speed_at_0p2_mps": 4.579049587249756,
+            "hitter_projected_displacement_0p2_m": 1.0546045303344727,
+            "receiver_settled_last160ms_share": null
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 49.22502136230469,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.0474056005477905,
+            "receiver_contact_mps": 0.7504392266273499,
+            "receiver_max_step_dv_mps": 0.3795888125896454,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.48725003004074097,
+            "hitter_speed_at_0p2_mps": 1.1061153411865234,
+            "hitter_projected_displacement_0p2_m": 0.08191905915737152,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 2,
+        "intent": "balanced_either_run_through",
+        "mph": 56.87119674682617,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.024812009185552597,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.039513297379016876,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.2865239381790161,
+            "receiver_contact_mps": 5.820154666900635,
+            "receiver_max_step_dv_mps": 0.7933910489082336,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.024812009185552597,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.039513297379016876,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.21168361604213715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.023896880447864532,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.024812009185552597,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.039513297379016876,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 302,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 96.0318832397461,
+        "results": {
+          "0": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.027514254674315453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.03852909430861473,
+            "receiver_settled_last160ms_share": null
+          },
+          "1": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.2176605463027954,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.027514254674315453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.03852909430861473,
+            "receiver_settled_last160ms_share": null
+          },
+          "2": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.3101752698421478,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.01763438992202282,
+            "receiver_settled_last160ms_share": null
+          },
+          "3": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.027514254674315453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.03852909430861473,
+            "receiver_settled_last160ms_share": null
+          }
+        }
+      },
+      {
+        "index": 372,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 38.22571563720703,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.016753222793340683,
+            "hitter_speed_at_0p2_mps": 0.40311095118522644,
+            "hitter_projected_displacement_0p2_m": 0.03791053593158722,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 2.050570249557495,
+            "receiver_contact_mps": 6.6299052238464355,
+            "receiver_max_step_dv_mps": 0.37153229117393494,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.016753222793340683,
+            "hitter_speed_at_0p2_mps": 0.40311095118522644,
+            "hitter_projected_displacement_0p2_m": 0.03791053593158722,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.32343214750289917,
+            "hitter_speed_at_0p2_mps": 0.40312474966049194,
+            "hitter_projected_displacement_0p2_m": 0.013275820761919022,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.016753222793340683,
+            "hitter_speed_at_0p2_mps": 0.40311095118522644,
+            "hitter_projected_displacement_0p2_m": 0.03791053593158722,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 372,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 53.8996696472168,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.544660210609436,
+            "receiver_contact_mps": 3.3294525146484375,
+            "receiver_max_step_dv_mps": 0.02388921007514,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.028355557471513748,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097554445266724,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.5113264322280884,
+            "receiver_contact_mps": 3.6394219398498535,
+            "receiver_max_step_dv_mps": 0.5674375295639038,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.028355557471513748,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097554445266724,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.544660210609436,
+            "receiver_contact_mps": 3.3294525146484375,
+            "receiver_max_step_dv_mps": 0.02388921007514,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.06291291117668152,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097504377365112,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.544660210609436,
+            "receiver_contact_mps": 3.3294525146484375,
+            "receiver_max_step_dv_mps": 0.02388921007514,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.028355557471513748,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097554445266724,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 35.34723663330078,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.66465824842453,
+            "receiver_max_step_dv_mps": 0.028842492029070854,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.6522507667541504,
+            "receiver_max_step_dv_mps": 0.500117838382721,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.66465824842453,
+            "receiver_max_step_dv_mps": 0.028842492029070854,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.22183386981487274,
+            "hitter_speed_at_0p2_mps": 1.3931390047073364,
+            "hitter_projected_displacement_0p2_m": 0.23922303318977356,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.9355878829956055,
+            "receiver_contact_mps": 0.07763425260782242,
+            "receiver_max_step_dv_mps": 0.028842512518167496,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 57.72597885131836,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.366880178451538,
+            "receiver_contact_mps": 3.179629325866699,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.025187237188220024,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0243690088391304,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "1": {
+            "contact": true,
+            "duration": 1.383547067642212,
+            "receiver_contact_mps": 3.193112373352051,
+            "receiver_max_step_dv_mps": 0.45367857813835144,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.025187237188220024,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0243690088391304,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.366880178451538,
+            "receiver_contact_mps": 3.179629325866699,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.18374736607074738,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.014127004891633987,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "3": {
+            "contact": true,
+            "duration": 1.366880178451538,
+            "receiver_contact_mps": 3.179629325866699,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.025187237188220024,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0243690088391304,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 308,
+        "shot": 1,
+        "intent": "forced_balanced_settle",
+        "mph": 72.2168960571289,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.1961416006088257,
+            "receiver_contact_mps": 4.88281774520874,
+            "receiver_max_step_dv_mps": 0.029087932780385017,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.1961416006088257,
+            "receiver_contact_mps": 4.734414577484131,
+            "receiver_max_step_dv_mps": 0.029087932780385017,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 1,
+        "intent": "forced_balanced_settle",
+        "mph": 49.22502136230469,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.1640738248825073,
+            "receiver_contact_mps": 0.11304037272930145,
+            "receiver_max_step_dv_mps": 0.02912980504333973,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.1640738248825073,
+            "receiver_contact_mps": 0.15234781801700592,
+            "receiver_max_step_dv_mps": 0.02912980504333973,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 1.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 1,
+        "intent": "forced_balanced_settle",
+        "mph": 35.34723663330078,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.9355878829956055,
+            "receiver_contact_mps": 0.14738720655441284,
+            "receiver_max_step_dv_mps": 0.028842518106102943,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "2": {
+            "contact": true,
+            "duration": 1.9355878829956055,
+            "receiver_contact_mps": 0.14791886508464813,
+            "receiver_max_step_dv_mps": 0.028842518106102943,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          }
+        }
+      }
+    ]
+  },
+  "footplant_motion_full_brake": {
+    "checkpoint_points": 1000064,
+    "scope": "Curated exact V12 replay launches with experimental modes, first flight fixed launch/random draw; mode2 acts on hitter post contact, forced settle cases act on receiver",
+    "rows": [
+      {
+        "index": 308,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 72.2168960571289,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.02385372668504715,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.04151709005236626,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 1.0489174127578735,
+            "receiver_contact_mps": 6.418141841888428,
+            "receiver_max_step_dv_mps": 0.029087943956255913,
+            "hitter_speed_pre_mps": 0.8443422913551331,
+            "hitter_first_step_dv_mps": 0.8443422913551331,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 308,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 51.38753128051758,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.3203024864196777,
+            "receiver_contact_mps": 4.102073669433594,
+            "receiver_max_step_dv_mps": 0.028533315286040306,
+            "hitter_speed_pre_mps": 6.4181437492370605,
+            "hitter_first_step_dv_mps": 0.024788569658994675,
+            "hitter_speed_at_0p2_mps": 4.633504867553711,
+            "hitter_projected_displacement_0p2_m": 1.1051592826843262,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 1.3203024864196777,
+            "receiver_contact_mps": 4.102073669433594,
+            "receiver_max_step_dv_mps": 0.028533315286040306,
+            "hitter_speed_pre_mps": 6.4181437492370605,
+            "hitter_first_step_dv_mps": 1.2553857564926147,
+            "hitter_speed_at_0p2_mps": 4.468748092651367,
+            "hitter_projected_displacement_0p2_m": 1.0055536031723022,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 377,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 28.47734832763672,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 0.02137155272066593,
+            "hitter_speed_at_0p2_mps": 2.4235689640045166,
+            "hitter_projected_displacement_0p2_m": 0.4426176846027374,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 2.8763198852539062,
+            "receiver_contact_mps": 5.966979503631592,
+            "receiver_max_step_dv_mps": 0.02491142973303795,
+            "hitter_speed_pre_mps": 2.702528953552246,
+            "hitter_first_step_dv_mps": 1.136471152305603,
+            "hitter_speed_at_0p2_mps": 2.0699779987335205,
+            "hitter_projected_displacement_0p2_m": 0.33281534910202026,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 377,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 11.903365135192871,
+        "results": {
+          "0": {
+            "contact": false,
+            "duration": 0.8500837087631226,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 0.019276723265647888,
+            "hitter_speed_at_0p2_mps": 4.579049587249756,
+            "hitter_projected_displacement_0p2_m": 1.0546042919158936,
+            "receiver_settled_last160ms_share": null
+          },
+          "4": {
+            "contact": false,
+            "duration": 0.8500837087631226,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.026347149163484573,
+            "hitter_speed_pre_mps": 5.966979503631592,
+            "hitter_first_step_dv_mps": 1.0782897472381592,
+            "hitter_speed_at_0p2_mps": 4.348946571350098,
+            "hitter_projected_displacement_0p2_m": 0.9567412734031677,
+            "receiver_settled_last160ms_share": null
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 49.22502136230469,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.02090880088508129,
+            "hitter_speed_at_0p2_mps": 1.5792231559753418,
+            "hitter_projected_displacement_0p2_m": 0.1920727789402008,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 1.0557390451431274,
+            "receiver_contact_mps": 0.8401370048522949,
+            "receiver_max_step_dv_mps": 0.02912980131804943,
+            "hitter_speed_pre_mps": 0.8147588968276978,
+            "hitter_first_step_dv_mps": 0.8147588968276978,
+            "hitter_speed_at_0p2_mps": 0.5296905636787415,
+            "hitter_projected_displacement_0p2_m": 0.015602431260049343,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 378,
+        "shot": 2,
+        "intent": "balanced_either_run_through",
+        "mph": 56.87119674682617,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.02481195330619812,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.039513297379016876,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 1.2837461233139038,
+            "receiver_contact_mps": 5.869809627532959,
+            "receiver_max_step_dv_mps": 0.03168053552508354,
+            "hitter_speed_pre_mps": 0.8401370048522949,
+            "hitter_first_step_dv_mps": 0.8401370048522949,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 302,
+        "shot": 1,
+        "intent": "balanced_either_run_through",
+        "mph": 96.0318832397461,
+        "results": {
+          "0": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.027514254674315453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.03852909430861473,
+            "receiver_settled_last160ms_share": null
+          },
+          "4": {
+            "contact": false,
+            "duration": 1.134965181350708,
+            "receiver_contact_mps": null,
+            "receiver_max_step_dv_mps": 0.0293832216411829,
+            "hitter_speed_pre_mps": 0.8735493421554565,
+            "hitter_first_step_dv_mps": 0.8735493421554565,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0,
+            "receiver_settled_last160ms_share": null
+          }
+        }
+      },
+      {
+        "index": 372,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 38.22571563720703,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.016753222793340683,
+            "hitter_speed_at_0p2_mps": 0.40311095118522644,
+            "hitter_projected_displacement_0p2_m": 0.03791053593158722,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 2.175571918487549,
+            "receiver_contact_mps": 6.621291160583496,
+            "receiver_max_step_dv_mps": 0.029254455119371414,
+            "hitter_speed_pre_mps": 0.6390600800514221,
+            "hitter_first_step_dv_mps": 0.6390600800514221,
+            "hitter_speed_at_0p2_mps": 0.40303370356559753,
+            "hitter_projected_displacement_0p2_m": 0.004132725764065981,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 372,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 53.89967727661133,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.5446606874465942,
+            "receiver_contact_mps": 3.3294432163238525,
+            "receiver_max_step_dv_mps": 0.023889217525720596,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 0.028355557471513748,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097554445266724,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 1.5446606874465942,
+            "receiver_contact_mps": 3.3294432163238525,
+            "receiver_max_step_dv_mps": 0.023889217525720596,
+            "hitter_speed_pre_mps": 6.621291160583496,
+            "hitter_first_step_dv_mps": 1.2595195770263672,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.8097468614578247,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 1,
+        "intent": "balanced_backhand_run_through",
+        "mph": 35.34723663330078,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.66465824842453,
+            "receiver_max_step_dv_mps": 0.028842492029070854,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 0.019292466342449188,
+            "hitter_speed_at_0p2_mps": 1.5956158638000488,
+            "hitter_projected_displacement_0p2_m": 0.2797272205352783,
+            "receiver_settled_last160ms_share": 1.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 1.94114351272583,
+            "receiver_contact_mps": 0.66465824842453,
+            "receiver_max_step_dv_mps": 0.028842492029070854,
+            "hitter_speed_pre_mps": 1.8384774923324585,
+            "hitter_first_step_dv_mps": 1.0359755754470825,
+            "hitter_speed_at_0p2_mps": 1.2652544975280762,
+            "hitter_projected_displacement_0p2_m": 0.17849983274936676,
+            "receiver_settled_last160ms_share": 1.0
+          }
+        }
+      },
+      {
+        "index": 172,
+        "shot": 2,
+        "intent": "balanced_backhand_run_through",
+        "mph": 57.725982666015625,
+        "results": {
+          "0": {
+            "contact": true,
+            "duration": 1.3668804168701172,
+            "receiver_contact_mps": 3.1796371936798096,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.025187237188220024,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0243690088391304,
+            "receiver_settled_last160ms_share": 0.0
+          },
+          "4": {
+            "contact": true,
+            "duration": 1.3668804168701172,
+            "receiver_contact_mps": 3.1796371936798096,
+            "receiver_max_step_dv_mps": 0.024022318422794342,
+            "hitter_speed_pre_mps": 0.66465824842453,
+            "hitter_first_step_dv_mps": 0.66465824842453,
+            "hitter_speed_at_0p2_mps": 0.0,
+            "hitter_projected_displacement_0p2_m": 0.0,
+            "receiver_settled_last160ms_share": 0.0
+          }
+        }
+      }
+    ]
+  }
+}

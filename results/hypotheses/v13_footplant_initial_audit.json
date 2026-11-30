@@ -1,0 +1,1380 @@
+{
+  "checkpoint_points": 1000064,
+  "points_per_mode": 2304,
+  "labels": [
+    "native_v12",
+    "split_impulse",
+    "braking_plant",
+    "early_settle"
+  ],
+  "scope": "Single selected player uses experimental mechanics; opponent uses fixed V10 receiver and frozen V10 tactics; same V12 receiver policy, RNG and states; 3 surfaces \u00d7 3 priors. No training.",
+  "summary": {
+    "split_impulse": {
+      "paired_n": 2304,
+      "gained": 36,
+      "lost": 94,
+      "win_delta": -0.025173611111111112,
+      "ci95": [
+        -0.034722222222222224,
+        -0.015625
+      ],
+      "mcnemar_p": 3.733796732609798e-07
+    },
+    "braking_plant": {
+      "paired_n": 2304,
+      "gained": 6,
+      "lost": 9,
+      "win_delta": -0.0013020833333333333,
+      "ci95": [
+        -0.004774305555555556,
+        0.002170138888888889
+      ],
+      "mcnemar_p": 0.6072387695312499
+    },
+    "early_settle": {
+      "paired_n": 2304,
+      "gained": 7,
+      "lost": 11,
+      "win_delta": -0.001736111111111111,
+      "ci95": [
+        -0.005208333333333333,
+        0.0017469618055553976
+      ],
+      "mcnemar_p": 0.480682373046875
+    }
+  },
+  "rows": [
+    {
+      "surface": "hard",
+      "prior": 0,
+      "seed": 84351,
+      "results": [
+        {
+          "wins": 74,
+          "resolved": 128,
+          "decisions": 94,
+          "returns": 43,
+          "moving_contacts": 38,
+          "settled_contacts": 3,
+          "forward_contacts": 23,
+          "contact_speed_sum": 147.1163787841797,
+          "next_reply_launches": 36,
+          "racket_overlimit": 0,
+          "total_launches": 191
+        },
+        {
+          "wins": 73,
+          "resolved": 128,
+          "decisions": 91,
+          "returns": 38,
+          "moving_contacts": 33,
+          "settled_contacts": 1,
+          "forward_contacts": 21,
+          "contact_speed_sum": 127.55738830566406,
+          "next_reply_launches": 32,
+          "racket_overlimit": 0,
+          "total_launches": 184
+        },
+        {
+          "wins": 74,
+          "resolved": 128,
+          "decisions": 94,
+          "returns": 43,
+          "moving_contacts": 38,
+          "settled_contacts": 3,
+          "forward_contacts": 21,
+          "contact_speed_sum": 142.32040405273438,
+          "next_reply_launches": 36,
+          "racket_overlimit": 0,
+          "total_launches": 191
+        },
+        {
+          "wins": 75,
+          "resolved": 128,
+          "decisions": 94,
+          "returns": 43,
+          "moving_contacts": 34,
+          "settled_contacts": 6,
+          "forward_contacts": 23,
+          "contact_speed_sum": 137.89247131347656,
+          "next_reply_launches": 36,
+          "racket_overlimit": 0,
+          "total_launches": 191
+        }
+      ],
+      "gains": [
+        4,
+        0,
+        1
+      ],
+      "losses": [
+        5,
+        0,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "hard",
+      "prior": 0,
+      "seed": 84352,
+      "results": [
+        {
+          "wins": 77,
+          "resolved": 128,
+          "decisions": 96,
+          "returns": 57,
+          "moving_contacts": 43,
+          "settled_contacts": 2,
+          "forward_contacts": 25,
+          "contact_speed_sum": 181.9501190185547,
+          "next_reply_launches": 53,
+          "racket_overlimit": 0,
+          "total_launches": 213
+        },
+        {
+          "wins": 77,
+          "resolved": 128,
+          "decisions": 92,
+          "returns": 49,
+          "moving_contacts": 37,
+          "settled_contacts": 1,
+          "forward_contacts": 22,
+          "contact_speed_sum": 156.48898315429688,
+          "next_reply_launches": 44,
+          "racket_overlimit": 0,
+          "total_launches": 200
+        },
+        {
+          "wins": 78,
+          "resolved": 128,
+          "decisions": 96,
+          "returns": 57,
+          "moving_contacts": 43,
+          "settled_contacts": 2,
+          "forward_contacts": 25,
+          "contact_speed_sum": 181.349365234375,
+          "next_reply_launches": 53,
+          "racket_overlimit": 0,
+          "total_launches": 213
+        },
+        {
+          "wins": 76,
+          "resolved": 128,
+          "decisions": 97,
+          "returns": 57,
+          "moving_contacts": 37,
+          "settled_contacts": 7,
+          "forward_contacts": 25,
+          "contact_speed_sum": 165.83277893066406,
+          "next_reply_launches": 53,
+          "racket_overlimit": 0,
+          "total_launches": 214
+        }
+      ],
+      "gains": [
+        4,
+        1,
+        0
+      ],
+      "losses": [
+        4,
+        0,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "hard",
+      "prior": 1,
+      "seed": 84361,
+      "results": [
+        {
+          "wins": 94,
+          "resolved": 128,
+          "decisions": 104,
+          "returns": 66,
+          "moving_contacts": 55,
+          "settled_contacts": 1,
+          "forward_contacts": 31,
+          "contact_speed_sum": 229.39410400390625,
+          "next_reply_launches": 58,
+          "racket_overlimit": 0,
+          "total_launches": 220
+        },
+        {
+          "wins": 87,
+          "resolved": 128,
+          "decisions": 104,
+          "returns": 57,
+          "moving_contacts": 46,
+          "settled_contacts": 0,
+          "forward_contacts": 30,
+          "contact_speed_sum": 195.70559692382812,
+          "next_reply_launches": 50,
+          "racket_overlimit": 0,
+          "total_launches": 212
+        },
+        {
+          "wins": 92,
+          "resolved": 128,
+          "decisions": 103,
+          "returns": 63,
+          "moving_contacts": 52,
+          "settled_contacts": 1,
+          "forward_contacts": 28,
+          "contact_speed_sum": 216.61155700683594,
+          "next_reply_launches": 57,
+          "racket_overlimit": 0,
+          "total_launches": 218
+        },
+        {
+          "wins": 95,
+          "resolved": 128,
+          "decisions": 102,
+          "returns": 64,
+          "moving_contacts": 48,
+          "settled_contacts": 12,
+          "forward_contacts": 30,
+          "contact_speed_sum": 195.22567749023438,
+          "next_reply_launches": 56,
+          "racket_overlimit": 0,
+          "total_launches": 216
+        }
+      ],
+      "gains": [
+        1,
+        0,
+        1
+      ],
+      "losses": [
+        8,
+        2,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "hard",
+      "prior": 1,
+      "seed": 84362,
+      "results": [
+        {
+          "wins": 79,
+          "resolved": 128,
+          "decisions": 94,
+          "returns": 52,
+          "moving_contacts": 45,
+          "settled_contacts": 0,
+          "forward_contacts": 25,
+          "contact_speed_sum": 177.410400390625,
+          "next_reply_launches": 47,
+          "racket_overlimit": 0,
+          "total_launches": 202
+        },
+        {
+          "wins": 77,
+          "resolved": 128,
+          "decisions": 91,
+          "returns": 44,
+          "moving_contacts": 36,
+          "settled_contacts": 0,
+          "forward_contacts": 24,
+          "contact_speed_sum": 141.74392700195312,
+          "next_reply_launches": 39,
+          "racket_overlimit": 0,
+          "total_launches": 191
+        },
+        {
+          "wins": 79,
+          "resolved": 128,
+          "decisions": 94,
+          "returns": 52,
+          "moving_contacts": 45,
+          "settled_contacts": 0,
+          "forward_contacts": 24,
+          "contact_speed_sum": 177.2658233642578,
+          "next_reply_launches": 47,
+          "racket_overlimit": 0,
+          "total_launches": 202
+        },
+        {
+          "wins": 78,
+          "resolved": 128,
+          "decisions": 94,
+          "returns": 51,
+          "moving_contacts": 34,
+          "settled_contacts": 11,
+          "forward_contacts": 24,
+          "contact_speed_sum": 143.2075958251953,
+          "next_reply_launches": 46,
+          "racket_overlimit": 0,
+          "total_launches": 201
+        }
+      ],
+      "gains": [
+        2,
+        0,
+        0
+      ],
+      "losses": [
+        4,
+        0,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "hard",
+      "prior": 2,
+      "seed": 84371,
+      "results": [
+        {
+          "wins": 76,
+          "resolved": 128,
+          "decisions": 103,
+          "returns": 50,
+          "moving_contacts": 33,
+          "settled_contacts": 6,
+          "forward_contacts": 21,
+          "contact_speed_sum": 152.60171508789062,
+          "next_reply_launches": 45,
+          "racket_overlimit": 0,
+          "total_launches": 201
+        },
+        {
+          "wins": 69,
+          "resolved": 128,
+          "decisions": 99,
+          "returns": 46,
+          "moving_contacts": 30,
+          "settled_contacts": 4,
+          "forward_contacts": 20,
+          "contact_speed_sum": 141.37591552734375,
+          "next_reply_launches": 37,
+          "racket_overlimit": 0,
+          "total_launches": 189
+        },
+        {
+          "wins": 76,
+          "resolved": 128,
+          "decisions": 103,
+          "returns": 51,
+          "moving_contacts": 34,
+          "settled_contacts": 6,
+          "forward_contacts": 21,
+          "contact_speed_sum": 155.43780517578125,
+          "next_reply_launches": 46,
+          "racket_overlimit": 0,
+          "total_launches": 202
+        },
+        {
+          "wins": 76,
+          "resolved": 128,
+          "decisions": 97,
+          "returns": 45,
+          "moving_contacts": 28,
+          "settled_contacts": 12,
+          "forward_contacts": 20,
+          "contact_speed_sum": 129.583984375,
+          "next_reply_launches": 39,
+          "racket_overlimit": 0,
+          "total_launches": 189
+        }
+      ],
+      "gains": [
+        1,
+        1,
+        1
+      ],
+      "losses": [
+        8,
+        1,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "hard",
+      "prior": 2,
+      "seed": 84372,
+      "results": [
+        {
+          "wins": 65,
+          "resolved": 128,
+          "decisions": 80,
+          "returns": 25,
+          "moving_contacts": 22,
+          "settled_contacts": 0,
+          "forward_contacts": 13,
+          "contact_speed_sum": 94.33219146728516,
+          "next_reply_launches": 22,
+          "racket_overlimit": 0,
+          "total_launches": 158
+        },
+        {
+          "wins": 65,
+          "resolved": 128,
+          "decisions": 81,
+          "returns": 21,
+          "moving_contacts": 18,
+          "settled_contacts": 0,
+          "forward_contacts": 12,
+          "contact_speed_sum": 74.55972290039062,
+          "next_reply_launches": 20,
+          "racket_overlimit": 0,
+          "total_launches": 157
+        },
+        {
+          "wins": 65,
+          "resolved": 128,
+          "decisions": 80,
+          "returns": 25,
+          "moving_contacts": 22,
+          "settled_contacts": 0,
+          "forward_contacts": 12,
+          "contact_speed_sum": 94.66793823242188,
+          "next_reply_launches": 23,
+          "racket_overlimit": 0,
+          "total_launches": 159
+        },
+        {
+          "wins": 65,
+          "resolved": 128,
+          "decisions": 80,
+          "returns": 25,
+          "moving_contacts": 20,
+          "settled_contacts": 1,
+          "forward_contacts": 13,
+          "contact_speed_sum": 90.9446792602539,
+          "next_reply_launches": 22,
+          "racket_overlimit": 0,
+          "total_launches": 158
+        }
+      ],
+      "gains": [
+        1,
+        0,
+        0
+      ],
+      "losses": [
+        1,
+        0,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "clay",
+      "prior": 0,
+      "seed": 84451,
+      "results": [
+        {
+          "wins": 84,
+          "resolved": 128,
+          "decisions": 85,
+          "returns": 44,
+          "moving_contacts": 35,
+          "settled_contacts": 1,
+          "forward_contacts": 14,
+          "contact_speed_sum": 141.1204071044922,
+          "next_reply_launches": 39,
+          "racket_overlimit": 0,
+          "total_launches": 186
+        },
+        {
+          "wins": 75,
+          "resolved": 128,
+          "decisions": 84,
+          "returns": 33,
+          "moving_contacts": 24,
+          "settled_contacts": 1,
+          "forward_contacts": 12,
+          "contact_speed_sum": 105.68013000488281,
+          "next_reply_launches": 29,
+          "racket_overlimit": 0,
+          "total_launches": 175
+        },
+        {
+          "wins": 83,
+          "resolved": 128,
+          "decisions": 88,
+          "returns": 46,
+          "moving_contacts": 37,
+          "settled_contacts": 1,
+          "forward_contacts": 16,
+          "contact_speed_sum": 148.80819702148438,
+          "next_reply_launches": 41,
+          "racket_overlimit": 0,
+          "total_launches": 191
+        },
+        {
+          "wins": 83,
+          "resolved": 128,
+          "decisions": 84,
+          "returns": 42,
+          "moving_contacts": 32,
+          "settled_contacts": 5,
+          "forward_contacts": 13,
+          "contact_speed_sum": 129.38877868652344,
+          "next_reply_launches": 37,
+          "racket_overlimit": 0,
+          "total_launches": 183
+        }
+      ],
+      "gains": [
+        0,
+        0,
+        0
+      ],
+      "losses": [
+        9,
+        1,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "clay",
+      "prior": 0,
+      "seed": 84452,
+      "results": [
+        {
+          "wins": 80,
+          "resolved": 128,
+          "decisions": 100,
+          "returns": 51,
+          "moving_contacts": 40,
+          "settled_contacts": 2,
+          "forward_contacts": 15,
+          "contact_speed_sum": 183.60482788085938,
+          "next_reply_launches": 45,
+          "racket_overlimit": 0,
+          "total_launches": 205
+        },
+        {
+          "wins": 78,
+          "resolved": 128,
+          "decisions": 98,
+          "returns": 47,
+          "moving_contacts": 38,
+          "settled_contacts": 1,
+          "forward_contacts": 15,
+          "contact_speed_sum": 168.57691955566406,
+          "next_reply_launches": 45,
+          "racket_overlimit": 0,
+          "total_launches": 203
+        },
+        {
+          "wins": 80,
+          "resolved": 128,
+          "decisions": 100,
+          "returns": 52,
+          "moving_contacts": 42,
+          "settled_contacts": 2,
+          "forward_contacts": 16,
+          "contact_speed_sum": 188.86647033691406,
+          "next_reply_launches": 47,
+          "racket_overlimit": 0,
+          "total_launches": 207
+        },
+        {
+          "wins": 79,
+          "resolved": 128,
+          "decisions": 98,
+          "returns": 50,
+          "moving_contacts": 35,
+          "settled_contacts": 7,
+          "forward_contacts": 14,
+          "contact_speed_sum": 166.91844177246094,
+          "next_reply_launches": 45,
+          "racket_overlimit": 0,
+          "total_launches": 203
+        }
+      ],
+      "gains": [
+        4,
+        0,
+        1
+      ],
+      "losses": [
+        6,
+        0,
+        2
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "clay",
+      "prior": 1,
+      "seed": 84461,
+      "results": [
+        {
+          "wins": 75,
+          "resolved": 128,
+          "decisions": 100,
+          "returns": 70,
+          "moving_contacts": 63,
+          "settled_contacts": 2,
+          "forward_contacts": 32,
+          "contact_speed_sum": 260.7325134277344,
+          "next_reply_launches": 62,
+          "racket_overlimit": 0,
+          "total_launches": 225
+        },
+        {
+          "wins": 65,
+          "resolved": 128,
+          "decisions": 92,
+          "returns": 50,
+          "moving_contacts": 44,
+          "settled_contacts": 2,
+          "forward_contacts": 26,
+          "contact_speed_sum": 183.56845092773438,
+          "next_reply_launches": 44,
+          "racket_overlimit": 0,
+          "total_launches": 199
+        },
+        {
+          "wins": 75,
+          "resolved": 128,
+          "decisions": 100,
+          "returns": 71,
+          "moving_contacts": 64,
+          "settled_contacts": 2,
+          "forward_contacts": 32,
+          "contact_speed_sum": 264.58074951171875,
+          "next_reply_launches": 61,
+          "racket_overlimit": 0,
+          "total_launches": 224
+        },
+        {
+          "wins": 76,
+          "resolved": 128,
+          "decisions": 100,
+          "returns": 70,
+          "moving_contacts": 58,
+          "settled_contacts": 6,
+          "forward_contacts": 32,
+          "contact_speed_sum": 247.005615234375,
+          "next_reply_launches": 62,
+          "racket_overlimit": 0,
+          "total_launches": 225
+        }
+      ],
+      "gains": [
+        2,
+        1,
+        1
+      ],
+      "losses": [
+        12,
+        1,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "clay",
+      "prior": 1,
+      "seed": 84462,
+      "results": [
+        {
+          "wins": 80,
+          "resolved": 128,
+          "decisions": 107,
+          "returns": 64,
+          "moving_contacts": 59,
+          "settled_contacts": 0,
+          "forward_contacts": 33,
+          "contact_speed_sum": 221.04673767089844,
+          "next_reply_launches": 57,
+          "racket_overlimit": 0,
+          "total_launches": 220
+        },
+        {
+          "wins": 84,
+          "resolved": 128,
+          "decisions": 96,
+          "returns": 53,
+          "moving_contacts": 49,
+          "settled_contacts": 1,
+          "forward_contacts": 26,
+          "contact_speed_sum": 186.28660583496094,
+          "next_reply_launches": 48,
+          "racket_overlimit": 0,
+          "total_launches": 200
+        },
+        {
+          "wins": 80,
+          "resolved": 128,
+          "decisions": 105,
+          "returns": 62,
+          "moving_contacts": 58,
+          "settled_contacts": 0,
+          "forward_contacts": 32,
+          "contact_speed_sum": 216.04212951660156,
+          "next_reply_launches": 55,
+          "racket_overlimit": 0,
+          "total_launches": 216
+        },
+        {
+          "wins": 79,
+          "resolved": 128,
+          "decisions": 106,
+          "returns": 63,
+          "moving_contacts": 52,
+          "settled_contacts": 7,
+          "forward_contacts": 32,
+          "contact_speed_sum": 200.4605712890625,
+          "next_reply_launches": 57,
+          "racket_overlimit": 0,
+          "total_launches": 219
+        }
+      ],
+      "gains": [
+        7,
+        0,
+        0
+      ],
+      "losses": [
+        3,
+        0,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "clay",
+      "prior": 2,
+      "seed": 84471,
+      "results": [
+        {
+          "wins": 67,
+          "resolved": 128,
+          "decisions": 77,
+          "returns": 36,
+          "moving_contacts": 29,
+          "settled_contacts": 0,
+          "forward_contacts": 20,
+          "contact_speed_sum": 130.99343872070312,
+          "next_reply_launches": 30,
+          "racket_overlimit": 0,
+          "total_launches": 172
+        },
+        {
+          "wins": 62,
+          "resolved": 128,
+          "decisions": 73,
+          "returns": 25,
+          "moving_contacts": 18,
+          "settled_contacts": 0,
+          "forward_contacts": 14,
+          "contact_speed_sum": 86.82596588134766,
+          "next_reply_launches": 21,
+          "racket_overlimit": 0,
+          "total_launches": 159
+        },
+        {
+          "wins": 67,
+          "resolved": 128,
+          "decisions": 77,
+          "returns": 35,
+          "moving_contacts": 28,
+          "settled_contacts": 0,
+          "forward_contacts": 19,
+          "contact_speed_sum": 125.76628112792969,
+          "next_reply_launches": 30,
+          "racket_overlimit": 0,
+          "total_launches": 172
+        },
+        {
+          "wins": 67,
+          "resolved": 128,
+          "decisions": 76,
+          "returns": 37,
+          "moving_contacts": 26,
+          "settled_contacts": 6,
+          "forward_contacts": 21,
+          "contact_speed_sum": 119.83973693847656,
+          "next_reply_launches": 31,
+          "racket_overlimit": 0,
+          "total_launches": 172
+        }
+      ],
+      "gains": [
+        1,
+        0,
+        0
+      ],
+      "losses": [
+        6,
+        0,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "clay",
+      "prior": 2,
+      "seed": 84472,
+      "results": [
+        {
+          "wins": 64,
+          "resolved": 128,
+          "decisions": 84,
+          "returns": 35,
+          "moving_contacts": 30,
+          "settled_contacts": 0,
+          "forward_contacts": 16,
+          "contact_speed_sum": 121.24860382080078,
+          "next_reply_launches": 32,
+          "racket_overlimit": 0,
+          "total_launches": 168
+        },
+        {
+          "wins": 60,
+          "resolved": 128,
+          "decisions": 88,
+          "returns": 32,
+          "moving_contacts": 28,
+          "settled_contacts": 0,
+          "forward_contacts": 14,
+          "contact_speed_sum": 123.92250061035156,
+          "next_reply_launches": 28,
+          "racket_overlimit": 0,
+          "total_launches": 168
+        },
+        {
+          "wins": 62,
+          "resolved": 128,
+          "decisions": 86,
+          "returns": 37,
+          "moving_contacts": 32,
+          "settled_contacts": 0,
+          "forward_contacts": 17,
+          "contact_speed_sum": 130.86004638671875,
+          "next_reply_launches": 33,
+          "racket_overlimit": 0,
+          "total_launches": 171
+        },
+        {
+          "wins": 64,
+          "resolved": 128,
+          "decisions": 84,
+          "returns": 35,
+          "moving_contacts": 28,
+          "settled_contacts": 1,
+          "forward_contacts": 16,
+          "contact_speed_sum": 117.3124771118164,
+          "next_reply_launches": 32,
+          "racket_overlimit": 0,
+          "total_launches": 168
+        }
+      ],
+      "gains": [
+        1,
+        0,
+        0
+      ],
+      "losses": [
+        5,
+        2,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "grass",
+      "prior": 0,
+      "seed": 84551,
+      "results": [
+        {
+          "wins": 71,
+          "resolved": 128,
+          "decisions": 86,
+          "returns": 34,
+          "moving_contacts": 26,
+          "settled_contacts": 2,
+          "forward_contacts": 14,
+          "contact_speed_sum": 115.30059814453125,
+          "next_reply_launches": 32,
+          "racket_overlimit": 0,
+          "total_launches": 172
+        },
+        {
+          "wins": 66,
+          "resolved": 128,
+          "decisions": 82,
+          "returns": 25,
+          "moving_contacts": 19,
+          "settled_contacts": 1,
+          "forward_contacts": 11,
+          "contact_speed_sum": 80.40152740478516,
+          "next_reply_launches": 23,
+          "racket_overlimit": 0,
+          "total_launches": 159
+        },
+        {
+          "wins": 71,
+          "resolved": 128,
+          "decisions": 86,
+          "returns": 34,
+          "moving_contacts": 26,
+          "settled_contacts": 2,
+          "forward_contacts": 14,
+          "contact_speed_sum": 115.22479248046875,
+          "next_reply_launches": 32,
+          "racket_overlimit": 0,
+          "total_launches": 172
+        },
+        {
+          "wins": 70,
+          "resolved": 128,
+          "decisions": 86,
+          "returns": 34,
+          "moving_contacts": 23,
+          "settled_contacts": 5,
+          "forward_contacts": 14,
+          "contact_speed_sum": 108.99024200439453,
+          "next_reply_launches": 31,
+          "racket_overlimit": 0,
+          "total_launches": 171
+        }
+      ],
+      "gains": [
+        1,
+        0,
+        0
+      ],
+      "losses": [
+        6,
+        0,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "grass",
+      "prior": 0,
+      "seed": 84552,
+      "results": [
+        {
+          "wins": 67,
+          "resolved": 128,
+          "decisions": 75,
+          "returns": 25,
+          "moving_contacts": 19,
+          "settled_contacts": 1,
+          "forward_contacts": 8,
+          "contact_speed_sum": 80.67568969726562,
+          "next_reply_launches": 20,
+          "racket_overlimit": 0,
+          "total_launches": 165
+        },
+        {
+          "wins": 68,
+          "resolved": 128,
+          "decisions": 72,
+          "returns": 17,
+          "moving_contacts": 13,
+          "settled_contacts": 1,
+          "forward_contacts": 5,
+          "contact_speed_sum": 55.00680160522461,
+          "next_reply_launches": 14,
+          "racket_overlimit": 0,
+          "total_launches": 156
+        },
+        {
+          "wins": 67,
+          "resolved": 128,
+          "decisions": 75,
+          "returns": 25,
+          "moving_contacts": 19,
+          "settled_contacts": 1,
+          "forward_contacts": 9,
+          "contact_speed_sum": 82.67835998535156,
+          "next_reply_launches": 20,
+          "racket_overlimit": 0,
+          "total_launches": 165
+        },
+        {
+          "wins": 68,
+          "resolved": 128,
+          "decisions": 75,
+          "returns": 25,
+          "moving_contacts": 17,
+          "settled_contacts": 3,
+          "forward_contacts": 8,
+          "contact_speed_sum": 76.06729125976562,
+          "next_reply_launches": 20,
+          "racket_overlimit": 0,
+          "total_launches": 165
+        }
+      ],
+      "gains": [
+        2,
+        0,
+        1
+      ],
+      "losses": [
+        1,
+        0,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "grass",
+      "prior": 1,
+      "seed": 84561,
+      "results": [
+        {
+          "wins": 83,
+          "resolved": 128,
+          "decisions": 90,
+          "returns": 56,
+          "moving_contacts": 45,
+          "settled_contacts": 1,
+          "forward_contacts": 19,
+          "contact_speed_sum": 179.7920379638672,
+          "next_reply_launches": 46,
+          "racket_overlimit": 0,
+          "total_launches": 192
+        },
+        {
+          "wins": 82,
+          "resolved": 128,
+          "decisions": 88,
+          "returns": 49,
+          "moving_contacts": 40,
+          "settled_contacts": 1,
+          "forward_contacts": 14,
+          "contact_speed_sum": 162.6087188720703,
+          "next_reply_launches": 41,
+          "racket_overlimit": 0,
+          "total_launches": 185
+        },
+        {
+          "wins": 82,
+          "resolved": 128,
+          "decisions": 88,
+          "returns": 54,
+          "moving_contacts": 43,
+          "settled_contacts": 1,
+          "forward_contacts": 17,
+          "contact_speed_sum": 168.65396118164062,
+          "next_reply_launches": 44,
+          "racket_overlimit": 0,
+          "total_launches": 188
+        },
+        {
+          "wins": 82,
+          "resolved": 128,
+          "decisions": 89,
+          "returns": 53,
+          "moving_contacts": 37,
+          "settled_contacts": 6,
+          "forward_contacts": 17,
+          "contact_speed_sum": 157.0395965576172,
+          "next_reply_launches": 44,
+          "racket_overlimit": 0,
+          "total_launches": 189
+        }
+      ],
+      "gains": [
+        2,
+        0,
+        0
+      ],
+      "losses": [
+        3,
+        1,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "grass",
+      "prior": 1,
+      "seed": 84562,
+      "results": [
+        {
+          "wins": 79,
+          "resolved": 128,
+          "decisions": 91,
+          "returns": 46,
+          "moving_contacts": 40,
+          "settled_contacts": 0,
+          "forward_contacts": 13,
+          "contact_speed_sum": 185.23106384277344,
+          "next_reply_launches": 40,
+          "racket_overlimit": 0,
+          "total_launches": 186
+        },
+        {
+          "wins": 76,
+          "resolved": 128,
+          "decisions": 89,
+          "returns": 37,
+          "moving_contacts": 31,
+          "settled_contacts": 0,
+          "forward_contacts": 11,
+          "contact_speed_sum": 145.12777709960938,
+          "next_reply_launches": 32,
+          "racket_overlimit": 0,
+          "total_launches": 176
+        },
+        {
+          "wins": 81,
+          "resolved": 128,
+          "decisions": 92,
+          "returns": 48,
+          "moving_contacts": 42,
+          "settled_contacts": 0,
+          "forward_contacts": 14,
+          "contact_speed_sum": 194.08506774902344,
+          "next_reply_launches": 42,
+          "racket_overlimit": 0,
+          "total_launches": 189
+        },
+        {
+          "wins": 79,
+          "resolved": 128,
+          "decisions": 91,
+          "returns": 46,
+          "moving_contacts": 39,
+          "settled_contacts": 4,
+          "forward_contacts": 13,
+          "contact_speed_sum": 177.97804260253906,
+          "next_reply_launches": 40,
+          "racket_overlimit": 0,
+          "total_launches": 186
+        }
+      ],
+      "gains": [
+        1,
+        2,
+        1
+      ],
+      "losses": [
+        4,
+        0,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "grass",
+      "prior": 2,
+      "seed": 84571,
+      "results": [
+        {
+          "wins": 73,
+          "resolved": 128,
+          "decisions": 72,
+          "returns": 33,
+          "moving_contacts": 29,
+          "settled_contacts": 0,
+          "forward_contacts": 15,
+          "contact_speed_sum": 127.95894622802734,
+          "next_reply_launches": 31,
+          "racket_overlimit": 0,
+          "total_launches": 167
+        },
+        {
+          "wins": 67,
+          "resolved": 128,
+          "decisions": 70,
+          "returns": 21,
+          "moving_contacts": 18,
+          "settled_contacts": 0,
+          "forward_contacts": 10,
+          "contact_speed_sum": 77.2555160522461,
+          "next_reply_launches": 19,
+          "racket_overlimit": 0,
+          "total_launches": 153
+        },
+        {
+          "wins": 73,
+          "resolved": 128,
+          "decisions": 72,
+          "returns": 33,
+          "moving_contacts": 29,
+          "settled_contacts": 0,
+          "forward_contacts": 16,
+          "contact_speed_sum": 127.6359634399414,
+          "next_reply_launches": 31,
+          "racket_overlimit": 0,
+          "total_launches": 167
+        },
+        {
+          "wins": 73,
+          "resolved": 128,
+          "decisions": 71,
+          "returns": 33,
+          "moving_contacts": 25,
+          "settled_contacts": 2,
+          "forward_contacts": 15,
+          "contact_speed_sum": 114.75962829589844,
+          "next_reply_launches": 31,
+          "racket_overlimit": 0,
+          "total_launches": 166
+        }
+      ],
+      "gains": [
+        1,
+        0,
+        0
+      ],
+      "losses": [
+        7,
+        0,
+        0
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "surface": "grass",
+      "prior": 2,
+      "seed": 84572,
+      "results": [
+        {
+          "wins": 75,
+          "resolved": 128,
+          "decisions": 65,
+          "returns": 27,
+          "moving_contacts": 23,
+          "settled_contacts": 2,
+          "forward_contacts": 8,
+          "contact_speed_sum": 106.00048065185547,
+          "next_reply_launches": 22,
+          "racket_overlimit": 0,
+          "total_launches": 148
+        },
+        {
+          "wins": 74,
+          "resolved": 128,
+          "decisions": 64,
+          "returns": 24,
+          "moving_contacts": 21,
+          "settled_contacts": 1,
+          "forward_contacts": 7,
+          "contact_speed_sum": 95.95769500732422,
+          "next_reply_launches": 19,
+          "racket_overlimit": 0,
+          "total_launches": 144
+        },
+        {
+          "wins": 75,
+          "resolved": 128,
+          "decisions": 64,
+          "returns": 25,
+          "moving_contacts": 21,
+          "settled_contacts": 2,
+          "forward_contacts": 7,
+          "contact_speed_sum": 97.05620574951172,
+          "next_reply_launches": 20,
+          "racket_overlimit": 0,
+          "total_launches": 145
+        },
+        {
+          "wins": 74,
+          "resolved": 128,
+          "decisions": 65,
+          "returns": 27,
+          "moving_contacts": 21,
+          "settled_contacts": 4,
+          "forward_contacts": 8,
+          "contact_speed_sum": 100.01475524902344,
+          "next_reply_launches": 21,
+          "racket_overlimit": 0,
+          "total_launches": 147
+        }
+      ],
+      "gains": [
+        1,
+        1,
+        0
+      ],
+      "losses": [
+        2,
+        1,
+        1
+      ],
+      "paired_n": [
+        128,
+        128,
+        128
+      ]
+    }
+  ]
+}

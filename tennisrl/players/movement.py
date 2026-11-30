@@ -23,7 +23,7 @@ def timed_arrival_speed(distance, projected_velocity, time_to_target, accelerati
 
 
 def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params=None,
-            split_fraction=0.,split_peak=0.,traction=np.inf,run_through=False,time_to_target=-1.):
+            split_fraction=0.,split_peak=0.,traction=np.inf,run_through=False,time_to_target=-1.,brake_cap=np.inf):
     """One time step of movement toward target with bounded acceleration.
 
     Movement may continue during reaction delay by passing a distant target
@@ -56,7 +56,7 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params
     desired = xp.where(split_fraction>0.,desired+split_fraction*(unturned_desired-desired),desired)
     change = desired-velocity
     decelerating = xp.dot(velocity,change)<0
-    limit = xp.where(decelerating,b.braking,b.acceleration)
+    limit = xp.where(decelerating,xp.minimum(b.braking,brake_cap),b.acceleration)
     limit = limit+split_fraction*xp.maximum(0.,xp.minimum(split_peak,traction)-limit)
     dv = change*xp.minimum(1.,limit*dt/xp.maximum(xp.linalg.norm(change),1e-8))
     next_velocity = velocity+dv

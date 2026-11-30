@@ -87,11 +87,11 @@ def collect(key,params,bank,tactics,states,profiles,sides,opponents,world,horizo
             lp=jnp.take_along_axis(logp,intent[:,None],axis=-1)[:,0]
             order=jnp.argsort((~ok).astype(jnp.int32),stable=True)
             pack=lambda a:a[order].reshape((n//chunk,chunk)+a.shape[1:])
-            group=jax.tree.map(pack,(ok,st,k2,actions,profiles,fb,info,selected))
+            group=jax.tree.map(pack,(ok,st,k2,actions,profiles,fb,info,selected,sides))
             def fly_group(g):
-                valid,ss,kk,aa,pp,ff,ii,cc=g
+                valid,ss,kk,aa,pp,ff,ii,cc,side=g
                 def fly(_):
-                    result=jax.vmap(lambda k,s,a,p,i,c:_stage_flight(k,s,a,p,world,i,c))(kk,ss,aa,pp,ii,cc)
+                    result=jax.vmap(lambda k,s,a,p,i,c,l:_stage_flight(k,s,a,p,world._replace(footwork_side=l),i,c))(kk,ss,aa,pp,ii,cc,side)
                     return jax.tree.map(lambda a,b:jnp.where(valid.reshape((chunk,)+(1,)*(a.ndim-1)),a,b),result,(ff,ii))
                 return jax.lax.cond(jnp.any(valid),fly,lambda _:(ff,ii),None)
             result=jax.lax.map(fly_group,group)

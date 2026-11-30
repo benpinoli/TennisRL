@@ -98,3 +98,38 @@ def force_limits(body,peak,p,traction_g,xp=np,normal_excess=None):
     a=body.acceleration+p*xp.maximum(0.,allowed-body.acceleration)
     b=body.braking+p*xp.maximum(0.,allowed-body.braking)
     return a,b
+
+
+PLANT_S=.12
+PLANT_NORMAL_BW=1.5
+SETTLE_BUFFER_S=.16
+
+def extra_drive_impulse(body,peak,traction_g,motor_wait,xp=np):
+    """Integrate the old *additional* acceleration budget, not base running.
+    Fixed 32-bin midpoint quadrature over remaining first stance.
+    """
+    end=LANDING_S+STRIDE_DURATION_S
+    length=xp.maximum(0.,end-motor_wait)
+    starts=motor_wait+xp.arange(32)*length/32
+    fraction,excess=mean_drive(starts,starts+length/32,4,xp)
+    ac,_=force_limits(body,peak,fraction,traction_g,xp,excess)
+    return xp.sum(xp.maximum(0.,ac-body.acceleration))*length/32
+
+def directed_impulse(velocity,direction,budget,speed_cap,xp=np):
+    """Impulse toward target, clipped along that direction to max body speed.
+    Never remove existing momentum by clipping the vector after the event.
+    """
+    norm=xp.linalg.norm(direction)
+    u=direction/xp.maximum(norm,1e-8)
+    vv=xp.dot(velocity,velocity);along=xp.dot(velocity,u)
+    room=xp.maximum(0.,-along+xp.sqrt(xp.maximum(0.,along*along+speed_cap*speed_cap-vv)))
+    delta=xp.minimum(xp.maximum(budget,0.),room)
+    return velocity+xp.where(norm>1e-8,delta,0.)*u
+
+def braking_plant(body,peak,traction_g,xp=np):
+    cap=xp.minimum(peak,traction_g*PLANT_NORMAL_BW)
+    return xp.minimum(body.braking,cap),xp.maximum(0.,cap-body.braking)*PLANT_S
+
+def brake_impulse(velocity,budget,xp=np):
+    speed=xp.linalg.norm(velocity)
+    return velocity*xp.maximum(0.,1-budget/xp.maximum(speed,1e-8))

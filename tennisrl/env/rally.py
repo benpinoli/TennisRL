@@ -130,6 +130,8 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
     pulse_enabled=(world.split_step_mode==1)|(world.split_step_mode==2)|(world.split_step_mode==4)
     peak=split_step.shared_peak(body.mass,impairment,jnp)
     traction_g=jnp.where(pulse_enabled,world.shoe_traction*world.air.gravity,jnp.inf)
+    impulse_mode=(world.footwork_experiment==1)&((world.footwork_side<0)|(world.footwork_side==receiver))
+    impulse=split_step.extra_drive_impulse(body,peak,traction_g,motor_wait,jnp)
     origin=racket.recover(state.racket_origins[receiver],body,impairment,jnp.maximum(0.,wait-state.readiness[receiver]),jnp)
     dt=jnp.where(world.strike_mode==1,jnp.minimum(world.dt,1/120),world.dt*2)
     initial=Forecast(launch,jnp.float32(0),jnp.int32(initial_bounces),jnp.bool_(False),
@@ -148,12 +150,15 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
         drift=pos+vel*jnp.minimum(t,motor_wait)
         fraction,normal_excess=split_step.mean_drive(motor_wait,t,world.split_step_mode,jnp)
         ac,br=split_step.force_limits(body,peak,fraction,traction_g,jnp,normal_excess)
+        ac=jnp.where(impulse_mode,body.acceleration,ac);br=jnp.where(impulse_mode,body.braking,br)
         travel_body=body._replace(acceleration=ac,braking=br)
         move_time=jnp.maximum(0.,t-motor_wait)
         delta=ball[:2]-drift
         dist=jnp.linalg.norm(delta)
         direction=delta/jnp.maximum(dist,1e-6)
         projected=jnp.dot(vel,direction)
+        boosted=split_step.directed_impulse(vel,direction,impulse,body.max_speed,jnp)
+        projected=jnp.where(impulse_mode&(t>=motor_wait),jnp.dot(boosted,direction),projected)
         travel=_travel_distance(move_time,projected,travel_body)
         target=_body_target(ball[:2],drift,reach,side,world)
         kind=preferred_stroke(receiver,profile,ball,target,bounces)
@@ -180,6 +185,8 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             dist=jnp.linalg.norm(delta,axis=1)
             direction=delta/jnp.maximum(dist[:,None],1e-6)
             projected=direction@vel
+            boosted=jax.vmap(lambda d:split_step.directed_impulse(vel,d,impulse,body.max_speed,jnp))(direction)
+            projected=jnp.where(impulse_mode&(t>=motor_wait),jnp.sum(boosted*direction,axis=1),projected)
             anisotropy=jnp.sqrt(direction[:,0]**2+(body.lateral_speed_fraction*direction[:,1])**2)
             anisotropy=jnp.where(dist<1e-5,1.,anisotropy)
             available=jnp.maximum(0.,t-wait)
@@ -251,6 +258,31 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
     pulse_enabled=(world.split_step_mode==1)|(world.split_step_mode==2)|(world.split_step_mode==4)
     peak=split_step.shared_peak(rb.mass,ri,jnp)
     traction_g=jnp.where(pulse_enabled,world.shoe_traction*world.air.gravity,jnp.inf)
+    receiver_exp=(world.footwork_side<0)|(world.footwork_side==receiver)
+    hitter_exp=(world.footwork_side<0)|(world.footwork_side==hitter)
+    impulse_mode=(world.footwork_experiment==1)&receiver_exp
+    brake_r=(world.footwork_experiment==2)&receiver_exp
+    brake_h=((world.footwork_experiment==2)|(world.footwork_experiment==4))&hitter_exp
+    full_plant=(world.footwork_experiment==4)&hitter_exp
+    impulse=split_step.extra_drive_impulse(rb,peak,traction_g,motor_wait,jnp)
+    hb=effective_body(hp.body,state.fatigue[hitter],hp.fatigue,jnp)
+    hi=effective_fatigue(state.fatigue[hitter],hp.fatigue,jnp)
+    hpeak=split_step.shared_peak(hb.mass,hi,jnp)
+    rbrake,rjump=split_step.braking_plant(rb,peak,world.shoe_traction*world.air.gravity,jnp)
+    hbrake,hjump=split_step.braking_plant(hb,hpeak,world.shoe_traction*world.air.gravity,jnp)
+    planned_running=(intent>0)&((jnp.maximum(0,intent-1)%2)==1)
+    # Same planned contact target, with a conservative rest-to-rest slack
+    # test for early settling; no new score/reward or future information.
+    initial_v=state.velocities[receiver]
+    drift=state.positions[receiver]+initial_v*motor_wait
+    offset=target-drift;dist=jnp.linalg.norm(offset)
+    direction=offset/jnp.maximum(dist,1e-8)
+    projected=jnp.dot(initial_v,direction)
+    axis=rb.max_speed*jnp.sqrt(direction[0]**2+(rb.lateral_speed_fraction*direction[1])**2)
+    turn_delay=jnp.maximum(0.,jnp.linalg.norm(initial_v)-projected)/jnp.maximum(rb.braking,1e-5)
+    time_for_settle=jnp.maximum(0.,forecast.planned_time-motor_wait-split_step.SETTLE_BUFFER_S-turn_delay)
+    stop_reach=_stopping_travel(time_for_settle,projected,rb._replace(max_speed=jnp.maximum(axis,.1)))
+    early_settle=(world.footwork_experiment==3)&receiver_exp&planned_running&forecast.found&(time_for_settle>0)&(dist<=stop_reach)&(dist>=jnp.maximum(projected,0.)**2/(2*rb.braking)-.04)
     receiver_origin=racket.recover(state.racket_origins[receiver],rb,ri,jnp.maximum(0.,reaction_wait-state.readiness[receiver]),jnp)
     initial=Exchange(launch,state.positions,state.velocities,state.fatigue,state.readiness,
                      jnp.float32(0),jnp.float32(preparation_credit),jnp.int32(initial_bounces),jnp.bool_(False),jnp.int32(Reason.ACTIVE),
@@ -303,16 +335,44 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         traction=traction_g*(1+normal_excess)
         running=(intent>0)&((jnp.maximum(0,intent-1)%2)==1)&(e.time<=forecast.planned_time+.05)&(e.time>=motor_wait)&(e.readiness[receiver]<=0)
         time_to_target=jnp.where(world.run_through_mode==1,jnp.maximum(0.,forecast.planned_time-e.time),-1.)
-        running=running&((world.run_through_mode==0)|(e.time<forecast.planned_time))
-        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue,fraction,peak,traction,running,time_to_target)
+        running=running&((world.run_through_mode==0)|(e.time<forecast.planned_time))&(~early_settle)
+        plant_start=jnp.maximum(motor_wait,forecast.planned_time-split_step.PLANT_S)
+        rplant=brake_r&(~planned_running)&(e.time>=plant_start)&(e.time<plant_start+split_step.PLANT_S)
+        rstart=brake_r&(~planned_running)&(e.time<plant_start)&(t>=plant_start)
+        rdist=jnp.linalg.norm(rtarget-rpos)
+        rstart=rstart&(rdist<=jnp.linalg.norm(rvel)**2/(2*jnp.maximum(rb.braking,1e-5))+.15)
+        rvel=jnp.where(rstart,split_step.brake_impulse(rvel,rjump,jnp),rvel)
+        hplant=brake_h&(state.readiness[hitter]>0)&(e.time<split_step.PLANT_S)
+        hstart=hplant&(e.steps==0)
+        hbudget=jnp.where(full_plant,hjump+hbrake*split_step.PLANT_S,hjump)
+        hvel=jnp.where(hstart,split_step.brake_impulse(hvel,hbudget,jnp),hvel)
+        hplant_v=hvel
+        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue,jnp.where(rplant,0.,fraction),jnp.where(impulse_mode,0.,peak),traction,running,time_to_target,jnp.where(rplant,rbrake,jnp.inf))
         # Legacy controller accelerated in the old direction during reaction.
         # The margin controller truly coasts until new visual information can
         # affect motion; a recovering player brakes instead.
         coast=((world.intercept_mode!=0)&(e.time<motor_wait)&(e.readiness[receiver]<=0.))|(pulse_enabled&(e.time<split_step.LANDING_S))
         rpos=jnp.where(coast,e.positions[receiver]+e.velocities[receiver]*duration,rpos)
         rvel=jnp.where(coast,e.velocities[receiver],rvel)
+        kick=impulse_mode&(e.time<motor_wait)&(t>=motor_wait)
+        # Apply one bounded impulse at readiness crossing; do not give a
+        # second continuous split boost. Preserve position continuity.
+        kicked=split_step.directed_impulse(rvel,target-rpos,impulse,rb.max_speed,jnp)
+        rvel=jnp.where(kick,kicked,rvel)
         re=jnp.where(coast,movement_effort(rvel,jnp.zeros(2,rvel.dtype),duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue),re)
-        hpos,hvel,he=advance(hpos,hvel,htarget,duration,hp.body,e.fatigue[hitter],jnp,hp.fatigue)
+        hpos,hvel,he=advance(hpos,hvel,htarget,duration,hp.body,e.fatigue[hitter],jnp,hp.fatigue,brake_cap=jnp.where(hplant,hbrake,jnp.inf))
+        # Mode 4 accounts for the *entire* finite stance in the impulse.
+        # Coast on remaining momentum during that stance, without also using
+        # ordinary braking or accelerating into recovery.
+        hpos=jnp.where(hplant&full_plant,e.positions[hitter]+hplant_v*duration,hpos)
+        hvel=jnp.where(hplant&full_plant,hplant_v,hvel)
+        # Fold the extra impulse work into the following short stance;
+        # use the existing capped fatigue workload, not a free boost.
+        kick_work=jnp.clip(.36*(impulse/split_step.PLANT_S/jnp.maximum(rb.acceleration,.1))**2,0.,1.)
+        impulse_stance=impulse_mode&(e.time>=motor_wait)&(e.time<motor_wait+split_step.PLANT_S)
+        re=jnp.where(impulse_stance,jnp.maximum(re,kick_work),re)
+        re=jnp.where(rplant,jnp.maximum(re,jnp.clip(.36*(rjump/split_step.PLANT_S/jnp.maximum(rb.acceleration,.1))**2,0.,1.)),re)
+        he=jnp.where(hplant,jnp.maximum(he,jnp.clip((hbudget/split_step.PLANT_S/jnp.maximum(hb.acceleration,.1))**2*.36,0.,1.)),he)
         rpos,rvel=_bound(rpos,rvel,side,world)
         hpos,hvel=_bound(hpos,hvel,-side,world)
         rf=evolve(e.fatigue[receiver],re*jnp.array([1.,.15,.5,1.]),duration,rp.fatigue,jnp)
