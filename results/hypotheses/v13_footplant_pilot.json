@@ -1,0 +1,138 @@
+{
+  "scope": "Offline 1D illustrative impulse accounting, no simulator or training modifications; stance duration/normal load provisional, not fitted human kinetics.",
+  "reference_mass_kg": 78.0,
+  "base_acceleration_mps2": 8.0,
+  "base_braking_mps2": 9.5,
+  "shared_peak_mps2": 12.5,
+  "surfaces": {
+    "hard": {
+      "traction": 0.85,
+      "extra_split_dv_mps": 0.7407038310841836,
+      "velocity_at_0p173_mps": [
+        0.355445908203125,
+        1.0047038310841836
+      ],
+      "same_end_velocity_difference_mps": 4.440892098500626e-16,
+      "plant_time_s": 0.12,
+      "plant_mean_normal_bw": 1.5,
+      "plant_cap_mps2": 12.5,
+      "braking": [
+        {
+          "initial_mps": 1.5,
+          "base_stop_s": 0.15789473684210525,
+          "base_stop_m": 0.11842105263157894,
+          "plant_delta_mps": 1.5,
+          "remaining_mps": 0.0,
+          "plant_then_base_stop_s": 0.12,
+          "plant_then_base_stop_m": 0.09
+        },
+        {
+          "initial_mps": 2.0,
+          "base_stop_s": 0.21052631578947367,
+          "base_stop_m": 0.21052631578947367,
+          "plant_delta_mps": 1.5,
+          "remaining_mps": 0.5,
+          "plant_then_base_stop_s": 0.1726315789473684,
+          "plant_then_base_stop_m": 0.1631578947368421
+        },
+        {
+          "initial_mps": 6.42,
+          "base_stop_s": 0.6757894736842105,
+          "base_stop_m": 2.1692842105263157,
+          "plant_delta_mps": 1.5,
+          "remaining_mps": 4.92,
+          "plant_then_base_stop_s": 0.6378947368421053,
+          "plant_then_base_stop_m": 1.954421052631579
+        }
+      ]
+    },
+    "clay": {
+      "traction": 0.68,
+      "extra_split_dv_mps": 0.49165032116921775,
+      "velocity_at_0p173_mps": [
+        0.3455582338541666,
+        0.7556503211692178
+      ],
+      "same_end_velocity_difference_mps": -4.440892098500626e-16,
+      "plant_time_s": 0.12,
+      "plant_mean_normal_bw": 1.5,
+      "plant_cap_mps2": 10.006200000000002,
+      "braking": [
+        {
+          "initial_mps": 1.5,
+          "base_stop_s": 0.15789473684210525,
+          "base_stop_m": 0.11842105263157894,
+          "plant_delta_mps": 1.200744,
+          "remaining_mps": 0.29925599999999997,
+          "plant_then_base_stop_s": 0.15150063157894736,
+          "plant_then_base_stop_m": 0.11266873650189474
+        },
+        {
+          "initial_mps": 2.0,
+          "base_stop_s": 0.21052631578947367,
+          "base_stop_m": 0.21052631578947367,
+          "plant_delta_mps": 1.200744,
+          "remaining_mps": 0.799256,
+          "plant_then_base_stop_s": 0.20413221052631578,
+          "plant_then_base_stop_m": 0.20157694702821052
+        },
+        {
+          "initial_mps": 6.42,
+          "base_stop_s": 0.6757894736842105,
+          "base_stop_m": 2.1692842105263157,
+          "plant_delta_mps": 1.200744,
+          "remaining_mps": 5.219256,
+          "plant_then_base_stop_s": 0.6693953684210526,
+          "plant_then_base_stop_m": 2.1320728965018945
+        }
+      ]
+    },
+    "grass": {
+      "traction": 0.58,
+      "extra_split_dv_mps": 0.25413414450446414,
+      "velocity_at_0p173_mps": [
+        0.3266311078125,
+        0.5181341445044642
+      ],
+      "same_end_velocity_difference_mps": 2.220446049250313e-15,
+      "plant_time_s": 0.12,
+      "plant_mean_normal_bw": 1.5,
+      "plant_cap_mps2": 8.5347,
+      "braking": [
+        {
+          "initial_mps": 1.5,
+          "base_stop_s": 0.15789473684210525,
+          "base_stop_m": 0.11842105263157894,
+          "plant_delta_mps": 1.024164,
+          "remaining_mps": 0.4758359999999999,
+          "plant_then_base_stop_s": 0.170088,
+          "plant_then_base_stop_m": 0.13046699678399998
+        },
+        {
+          "initial_mps": 2.0,
+          "base_stop_s": 0.21052631578947367,
+          "base_stop_m": 0.21052631578947367,
+          "plant_delta_mps": 1.024164,
+          "remaining_mps": 0.9758359999999999,
+          "plant_then_base_stop_s": 0.2227195789473684,
+          "plant_then_base_stop_m": 0.22866889152084208
+        },
+        {
+          "initial_mps": 6.42,
+          "base_stop_s": 0.6757894736842105,
+          "base_stop_m": 2.1692842105263157,
+          "plant_delta_mps": 1.024164,
+          "remaining_mps": 5.395836,
+          "plant_then_base_stop_s": 0.6879827368421053,
+          "plant_then_base_stop_m": 2.241321009415579
+        }
+      ]
+    }
+  },
+  "settling_example": {
+    "distance_m": 2.0,
+    "available_s": 1.2,
+    "min_stop_travel_s": 0.9597148699373931,
+    "settle_time_s": 0.24028513006260688
+  }
+}
