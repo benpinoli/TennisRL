@@ -1,0 +1,115 @@
+{
+  "scope": "Illustrative single-arm kinematic witnesses, default profile, .65-second window, fixed racket face. No self-collision, torque, two-handed constraints, ball impact evaluation, or calibrated player validity. Solver success cannot establish stroke quality; solver failure cannot prove unreachable.",
+  "rows": [
+    {
+      "case": "center_low_compact",
+      "contact_m": [
+        0.55,
+        0.0,
+        0.65
+      ],
+      "requested_racket_velocity_mps": [
+        5.0,
+        0.0,
+        4.0
+      ],
+      "old_shell_accepts": false,
+      "passed": true,
+      "position_error_m": 2.9163882790564172e-05,
+      "face_error_deg": 0.0014604800826335486,
+      "velocity_error_mps": 1.9860273225978185e-15,
+      "time_ok": true,
+      "range_ok": true,
+      "transfer_s": 0.1865271867452001,
+      "achieved_speed_mps": 6.4031242374328485
+    },
+    {
+      "case": "center_waist_compact",
+      "contact_m": [
+        0.55,
+        0.0,
+        1.0
+      ],
+      "requested_racket_velocity_mps": [
+        5.0,
+        0.0,
+        2.0
+      ],
+      "old_shell_accepts": false,
+      "passed": true,
+      "position_error_m": 5.065926678084787e-06,
+      "face_error_deg": 0.0010591405340834286,
+      "velocity_error_mps": 1.831026719408895e-15,
+      "time_ok": true,
+      "range_ok": true,
+      "transfer_s": 0.13891201351530594,
+      "achieved_speed_mps": 5.385164807134502
+    },
+    {
+      "case": "comfortable_waist_compact",
+      "contact_m": [
+        0.55,
+        -1.1063910223874112,
+        1.0
+      ],
+      "requested_racket_velocity_mps": [
+        5.0,
+        0.0,
+        2.0
+      ],
+      "old_shell_accepts": true,
+      "passed": true,
+      "position_error_m": 5.72815872079111e-06,
+      "face_error_deg": 0.00010229975540640462,
+      "velocity_error_mps": 1.3877787807814457e-17,
+      "time_ok": true,
+      "range_ok": true,
+      "transfer_s": 0.20154926835499234,
+      "achieved_speed_mps": 5.385164807134504
+    },
+    {
+      "case": "center_waist_fast",
+      "contact_m": [
+        0.55,
+        0.0,
+        1.0
+      ],
+      "requested_racket_velocity_mps": [
+        18.0,
+        0.0,
+        8.0
+      ],
+      "old_shell_accepts": false,
+      "passed": true,
+      "position_error_m": 5.065926678084787e-06,
+      "face_error_deg": 0.0010591405340834286,
+      "velocity_error_mps": 1.0324372386913662e-11,
+      "time_ok": true,
+      "range_ok": true,
+      "transfer_s": 0.19634878693557994,
+      "achieved_speed_mps": 19.697715603588065
+    },
+    {
+      "case": "comfortable_waist_fast",
+      "contact_m": [
+        0.55,
+        -1.1063910223874112,
+        1.0
+      ],
+      "requested_racket_velocity_mps": [
+        18.0,
+        0.0,
+        8.0
+      ],
+      "old_shell_accepts": true,
+      "passed": true,
+      "position_error_m": 5.72815872079111e-06,
+      "face_error_deg": 0.00010229975540640462,
+      "velocity_error_mps": 1.790180836524724e-15,
+      "time_ok": true,
+      "range_ok": true,
+      "transfer_s": 0.22942697738304946,
+      "achieved_speed_mps": 19.69771560359221
+    }
+  ]
+}
