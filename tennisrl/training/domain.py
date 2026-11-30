@@ -19,5 +19,6 @@ def sample_world(key,base):
                             spin_decay=.03+.13*u[2],lift_limit=.30+.18*u[3])
     air=base.air._replace(density=.95+.34*u[4],wind=(4*u[5]-2,4*u[6]-2,.30*u[7]-.15))
     world=base._replace(ball=ball,air=air,surface=Surface(e,mu,retention),
-                        noise_scale=base.noise_scale*(.8+.4*u[8]))
+                        noise_scale=base.noise_scale*(.8+.4*u[8]),
+                        shoe_traction=jnp.array([.85,.68,.58])[surface])
     return world,surface

@@ -1,0 +1,83 @@
+{
+  "scope": "One curated case, same initial state, launch and random perception; artificial sensitivity settings, not calibrated split-step mechanics.",
+  "baseline_wait_s": 0.21946701407432556,
+  "baseline_acceleration_mps2": 5.880268573760986,
+  "baseline_turn_rate_radps": 6.841472625732422,
+  "results": [
+    {
+      "variant": "baseline",
+      "reaction_scale": 1.0,
+      "turn_scale": 1.0,
+      "acceleration_scale": 1.0,
+      "contact": false,
+      "reason": 4,
+      "time_s": 2.2334043979644775,
+      "forecast_found": true,
+      "planned_time_s": 1.3719240427017212,
+      "target": [
+        11.347305297851562,
+        -1.5478365421295166
+      ]
+    },
+    {
+      "variant": "earlier_motor_onset",
+      "reaction_scale": 0.564,
+      "turn_scale": 1.0,
+      "acceleration_scale": 1.0,
+      "contact": true,
+      "reason": 0,
+      "time_s": 1.4080473184585571,
+      "forecast_found": true,
+      "planned_time_s": 1.388590693473816,
+      "target": [
+        11.522340774536133,
+        -1.88422429561615
+      ]
+    },
+    {
+      "variant": "quicker_redirection",
+      "reaction_scale": 1.0,
+      "turn_scale": 2.0,
+      "acceleration_scale": 1.0,
+      "contact": false,
+      "reason": 4,
+      "time_s": 2.2334043979644775,
+      "forecast_found": true,
+      "planned_time_s": 1.3719240427017212,
+      "target": [
+        11.347305297851562,
+        -1.5478365421295166
+      ]
+    },
+    {
+      "variant": "earlier_and_quicker",
+      "reaction_scale": 0.564,
+      "turn_scale": 2.0,
+      "acceleration_scale": 1.0,
+      "contact": true,
+      "reason": 0,
+      "time_s": 1.4024916887283325,
+      "forecast_found": true,
+      "planned_time_s": 1.388590693473816,
+      "target": [
+        11.522340774536133,
+        -1.88422429561615
+      ]
+    },
+    {
+      "variant": "higher_acceleration_sensitivity",
+      "reaction_scale": 1.0,
+      "turn_scale": 1.0,
+      "acceleration_scale": 1.2,
+      "contact": true,
+      "reason": 0,
+      "time_s": 1.424714207649231,
+      "forecast_found": true,
+      "planned_time_s": 1.4052573442459106,
+      "target": [
+        11.65585708618164,
+        -1.9008458852767944
+      ]
+    }
+  ]
+}

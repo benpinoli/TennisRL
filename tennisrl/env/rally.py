@@ -6,7 +6,7 @@ import jax.numpy as jnp
 from tennisrl.physics import core,Event
 from tennisrl.players.fatigue import effective_body,effective_fatigue,evolve,stroke_load
 from tennisrl.players.movement import advance,reach_radius,can_reach,movement_effort
-from tennisrl.players import strike_zone,racket
+from tennisrl.players import strike_zone,racket,split_step
 from tennisrl.players.profiles import Stroke
 from .state import RallyState, StepInfo, Reason, World, get_profile
 from .action import execute,preferred_stroke
@@ -119,6 +119,12 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
     fatigue=state.fatigue[receiver]
     impairment=effective_fatigue(fatigue,profile.fatigue,jnp)
     body,wait,prep=_receiver_window(profile,fatigue,state.readiness[receiver],reaction_remaining)
+    reaction=body.reaction_time*(1-profile.anticipation)
+    reaction=jnp.where(reaction_remaining>=0,reaction_remaining,reaction)
+    motor_wait=split_step.motor_wait(reaction,state.readiness[receiver],world.split_step_mode,jnp)
+    pulse_enabled=(world.split_step_mode==1)|(world.split_step_mode==2)
+    peak=split_step.shared_peak(body.mass,impairment,jnp)
+    traction_g=jnp.where(pulse_enabled,world.shoe_traction*world.air.gravity,jnp.inf)
     origin=racket.recover(state.racket_origins[receiver],body,impairment,jnp.maximum(0.,wait-state.readiness[receiver]),jnp)
     dt=jnp.where(world.strike_mode==1,jnp.minimum(world.dt,1/120),world.dt*2)
     initial=Forecast(launch,jnp.float32(0),jnp.int32(initial_bounces),jnp.bool_(False),
@@ -134,12 +140,16 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
         bounces=f.bounces+bounced.astype(jnp.int32)
         ball=jax.lax.cond(bounced,lambda b:core.bounce(b,world.ball,world.surface,jnp),lambda b:b,ball)
         reach=reach_radius(ball[2],profile.body,fatigue,jnp,profile.fatigue)
-        drift=pos+vel*jnp.minimum(t,wait)
+        drift=pos+vel*jnp.minimum(t,motor_wait)
+        fraction=jnp.where(pulse_enabled,split_step.mean_pulse(motor_wait,t,jnp),0.)
+        ac,br=split_step.force_limits(body,peak,fraction,traction_g,jnp)
+        travel_body=body._replace(acceleration=ac,braking=br)
+        move_time=jnp.maximum(0.,t-motor_wait)
         delta=ball[:2]-drift
         dist=jnp.linalg.norm(delta)
         direction=delta/jnp.maximum(dist,1e-6)
         projected=jnp.dot(vel,direction)
-        travel=_travel_distance(jnp.maximum(0.,t-wait),projected,body)
+        travel=_travel_distance(move_time,projected,travel_body)
         target=_body_target(ball[:2],drift,reach,side,world)
         kind=preferred_stroke(receiver,profile,ball,target,bounces)
         preparation=jnp.maximum(prep,profile.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
@@ -168,7 +178,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             anisotropy=jnp.sqrt(direction[:,0]**2+(body.lateral_speed_fraction*direction[:,1])**2)
             anisotropy=jnp.where(dist<1e-5,1.,anisotropy)
             available=jnp.maximum(0.,t-wait)
-            travel=jax.vmap(lambda v,scale:jax.lax.cond(world.racket_mode==1,lambda _: _stopping_travel(available,v,body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(available,v,body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
+            travel=jax.vmap(lambda v,scale:jax.lax.cond(world.racket_mode==1,lambda _: _stopping_travel(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
             required=jnp.maximum(prep,profile.strokes.preparation[kinds]*(1+.3*impairment[1]+.3*impairment[2]))
             local=jax.vmap(lambda p:racket.local_contact(p,ball[:3],receiver,jnp))(bounded)
             compact=jax.vmap(lambda c,k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp,profile.handedness))(local,kinds)
@@ -224,6 +234,12 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
     recovery_target,_=_bound(recovery_target,jnp.zeros(2,launch.dtype),-side,world)
     rb,reaction_wait,base_prep=_receiver_window(rp,state.fatigue[receiver],state.readiness[receiver],reaction_remaining)
     ri=effective_fatigue(state.fatigue[receiver],rp.fatigue,jnp)
+    reaction=rb.reaction_time*(1-rp.anticipation)
+    reaction=jnp.where(reaction_remaining>=0,reaction_remaining,reaction)
+    motor_wait=split_step.motor_wait(reaction,state.readiness[receiver],world.split_step_mode,jnp)
+    pulse_enabled=(world.split_step_mode==1)|(world.split_step_mode==2)
+    peak=split_step.shared_peak(rb.mass,ri,jnp)
+    traction_g=jnp.where(pulse_enabled,world.shoe_traction*world.air.gravity,jnp.inf)
     receiver_origin=racket.recover(state.racket_origins[receiver],rb,ri,jnp.maximum(0.,reaction_wait-state.readiness[receiver]),jnp)
     initial=Exchange(launch,state.positions,state.velocities,state.fatigue,state.readiness,
                      jnp.float32(0),jnp.float32(preparation_credit),jnp.int32(initial_bounces),jnp.bool_(False),jnp.int32(Reason.ACTIVE),
@@ -269,14 +285,16 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
             return jnp.where(remaining<-.045,follow,nominal)
         rtarget=jax.lax.cond(world.strike_mode==1,narrow_target,lambda _:rtarget,operand=None)
         rtarget,_=_bound(rtarget,jnp.zeros(2,ball.dtype),side,world)
-        rtarget=jnp.where(e.time<reaction_wait,rpos+rvel*5.,rtarget)
+        rtarget=jnp.where(e.time<motor_wait,rpos+rvel*5.,rtarget)
         rtarget=jnp.where(e.readiness[receiver]>0,rpos,rtarget)
         htarget=jnp.where(e.readiness[hitter]>0,hpos,recovery_target)
-        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue)
+        fraction=jnp.where(pulse_enabled,split_step.mean_pulse(e.time,t,jnp),0.)
+        traction=traction_g*(1+split_step.EXCESS_NORMAL_PEAK*fraction)
+        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue,fraction,peak,traction)
         # Legacy controller accelerated in the old direction during reaction.
         # The margin controller truly coasts until new visual information can
         # affect motion; a recovering player brakes instead.
-        coast=(world.intercept_mode!=0)&(e.time<reaction_wait)&(e.readiness[receiver]<=0.)
+        coast=((world.intercept_mode!=0)&(e.time<motor_wait)&(e.readiness[receiver]<=0.))|(pulse_enabled&(e.time<split_step.LANDING_S))
         rpos=jnp.where(coast,e.positions[receiver]+e.velocities[receiver]*duration,rpos)
         rvel=jnp.where(coast,e.velocities[receiver],rvel)
         re=jnp.where(coast,movement_effort(rvel,jnp.zeros(2,rvel.dtype),duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue),re)

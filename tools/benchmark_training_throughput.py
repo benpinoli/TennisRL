@@ -46,7 +46,7 @@ def main():
                   intercept_mode={"earliest": 0, "margin": 1, "flexibility": 2}[cfg["controller"]],
                   strike_mode=int(cfg["strike_mode"] == "narrow"),
                   racket_mode=int(cfg["racket_mode"] == "physical"),
-                  lateral_noise_model=int(cfg.get("geometry_version",7)>=8))
+                  lateral_noise_model=int(cfg.get("geometry_version",7)>=8),split_step_mode=cfg.get("split_step_mode",0))
     _, profiles = sample_population(cfg["seed"] + 1000, cfg["population"],
                                     fatigue_response_spread=cfg["fatigue_response_spread"])
     population = stack_profiles(*profiles)

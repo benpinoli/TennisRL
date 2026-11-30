@@ -42,6 +42,8 @@ class World(NamedTuple):
     strike_mode: int=1  # 1 narrow two-shell model; 0 historical circle audit
     racket_mode: int=1  # 1 bounded racket motion + passive impact; 0 legacy audit
     lateral_noise_model: int=1  # 0 V7 shared multiplier; 1 V8 axis-specific lateral noise
+    split_step_mode: int=0  # 0 V8; 1 joint prototype; 2 pulse only; 3 onset only
+    shoe_traction: float=.85  # distinct from ball/court friction, provisional
 
 
 class RallyState(NamedTuple):

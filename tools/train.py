@@ -107,6 +107,7 @@ def main():
     parser.add_argument("--policy-model",choices=["neural","multinomial"],default="neural")
     parser.add_argument("--strike-mode",choices=["narrow","circle"],default="narrow")
     parser.add_argument("--racket-mode",choices=["physical","legacy"],default="physical")
+    parser.add_argument("--split-step-mode",type=int,choices=[0,1,2,3],default=1,help="0 V8 control, 1 shared split-step + earlier motor onset, 2 pulse only, 3 onset only")
     parser.add_argument("--population",type=int,default=88)
     parser.add_argument("--history-size",type=int,default=8)
     parser.add_argument("--history-interval",type=int,default=10)
@@ -145,7 +146,7 @@ def main():
     # draws distinct random pairing, state, fatigue, side and opponent.
     _,profiles=sample_population(args.seed+1000,args.population,fatigue_response_spread=args.fatigue_response_spread)
     population=stack_profiles(*profiles)
-    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode={"earliest":0,"margin":1,"flexibility":2}[args.controller],strike_mode=int(args.strike_mode=="narrow"),racket_mode=int(args.racket_mode=="physical"))
+    world=World(dt=args.dt,max_shots=args.horizon,noise_scale=args.noise,intercept_mode={"earliest":0,"margin":1,"flexibility":2}[args.controller],strike_mode=int(args.strike_mode=="narrow"),racket_mode=int(args.racket_mode=="physical"),split_step_mode=args.split_step_mode)
     cfg=ppo.PPOConfig(learning_rate=args.learning_rate,entropy_weight=args.entropy)
     template=jnp.zeros(args.batch,jnp.int32)
     key=jax.random.key(args.seed)
@@ -175,7 +176,7 @@ def main():
     cumulative_points=0
     config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()}
     config["obs_dim"]=obs_dim
-    config["geometry_version"]=8
+    config["geometry_version"]=9
     config["lateral_noise_model"]=1
     config["frozen_fingerprints"]=fingerprints
     config["base_mixture"]=dict(zip(opponent_names,np.asarray(base_prob).tolist()))
@@ -183,7 +184,7 @@ def main():
     if args.resume:
         params,optimizer,bank,key,meta=checkpoint.load(args.resume)
         old=meta["config"]
-        if old.get("geometry_version")!=8 or old.get("lateral_noise_model")!=1:
+        if old.get("geometry_version")!=9 or old.get("lateral_noise_model")!=1 or old.get("split_step_mode")!=args.split_step_mode:
             parser.error("Old checkpoint used different physical dynamics; use old Git revision or --initialize-from for transfer, not exact resume")
         for name in ("seed","hidden","population","history_size","history_interval","self_play_start",
                      "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread","policy_model","strike_mode","racket_mode"):

@@ -3,11 +3,12 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 import numpy as np
-from tennisrl.env.rally import step,prepare_attempt,simulate_exchange
-from tennisrl.env.state import World,Reason,validate_state,observe
+from tennisrl.env.rally import step,prepare_attempt,simulate_exchange,forecast_intercept,_receiver_window
+from tennisrl.env.state import World,Reason,validate_state,observe,get_profile
 from tennisrl.policies import grid,network,scripted,context
 from tennisrl.players.profiles import Stroke
-from tennisrl.players import strike_zone
+from tennisrl.players import strike_zone,racket
+from tennisrl.players.fatigue import effective_fatigue,effective_body
 from tennisrl.physics import core
 from .policies import choose
 
@@ -18,6 +19,49 @@ def record_exchange(key,state,action,profiles,world=World()):
     return simulate_exchange(execution.launch,prepared,state.hitter,profiles,
                              action.recovery*(1-2*state.hitter),world,flight_key,
                              record=True)
+
+
+@jax.jit
+def record_exchange_diagnostic(key,state,action,profiles,world=World()):
+    """Read-only receiver audit from the recorded actual integration steps."""
+    prepared,execution,_,flight_key=prepare_attempt(key,state,action,profiles,world)
+    receiver=1-state.hitter
+    rp=get_profile(profiles,receiver)
+    result,trace=simulate_exchange(execution.launch,prepared,state.hitter,profiles,
+                         action.recovery*(1-2*state.hitter),world,flight_key,record=True)
+    forecast=forecast_intercept(execution.launch,prepared,receiver,rp,world)
+    rb,wait,_=_receiver_window(rp,prepared.fatigue[receiver],prepared.readiness[receiver])
+    imp=effective_fatigue(prepared.fatigue[receiver],rp.fatigue,jnp)
+    origin=racket.recover(prepared.racket_origins[receiver],rb,imp,
+                          jnp.maximum(0.,wait-prepared.readiness[receiver]),jnp)
+    def audit(e):
+        ball=e.ball;position=e.positions[receiver];fat=e.fatigue[receiver]
+        offsets,width,depth,height_ok,kinds=strike_zone.options(ball[2],rp.body,fat,
+            rp.handedness,receiver,e.bounces,jnp,rp.fatigue,world.ball.radius)
+        delta=ball[:2]-position;err=delta-offsets
+        base=jnp.tile(offsets[:2,1],4)
+        compact=jnp.array([False,False,True,True,True,True,False,False])
+        lo=jnp.minimum(base,offsets[:,1])-width/2;hi=jnp.maximum(base,offsets[:,1])+width/2
+        lateral_gap=jnp.where(compact,jnp.maximum(jnp.maximum(lo-delta[1],delta[1]-hi),0.),
+                              jnp.maximum(jnp.abs(err[:,1])-width/2,0.))
+        gap=jnp.hypot(jnp.maximum(jnp.abs(err[:,0])-depth/2,0.),lateral_gap)
+        gap=jnp.where(height_ok,gap,jnp.inf)
+        matched,_=strike_zone.matching_options(position,ball[:3],rp.body,fat,rp.handedness,
+                                               receiver,e.bounces,jnp,rp.fatigue,world.ball.radius)
+        local=racket.local_contact(position,ball[:3],receiver,jnp)
+        impairment=effective_fatigue(fat,rp.fatigue,jnp)
+        times=jax.vmap(lambda k:racket.stroke_ready_time(origin,local,rp.body,impairment,rp.strokes,k,jnp,rp.handedness))(kinds)
+        margins=jnp.maximum(0.,e.time-wait)-times
+        ready=matched&(margins>=-1e-6)
+        best=jnp.argmax(jnp.where(matched,margins,-jnp.inf))
+        nearest=jnp.where(jnp.any(matched),best,jnp.argmin(gap))
+        timing=(~forecast.found)|(e.time>=forecast.planned_time-.05)|jnp.any(ready&(kinds==int(Stroke.VOLLEY)))
+        on_side=ball[0]*(2*receiver-1)>0
+        active=(e.reason==int(Reason.ACTIVE))&on_side
+        return (jnp.min(gap),margins[nearest],kinds[nearest],jnp.any(matched),
+                jnp.any(ready),timing,active,e.readiness[receiver],jnp.maximum(0.,e.time-wait))
+    diagnostics=jax.vmap(audit)(trace)
+    return result,trace,forecast,wait,diagnostics
 
 
 choose_jit=jax.jit(choose)
@@ -31,7 +75,7 @@ def _frame(ball,positions,velocities,fatigue,time,shot,hitter,bounces,event=""):
                 bounces=int(bounces),event=event)
 
 
-def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_stride=None):
+def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_stride=None,defense_diagnostics=False):
     """One fully simulated point with actual physics samples and action metadata.
 
     The same splitting convention as evaluation.policies.point is used.
@@ -87,8 +131,10 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
             frames.append(_frame(state.ball,state.positions,state.velocities,next_state.fatigue,
                                  start,n,hitter,state.incoming_bounces,row["reason"]))
         else:
-            result,trace=record_exchange(k2,state,action,profiles,world)
-            result,trace=jax.device_get((result,trace))
+            if defense_diagnostics:
+                result,trace,forecast,wait,diagnostics=jax.device_get(record_exchange_diagnostic(k2,state,action,profiles,world))
+            else:
+                result,trace=jax.device_get(record_exchange(k2,state,action,profiles,world))
             # Compare recorded final state's physical fields with original transition.
             for name in ("ball","positions","velocities","fatigue","readiness"):
                 np.testing.assert_allclose(getattr(result,name),np.asarray(getattr(next_state,name)),
@@ -99,6 +145,21 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
             if count!=int(info.physics_steps):
                 raise RuntimeError("Replay integration-step count differs")
             indices=set(range(0,count+1,frame_stride));indices.add(count)
+            if defense_diagnostics:
+                gaps,margins,kinds_d,matched,ready,timing,active,readiness,available=diagnostics
+                mask=np.asarray(active[:count+1])&np.isfinite(gaps[:count+1])
+                nearest=int(np.argmin(np.where(mask,gaps[:count+1],np.inf))) if mask.any() else None
+                if nearest is not None:indices.add(nearest)
+                bad_timing=bool(np.any(active[:count+1]&ready[:count+1]&~timing[:count+1]))
+                row["defense"]={"receiver":1-hitter,"forecast_found":bool(forecast.found),
+                    "forecast_target":np.asarray(forecast.target).tolist(),"planned_time_s":float(forecast.planned_time),
+                    "reaction_wait_s":float(wait),"min_shell_gap_m":float(gaps[nearest]) if nearest is not None else None,
+                    "closest_time_s":float(trace.time[nearest]) if nearest is not None else None,
+                    "ever_matched":bool(np.any(active[:count+1]&matched[:count+1])),
+                    "ever_prepared":bool(np.any(active[:count+1]&ready[:count+1])),
+                    "prepared_but_timing_blocked":bad_timing,
+                    "max_receiver_speed_mph":float(np.max(np.linalg.norm(trace.velocities[:count+1,1-hitter],axis=-1))*2.23694),
+                    "receiver_initial_position":np.asarray(trace.positions[0,1-hitter]).tolist()}
             # Always retain exact bounce samples, and the preceding sample.
             for i in range(1,count+1):
                 if trace.bounces[i]!=trace.bounces[i-1]:
@@ -116,6 +177,13 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                     frame['bounce_audit']={'pre_horizontal_mps':float(np.linalg.norm(before[3:5])),'post_horizontal_mps':float(np.linalg.norm(after[3:5])),
                         'pre_topspin_rpm':float(core.topspin_rpm(before,world.air,np)),'post_topspin_rpm':float(core.topspin_rpm(after,world.air,np)),
                         'pre_energy_j':float(core.kinetic_energy(before,world.ball,np)),'post_energy_j':float(core.kinetic_energy(after,world.ball,np))}
+                if defense_diagnostics:
+                    gap=float(gaps[i]);is_active=bool(active[i])
+                    frame["defense"]={"active":is_active,"shell_gap_m":gap if is_active and np.isfinite(gap) else None,
+                        "prep_margin_s":float(margins[i]) if is_active and np.isfinite(gap) else None,
+                        "nearest_stroke":Stroke(int(kinds_d[i])).name.title(),
+                        "matched":bool(matched[i]),"prepared":bool(ready[i]),"timing_allowed":bool(timing[i]),
+                        "recovery_remaining_s":float(readiness[i]),"available_prep_s":float(available[i])}
                 frames.append(frame)
         state=next_state
     # Enrich sampled frames with exact height-dependent shells and force

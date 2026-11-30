@@ -3,7 +3,8 @@ import numpy as np
 from .fatigue import effective_body
 
 
-def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params=None):
+def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params=None,
+            split_fraction=0.,split_peak=0.,traction=np.inf):
     """One time step of movement toward target with bounded acceleration.
 
     Movement may continue during reaction delay by passing a distant target
@@ -18,6 +19,7 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params
     speed = xp.linalg.norm(velocity)
     axis_limit = b.max_speed*xp.sqrt(direction[0]**2 + (b.lateral_speed_fraction*direction[1])**2)
     desired_speed = xp.minimum(axis_limit,xp.sqrt(2*b.braking*distance))
+    unturned_desired=direction*desired_speed
     heading = xp.arctan2(velocity[1],velocity[0])
     target_heading = xp.arctan2(direction[1],direction[0])
     delta = xp.arctan2(xp.sin(target_heading-heading),xp.cos(target_heading-heading))
@@ -27,9 +29,13 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params
     # Brake when target lies behind current momentum.
     desired_speed = xp.where(speed>.15,desired_speed*xp.maximum(.15,xp.cos(delta)),desired_speed)
     desired = desired_direction*desired_speed
+    # A planted foot can apply force in any direction; actual velocity still
+    # changes only by the bounded force over dt. Never rotate momentum instantly.
+    desired = xp.where(split_fraction>0.,desired+split_fraction*(unturned_desired-desired),desired)
     change = desired-velocity
     decelerating = xp.dot(velocity,change)<0
     limit = xp.where(decelerating,b.braking,b.acceleration)
+    limit = limit+split_fraction*xp.maximum(0.,xp.minimum(split_peak,traction)-limit)
     dv = change*xp.minimum(1.,limit*dt/xp.maximum(xp.linalg.norm(change),1e-8))
     next_velocity = velocity+dv
     next_position = position+(velocity+next_velocity)*(.5*dt)

@@ -1,0 +1,895 @@
+{
+  "checkpoint_points": 355200,
+  "seed": 12023,
+  "noise": 1.0,
+  "lateral_noise_model": 1,
+  "opponent": "self",
+  "scope": "Unselected matched native-world self-play, three 128-point priors; first-contact events are not real ATP data.",
+  "results": {
+    "standard": {
+      "points": 128,
+      "point_win_rate": 0.5234375,
+      "unresolved": 0.0,
+      "attempt_distribution": {
+        "count": 128,
+        "mean": 1.46875,
+        "median": 1.0,
+        "p90": 2.0,
+        "p99": 5.0,
+        "max": 9.0
+      },
+      "return_fraction": 0.34285714285714286,
+      "shot_speed_mph": {
+        "count": 175,
+        "mean": 49.76161448478699,
+        "median": 50.97208023071289,
+        "p90": 61.70329360961914,
+        "p99": 79.41712341308592,
+        "max": 93.4356689453125
+      },
+      "signed_topspin_rpm": {
+        "count": 175,
+        "mean": 1175.326206017903,
+        "median": 1360.0296630859375,
+        "p90": 2391.096337890625,
+        "p99": 3095.938823242187,
+        "max": 3184.8447265625
+      },
+      "positive_topspin_rpm": {
+        "count": 148,
+        "mean": 1464.9173632908512,
+        "median": 1495.7080078125,
+        "p90": 2435.6875000000005,
+        "p99": 3109.716799316406,
+        "max": 3184.8447265625
+      },
+      "unreturned_shot_speed_mph": {
+        "count": 100,
+        "mean": 51.59447071075439,
+        "median": 52.87796974182129,
+        "p90": 63.77001380920411,
+        "p99": 78.87349090576173,
+        "max": 81.02627563476562
+      },
+      "shots_80mph": 2,
+      "shots_85mph": 1,
+      "unreturned_80mph": 1,
+      "unreturned_85mph": 0,
+      "racket_limited_fraction": 0.26063829787234044,
+      "racket_infeasible_fraction": 0.015957446808510637,
+      "racket_overlimit_count": 0,
+      "terminal_reasons": {
+        "ACTIVE": 0,
+        "MISSED_CONTACT": 13,
+        "NET": 5,
+        "OUT": 10,
+        "DOUBLE_BOUNCE": 100,
+        "FLIGHT_TIMEOUT": 0,
+        "SHOT_LIMIT": 0,
+        "INVALID_CONTACT": 0
+      },
+      "stroke_speed_mph": {
+        "FOREHAND": {
+          "count": 75,
+          "mean": 56.114309285481774,
+          "median": 55.45542526245117,
+          "p90": 67.09034729003906,
+          "p99": 84.25271789550787,
+          "max": 93.4356689453125
+        },
+        "BACKHAND": {
+          "count": 48,
+          "mean": 50.468154256542526,
+          "median": 51.166893005371094,
+          "p90": 60.59393577575683,
+          "p99": 66.18987686157227,
+          "max": 66.57111358642578
+        },
+        "SLICE": {
+          "count": 24,
+          "mean": 40.454640785853066,
+          "median": 39.77669334411621,
+          "p90": 54.48480987548828,
+          "p99": 61.83380672454834,
+          "max": 63.7165412902832
+        },
+        "DROP": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "LOB": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "VOLLEY": {
+          "count": 26,
+          "mean": 37.27400757716252,
+          "median": 38.074689865112305,
+          "p90": 46.696428298950195,
+          "p99": 57.38357067108154,
+          "max": 59.08415985107422
+        },
+        "HALF_VOLLEY": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "OVERHEAD": {
+          "count": 2,
+          "mean": 68.6011791229248,
+          "median": 68.6011791229248,
+          "p90": 76.80163230895997,
+          "p99": 78.64673427581788,
+          "max": 78.85174560546875
+        },
+        "DEFENSIVE_FLICK": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "RUNAROUND": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        }
+      },
+      "stroke_topspin_rpm": {
+        "FOREHAND": {
+          "count": 75,
+          "mean": 1914.9933142089844,
+          "median": 1877.956787109375,
+          "p90": 2708.6974609375,
+          "p99": 3146.9981347656253,
+          "max": 3184.8447265625
+        },
+        "BACKHAND": {
+          "count": 48,
+          "mean": 1280.0636833906174,
+          "median": 1432.8396606445312,
+          "p90": 2096.52509765625,
+          "p99": 2381.553120117188,
+          "max": 2521.64501953125
+        },
+        "SLICE": {
+          "count": 24,
+          "mean": -285.3184284667174,
+          "median": -62.82943916320801,
+          "p90": 43.74678192138672,
+          "p99": 132.2378721618652,
+          "max": 152.8038330078125
+        },
+        "DROP": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "LOB": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "VOLLEY": {
+          "count": 26,
+          "mean": 313.0507072302011,
+          "median": 291.82887268066406,
+          "p90": 845.4688720703125,
+          "p99": 1152.4358215332031,
+          "max": 1211.5009765625
+        },
+        "HALF_VOLLEY": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "OVERHEAD": {
+          "count": 2,
+          "mean": -338.57271003723145,
+          "median": -338.57271003723145,
+          "p90": -105.26842689514159,
+          "p99": -52.77496318817139,
+          "max": -46.94235610961914
+        },
+        "DEFENSIVE_FLICK": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "RUNAROUND": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        }
+      },
+      "contact_height_speed_mph": {
+        "low": {
+          "count": 17,
+          "mean": 37.02000333281124,
+          "median": 37.21117401123047,
+          "p90": 51.22351760864258,
+          "p99": 58.70463348388672,
+          "max": 59.99498748779297
+        },
+        "waist": {
+          "count": 114,
+          "mean": 50.76623126916718,
+          "median": 51.09594535827637,
+          "p90": 62.49875106811524,
+          "p99": 75.0730487060547,
+          "max": 93.4356689453125
+        },
+        "high": {
+          "count": 42,
+          "mean": 51.29499417259579,
+          "median": 52.46904754638672,
+          "p90": 60.53338088989258,
+          "p99": 75.31633621215815,
+          "max": 81.02627563476562
+        },
+        "overhead": {
+          "count": 2,
+          "mean": 68.6011791229248,
+          "median": 68.6011791229248,
+          "p90": 76.80163230895997,
+          "p99": 78.64673427581788,
+          "max": 78.85174560546875
+        }
+      },
+      "preparation_speed_mph": {
+        "compact": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "partial": {
+          "count": 11,
+          "mean": 40.34458437832919,
+          "median": 39.383087158203125,
+          "p90": 55.13857650756836,
+          "p99": 55.4915225982666,
+          "max": 55.530738830566406
+        },
+        "full": {
+          "count": 164,
+          "mean": 50.393244552903056,
+          "median": 51.3601131439209,
+          "p90": 62.49875106811525,
+          "p99": 79.6563217163086,
+          "max": 93.4356689453125
+        }
+      },
+      "apex_speed_mph": {
+        "count": 33,
+        "mean": 53.615670984441586,
+        "median": 53.23387908935547,
+        "p90": 65.5917251586914,
+        "p99": 68.18139923095703,
+        "max": 68.70136260986328
+      }
+    },
+    "mixed": {
+      "points": 128,
+      "point_win_rate": 0.484375,
+      "unresolved": 0.0,
+      "attempt_distribution": {
+        "count": 128,
+        "mean": 1.453125,
+        "median": 1.0,
+        "p90": 2.0,
+        "p99": 4.730000000000004,
+        "max": 5.0
+      },
+      "return_fraction": 0.3558282208588957,
+      "shot_speed_mph": {
+        "count": 163,
+        "mean": 51.03752528816644,
+        "median": 51.989566802978516,
+        "p90": 65.26455230712891,
+        "p99": 84.20938858032224,
+        "max": 89.56188201904297
+      },
+      "signed_topspin_rpm": {
+        "count": 163,
+        "mean": 1109.4984093078076,
+        "median": 1330.2344970703125,
+        "p90": 2325.7177734375,
+        "p99": 3048.3572998046866,
+        "max": 3165.09033203125
+      },
+      "positive_topspin_rpm": {
+        "count": 133,
+        "mean": 1468.4018967940394,
+        "median": 1492.8658447265625,
+        "p90": 2424.50087890625,
+        "p99": 3094.472412109376,
+        "max": 3165.09033203125
+      },
+      "unreturned_shot_speed_mph": {
+        "count": 95,
+        "mean": 54.222517113936576,
+        "median": 55.405494689941406,
+        "p90": 68.78516845703125,
+        "p99": 82.97002014160158,
+        "max": 89.56188201904297
+      },
+      "shots_80mph": 3,
+      "shots_85mph": 2,
+      "unreturned_80mph": 2,
+      "unreturned_85mph": 1,
+      "racket_limited_fraction": 0.1827956989247312,
+      "racket_infeasible_fraction": 0.07526881720430108,
+      "racket_overlimit_count": 0,
+      "terminal_reasons": {
+        "ACTIVE": 0,
+        "MISSED_CONTACT": 23,
+        "NET": 3,
+        "OUT": 7,
+        "DOUBLE_BOUNCE": 95,
+        "FLIGHT_TIMEOUT": 0,
+        "SHOT_LIMIT": 0,
+        "INVALID_CONTACT": 0
+      },
+      "stroke_speed_mph": {
+        "FOREHAND": {
+          "count": 72,
+          "mean": 56.98166672388712,
+          "median": 56.64195251464844,
+          "p90": 69.84928817749024,
+          "p99": 87.68473609924318,
+          "max": 89.56188201904297
+        },
+        "BACKHAND": {
+          "count": 48,
+          "mean": 53.43252523740133,
+          "median": 53.87467384338379,
+          "p90": 64.68207321166992,
+          "p99": 70.27053230285645,
+          "max": 71.57776641845703
+        },
+        "SLICE": {
+          "count": 32,
+          "mean": 38.87221524119377,
+          "median": 39.88034629821777,
+          "p90": 46.226572418212896,
+          "p99": 60.74758819580079,
+          "max": 63.12370300292969
+        },
+        "DROP": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "LOB": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "VOLLEY": {
+          "count": 10,
+          "mean": 35.30317573547363,
+          "median": 39.60171890258789,
+          "p90": 44.448324584960936,
+          "p99": 53.25407737731934,
+          "max": 54.23249435424805
+        },
+        "HALF_VOLLEY": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "OVERHEAD": {
+          "count": 1,
+          "mean": 54.73276138305664,
+          "median": 54.73276138305664,
+          "p90": 54.73276138305664,
+          "p99": 54.73276138305664,
+          "max": 54.73276138305664
+        },
+        "DEFENSIVE_FLICK": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "RUNAROUND": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        }
+      },
+      "stroke_topspin_rpm": {
+        "FOREHAND": {
+          "count": 72,
+          "mean": 1813.3703807195027,
+          "median": 1778.2872314453125,
+          "p90": 2637.0122802734377,
+          "p99": 3149.8761206054687,
+          "max": 3165.09033203125
+        },
+        "BACKHAND": {
+          "count": 48,
+          "mean": 1296.302640358607,
+          "median": 1392.3080444335938,
+          "p90": 1983.1798095703134,
+          "p99": 2252.3986547851564,
+          "max": 2253.249267578125
+        },
+        "SLICE": {
+          "count": 32,
+          "mean": -288.70150431245565,
+          "median": -40.54033088684082,
+          "p90": 90.2288368225098,
+          "p99": 274.7770881652833,
+          "max": 303.40594482421875
+        },
+        "DROP": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "LOB": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "VOLLEY": {
+          "count": 10,
+          "mean": -283.63447561264036,
+          "median": -266.38965606689453,
+          "p90": 274.8178527832031,
+          "p99": 373.1730816650391,
+          "max": 384.1014404296875
+        },
+        "HALF_VOLLEY": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "OVERHEAD": {
+          "count": 1,
+          "mean": 137.83946228027344,
+          "median": 137.83946228027344,
+          "p90": 137.83946228027344,
+          "p99": 137.83946228027344,
+          "max": 137.83946228027344
+        },
+        "DEFENSIVE_FLICK": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "RUNAROUND": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        }
+      },
+      "contact_height_speed_mph": {
+        "low": {
+          "count": 23,
+          "mean": 42.13370144885519,
+          "median": 40.07598876953125,
+          "p90": 64.46327667236328,
+          "p99": 66.47046676635742,
+          "max": 66.49339294433594
+        },
+        "waist": {
+          "count": 86,
+          "mean": 53.698197409164074,
+          "median": 53.45292663574219,
+          "p90": 67.0728988647461,
+          "p99": 87.31459465026857,
+          "max": 89.56188201904297
+        },
+        "high": {
+          "count": 36,
+          "mean": 55.982518408033584,
+          "median": 56.95232963562012,
+          "p90": 65.71793746948242,
+          "p99": 80.56712417602539,
+          "max": 82.54926300048828
+        },
+        "overhead": {
+          "count": 18,
+          "mean": 39.81254715389676,
+          "median": 40.098873138427734,
+          "p90": 54.382574462890624,
+          "p99": 57.3293134689331,
+          "max": 57.86113739013672
+        }
+      },
+      "preparation_speed_mph": {
+        "compact": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "partial": {
+          "count": 7,
+          "mean": 45.90583610534668,
+          "median": 42.314186096191406,
+          "p90": 58.04278411865235,
+          "p99": 61.531140365600585,
+          "max": 61.91873550415039
+        },
+        "full": {
+          "count": 156,
+          "mean": 51.26779339252374,
+          "median": 52.01158332824707,
+          "p90": 65.40702819824219,
+          "p99": 84.51520118713374,
+          "max": 89.56188201904297
+        }
+      },
+      "apex_speed_mph": {
+        "count": 25,
+        "mean": 51.93773071289063,
+        "median": 52.03955078125,
+        "p90": 64.70883636474609,
+        "p99": 66.3612139892578,
+        "max": 66.67185974121094
+      }
+    },
+    "stress": {
+      "points": 128,
+      "point_win_rate": 0.5078125,
+      "unresolved": 0.0,
+      "attempt_distribution": {
+        "count": 128,
+        "mean": 1.5234375,
+        "median": 1.0,
+        "p90": 3.0,
+        "p99": 4.730000000000004,
+        "max": 5.0
+      },
+      "return_fraction": 0.37640449438202245,
+      "shot_speed_mph": {
+        "count": 178,
+        "mean": 46.06809301858538,
+        "median": 43.597293853759766,
+        "p90": 62.79569053649903,
+        "p99": 84.28316490173336,
+        "max": 89.56188201904297
+      },
+      "signed_topspin_rpm": {
+        "count": 178,
+        "mean": 817.802175356431,
+        "median": 722.2997436523438,
+        "p90": 2112.3413330078133,
+        "p99": 2840.8639428710917,
+        "max": 3148.77099609375
+      },
+      "positive_topspin_rpm": {
+        "count": 138,
+        "mean": 1188.8579468459322,
+        "median": 1261.897705078125,
+        "p90": 2325.480224609375,
+        "p99": 2929.865603027343,
+        "max": 3148.77099609375
+      },
+      "unreturned_shot_speed_mph": {
+        "count": 97,
+        "mean": 49.08001509400987,
+        "median": 48.11416244506836,
+        "p90": 65.74420471191407,
+        "p99": 83.73876190185543,
+        "max": 89.56188201904297
+      },
+      "shots_80mph": 3,
+      "shots_85mph": 2,
+      "unreturned_80mph": 2,
+      "unreturned_85mph": 1,
+      "racket_limited_fraction": 0.2923076923076923,
+      "racket_infeasible_fraction": 0.046153846153846156,
+      "racket_overlimit_count": 0,
+      "terminal_reasons": {
+        "ACTIVE": 0,
+        "MISSED_CONTACT": 17,
+        "NET": 5,
+        "OUT": 9,
+        "DOUBLE_BOUNCE": 97,
+        "FLIGHT_TIMEOUT": 0,
+        "SHOT_LIMIT": 0,
+        "INVALID_CONTACT": 0
+      },
+      "stroke_speed_mph": {
+        "FOREHAND": {
+          "count": 62,
+          "mean": 55.48314143765357,
+          "median": 53.38091468811035,
+          "p90": 75.12514266967773,
+          "p99": 87.94912284851074,
+          "max": 89.56188201904297
+        },
+        "BACKHAND": {
+          "count": 43,
+          "mean": 46.855979475864146,
+          "median": 43.78334426879883,
+          "p90": 60.52713394165039,
+          "p99": 70.02834716796873,
+          "max": 73.52571105957031
+        },
+        "SLICE": {
+          "count": 37,
+          "mean": 37.63698419364723,
+          "median": 37.753135681152344,
+          "p90": 45.572148132324216,
+          "p99": 57.08929473876954,
+          "max": 61.867279052734375
+        },
+        "DROP": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "LOB": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "VOLLEY": {
+          "count": 35,
+          "mean": 37.05109380994524,
+          "median": 40.14454650878906,
+          "p90": 46.481597137451175,
+          "p99": 53.11724113464354,
+          "max": 54.38316345214844
+        },
+        "HALF_VOLLEY": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "OVERHEAD": {
+          "count": 1,
+          "mean": 56.00197219848633,
+          "median": 56.00197219848633,
+          "p90": 56.00197219848633,
+          "p99": 56.00197219848633,
+          "max": 56.00197219848633
+        },
+        "DEFENSIVE_FLICK": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "RUNAROUND": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        }
+      },
+      "stroke_topspin_rpm": {
+        "FOREHAND": {
+          "count": 62,
+          "mean": 1750.4407445846066,
+          "median": 1797.896728515625,
+          "p90": 2685.6015136718747,
+          "p99": 3065.4578930664065,
+          "max": 3148.77099609375
+        },
+        "BACKHAND": {
+          "count": 43,
+          "mean": 1057.8329851017443,
+          "median": 1260.5587158203125,
+          "p90": 1619.6704833984375,
+          "p99": 1797.8789355468746,
+          "max": 1881.3599853515625
+        },
+        "SLICE": {
+          "count": 37,
+          "mean": -207.47045684182967,
+          "median": -25.014720916748047,
+          "p90": 153.44703979492175,
+          "p99": 540.5063500976563,
+          "max": 598.0540771484375
+        },
+        "DROP": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "LOB": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "VOLLEY": {
+          "count": 35,
+          "mean": -37.901933016095846,
+          "median": 68.28868865966797,
+          "p90": 598.9562866210938,
+          "p99": 952.2306054687496,
+          "max": 997.13916015625
+        },
+        "HALF_VOLLEY": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "OVERHEAD": {
+          "count": 1,
+          "mean": 557.6172485351562,
+          "median": 557.6172485351562,
+          "p90": 557.6172485351562,
+          "p99": 557.6172485351562,
+          "max": 557.6172485351562
+        },
+        "DEFENSIVE_FLICK": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "RUNAROUND": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        }
+      },
+      "contact_height_speed_mph": {
+        "low": {
+          "count": 51,
+          "mean": 40.95352581435559,
+          "median": 40.07598876953125,
+          "p90": 52.785301208496094,
+          "p99": 63.32388687133789,
+          "max": 65.43655395507812
+        },
+        "waist": {
+          "count": 51,
+          "mean": 52.58008377224791,
+          "median": 51.97221374511719,
+          "p90": 68.81983184814453,
+          "p99": 88.23994827270508,
+          "max": 89.56188201904297
+        },
+        "high": {
+          "count": 33,
+          "mean": 52.62590466123639,
+          "median": 50.60079574584961,
+          "p90": 69.48720703125,
+          "p99": 82.0804605102539,
+          "max": 83.49613189697266
+        },
+        "overhead": {
+          "count": 43,
+          "mean": 39.37794452489808,
+          "median": 39.17485809326172,
+          "p90": 53.638503265380876,
+          "p99": 65.19673942565917,
+          "max": 68.0570297241211
+        }
+      },
+      "preparation_speed_mph": {
+        "compact": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p99": null,
+          "max": null
+        },
+        "partial": {
+          "count": 19,
+          "mean": 39.72875409377249,
+          "median": 41.500701904296875,
+          "p90": 49.038354492187494,
+          "p99": 60.562332534790045,
+          "max": 61.91873550415039
+        },
+        "full": {
+          "count": 159,
+          "mean": 46.82562408507245,
+          "median": 44.70185089111328,
+          "p90": 63.83982696533204,
+          "p99": 84.93332260131832,
+          "max": 89.56188201904297
+        }
+      },
+      "apex_speed_mph": {
+        "count": 19,
+        "mean": 48.51791562532124,
+        "median": 46.10226058959961,
+        "p90": 76.47517700195313,
+        "p99": 82.77836074829102,
+        "max": 83.49613189697266
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Run V8 to 1M points; extend to 5M iff held-out launched shots are mostly slices.
+"""Run a fixed target or conditional slice-gated training experiment with durable checkpoints.
 
 Only the predeclared evaluation gate controls the second stage. Checkpoints,
 metrics and audit JSON are retained. SIGTERM pauses the current training child
@@ -27,7 +27,7 @@ def latest(out):
     return blob,meta
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',required=True,type=Path);p.add_argument('--backup',required=True,type=Path);p.add_argument('--first-target',type=int,default=1_000_000);p.add_argument('--second-target',type=int,default=5_000_000);p.add_argument('--audit-points',type=int,default=512);p.add_argument('--simulation-chunk',type=int,default=0);p.add_argument('--simulation-staged',action='store_true');a=p.parse_args();out=a.out.resolve();backup=a.backup.resolve();out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',required=True,type=Path);p.add_argument('--backup',required=True,type=Path);p.add_argument('--first-target',type=int,default=1_000_000);p.add_argument('--second-target',type=int,default=5_000_000);p.add_argument('--audit-points',type=int,default=512);p.add_argument('--simulation-chunk',type=int,default=0);p.add_argument('--simulation-staged',action='store_true');p.add_argument('--split-step-mode',type=int,choices=[0,1,2,3],default=1);p.add_argument('--stop-after-first',action='store_true',help='Audit and stop at the first target irrespective of slices');a=p.parse_args();out=a.out.resolve();backup=a.backup.resolve();out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
     first=math.ceil(a.first_target/BATCH);second=math.ceil(a.second_target/BATCH);stop=False;child=None;last=-1
     def sig(signum,frame):
         nonlocal stop
@@ -35,7 +35,7 @@ def main():
         if child is not None and child.poll() is None:child.send_signal(signal.SIGTERM)
     signal.signal(signal.SIGTERM,sig);signal.signal(signal.SIGINT,sig)
     def status(phase,**kw):
-        _,meta=latest(out);state={'phase':phase,'points_checkpointed':meta['cumulative_points'] if meta else 0,'update':meta['update'] if meta else 0,'first_target_points':first*BATCH,'conditional_target_points':second*BATCH,'gate_slice_share':THRESHOLD,'pid':os.getpid(),**kw};write_json(out/'status.json',state);write_json(backup/'status.json',state)
+        _,meta=latest(out);state={'phase':phase,'points_checkpointed':meta['cumulative_points'] if meta else 0,'update':meta['update'] if meta else 0,'first_target_points':first*BATCH,'conditional_target_points':None if a.stop_after_first else second*BATCH,'stop_after_first':a.stop_after_first,'split_step_mode':a.split_step_mode,'gate_slice_share':THRESHOLD,'pid':os.getpid(),**kw};write_json(out/'status.json',state);write_json(backup/'status.json',state)
     def mirror():
         nonlocal last
         blob,meta=latest(out)
@@ -55,7 +55,7 @@ def main():
     def train(target):
         _,meta=latest(out);current=meta['update'] if meta else 0
         if current>=target:return True
-        cmd=[sys.executable,'-u','-m','tools.train','--policy-model','multinomial','--updates',str(target-current),'--batch','128','--horizon','24','--population','44','--history-size','4','--history-interval','20','--self-play-start','20','--randomize-world','--coverage','--save-every','25','--log-every','25','--seed','51','--controller','flexibility','--simulation-chunk',str(a.simulation_chunk),'--out',str(out)]
+        cmd=[sys.executable,'-u','-m','tools.train','--policy-model','multinomial','--updates',str(target-current),'--batch','128','--horizon','24','--population','44','--history-size','4','--history-interval','20','--self-play-start','20','--randomize-world','--coverage','--save-every','25','--log-every','25','--seed','51','--controller','flexibility','--simulation-chunk',str(a.simulation_chunk),'--split-step-mode',str(a.split_step_mode),'--out',str(out)]
         if a.simulation_staged:cmd.append('--simulation-staged')
         if meta:cmd.extend(['--resume',str(out/'latest.npz')])
         return call(cmd,f'training_to_{target*BATCH}', 'training.log')
@@ -64,13 +64,14 @@ def main():
         if gate.exists():return json.loads(gate.read_text())
         if not report.exists():
             if not call([sys.executable,'-u','-m','tools.evaluate_realism',str(out/f'checkpoint_{target:05d}.npz'),'--points',str(a.audit_points),'--seed','12023','--out',str(report)],f'audit_{points}',f'audit_{points}.log'):return None
-        data=json.loads(report.read_text());assert data['checkpoint_points']==points;rows=data['results'];launches=sum(r['shot_speed_mph']['count'] for r in rows.values());slices=sum(r['stroke_speed_mph']['SLICE']['count'] for r in rows.values());assert launches>0
+        data=json.loads(report.read_text());assert data['checkpoint_points']==points and data['split_step_mode']==a.split_step_mode;rows=data['results'];launches=sum(r['shot_speed_mph']['count'] for r in rows.values());slices=sum(r['stroke_speed_mph']['SLICE']['count'] for r in rows.values());assert launches>0
         decision={'points':points,'heldout_points':sum(r['points'] for r in rows.values()),'launches':launches,'slices':slices,'slice_share':slices/launches,'mostly_slices':slices/launches>THRESHOLD,'threshold':THRESHOLD,'seed':12023,'scope':'Unselected fixed-policy self-play, full noise, standard/mixed/stress priors equally sampled.'};write_json(gate,decision);write_json(backup/gate.name,decision);atomic(backup/report.name,report.read_bytes());print('gate',decision,flush=True);return decision
     try:
         mirror()
         if not train(first):return
         result=audit(first)
         if result is None:return
+        if a.stop_after_first:status('completed_target',gate=result);return
         if not result['mostly_slices']:status('completed_1m_gate_passed',gate=result);return
         if not train(second):return
         result=audit(second)
