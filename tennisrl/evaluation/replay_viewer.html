@@ -65,7 +65,7 @@ function setPos(id,x,y){$(id).setAttribute("transform",`translate(${x} ${-y})`)}
 function ballPos(id,x,y){$(id).setAttribute("cx",x);$(id).setAttribute("cy",-y)}
 function seekTo(v,shotNumber=null){inspectionShot=shotNumber;t=Math.max(0,Math.min(replay.duration,v));render()}
 function frameIndex(time){let l=0,r=frames.length;while(l<r){let m=(l+r)>>1;if(frames[m].t<=time+replay.start_time+.000001)l=m+1;else r=m}let index=Math.max(0,l-1);while(inspectionShot!==null&&index>0&&frames[index].shot>inspectionShot&&Math.abs(frames[index].t-(time+replay.start_time))<.00001)index--;return index}
-function interp(a,b,t){if(!b||b.shot!==a.shot||b.t<=a.t)return a;const q=Math.max(0,Math.min(1,(t+replay.start_time-a.t)/(b.t-a.t)));const mix=(x,y)=>x.map((v,i)=>v+(y[i]-v)*q);return {...a,ball:a.bounces!==b.bounces?[...mix(a.ball.slice(0,3),b.ball.slice(0,3)),...a.ball.slice(3)]:mix(a.ball,b.ball),players:a.players.map((x,i)=>mix(x,b.players[i])),velocity:a.velocity.map((x,i)=>mix(x,b.velocity[i])),fatigue:a.fatigue.map((x,i)=>mix(x,b.fatigue[i]))}}
+function interp(a,b,t){if(!b||b.shot!==a.shot||b.t<=a.t)return a;const q=Math.max(0,Math.min(1,(t+replay.start_time-a.t)/(b.t-a.t)));const mix=(x,y)=>x.map((v,i)=>v+(y[i]-v)*q);return {...a,ball:a.bounces!==b.bounces?[...mix(a.ball.slice(0,3),b.ball.slice(0,3)),...a.ball.slice(3)]:mix(a.ball,b.ball),players:a.players.map((x,i)=>mix(x,b.players[i])),velocity:a.velocity.map((x,i)=>b.footwork_events?.some(e=>e.player===i)?(q<1?x:b.velocity[i]):mix(x,b.velocity[i])),fatigue:a.fatigue.map((x,i)=>mix(x,b.fatigue[i]))}}
 function ep(x,z){return [360+x*19,155-z/elevMax*133]}
 function render(){
  const i=frameIndex(t),raw=frames[i],f=interp(raw,frames[i+1],t),shot=replay.shots[Math.max(0,f.shot-1)];
@@ -107,7 +107,7 @@ function render(){
  const ss=df?.split_step;
  $("splitLegend").style.display=ss?"":"none";
  $("splitPeakDefense").style.display=ss?"":"none";
- $("splitPeakDefense").onclick=()=>{if(ss){playing=false;$("play").textContent="▶ Play";seekTo(shot.start-replay.start_time+Math.min(ss.landing_s+ss.rise_s,shot.duration))}};
+ $("splitPeakDefense").onclick=()=>{if(ss){playing=false;$("play").textContent="▶ Play";seekTo(shot.start-replay.start_time+Math.min(shot.footwork_experiment===6?((shot.footwork_events||[]).find(e=>e.kind==="Split-step impulse")?.time_s??ss.motor_wait_s):ss.landing_s+ss.rise_s,shot.duration))}};
  $("splitRing").style.display="none";$("splitLive").textContent="";
  if(ss){
    const local=Math.max(0,t+replay.start_time-shot.start),u=local-ss.landing_s;
@@ -116,7 +116,7 @@ function render(){
    const q=stride?Math.max(0,Math.min(u/ss.rise_s,1,(ss.stride_duration_s-u)/ss.stride_decay_s)):p;
    const airborne=u<0,drive=u>=0&&u<(ss.stride_duration_s??ss.duration_s),phase=airborne?"airborne":drive?(stride&&u>=ss.rise_s?"active first stride":"landing / push-off"):"ordinary running";
    const force=airborne?0:1+Math.max(ss.normal_excess_peak*p,(ss.stride_normal_excess??0)*q);
-   $("splitLive").textContent="Split-step: "+phase+" · modeled normal-force envelope "+fmt(force,2)+"× body weight · directional onset "+fmt(ss.motor_wait_s,3)+" s · racket-ready clock "+fmt(df.reaction_wait_s,3)+" s.";
+   $("splitLive").textContent=shot.footwork_experiment===6?"V14 footwork: compressed split impulse at directional onset "+fmt(ss.motor_wait_s,3)+" s · racket-ready clock "+fmt(df.reaction_wait_s,3)+" s. "+(shot.footwork_events||[]).map(e=>"Player "+(e.player?"B":"A")+" "+e.kind+" at "+fmt(e.time_s,3)+" s, speed "+fmt(e.before_mps*2.23694,1)+"→"+fmt(e.after_mps*2.23694,1)+" mph (Δv "+fmt(e.delta_v_mps,2)+" m/s)").join(" · "):"Split-step: "+phase+" · modeled normal-force envelope "+fmt(force,2)+"× body weight · directional onset "+fmt(ss.motor_wait_s,3)+" s · racket-ready clock "+fmt(df.reaction_wait_s,3)+" s.";
    if(airborne||drive){const pr=f.players[df.receiver];ballPos("splitRing",...pr);$("splitRing").setAttribute("r",.43+.20*q);$("splitRing").setAttribute("stroke-dasharray",airborne?".12 .11":"none");$("splitRing").style.display="";}
  }
  $("caseNote").textContent=replay.defense_note||"";

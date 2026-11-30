@@ -174,6 +174,28 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
             if count!=int(info.physics_steps):
                 raise RuntimeError("Replay integration-step count differs")
             indices=set(range(0,count+1,frame_stride));indices.add(count)
+            footwork_events={}
+            mode=int(world.footwork_experiment)
+            if mode in (1,2,4,6,7) and count>0:
+                tt0=np.asarray(trace.time[:count+1]);vv0=np.asarray(trace.velocities[:count+1])
+                delta=np.linalg.norm(np.diff(vv0,axis=0),axis=-1)
+                for k in range(1,count+1):
+                    events=[]
+                    # Identify only actual velocity jumps at the explicitly
+                    # modeled event clocks; boundary clamps are not plants.
+                    r=1-hitter
+                    enabled_r=int(world.footwork_side) in (-1,r)
+                    enabled_h=int(world.footwork_side) in (-1,hitter)
+                    if enabled_r and mode in (1,6,7) and tt0[k-1]<float(motor_wait)<=tt0[k]+1e-7 and delta[k-1,r]>.04:
+                        events.append((r,"Split-step impulse"))
+                    if enabled_h and mode in (2,4,6) and k==1 and delta[k-1,hitter]>.06:
+                        events.append((hitter,"Post-hit foot plant"))
+                    if events:
+                        footwork_events[k]=[dict(player=int(p),kind=label,delta_v_mps=float(delta[k-1,p]),
+                            before_mps=float(np.linalg.norm(vv0[k-1,p])),after_mps=float(np.linalg.norm(vv0[k,p]))) for p,label in events]
+                        indices.update((k-1,k))
+                row["footwork_events"]=[dict(time_s=float(tt0[k]),**ev) for k,ee in footwork_events.items() for ev in ee]
+                row["footwork_experiment"]=mode
             if defense_diagnostics:
                 gaps,margins,kinds_d,matched,ready,timing,active,readiness,available=diagnostics
                 mask=np.asarray(active[:count+1])&np.isfinite(gaps[:count+1])
@@ -220,6 +242,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                 if i==count and next_state.done:event=row["reason"]
                 frame=_frame(trace.ball[i],trace.positions[i],trace.velocities[i],trace.fatigue[i],
                                      float(next_state.elapsed) if i==count else start+float(trace.time[i]),n,hitter,trace.bounces[i],event)
+                if i in footwork_events:frame["footwork_events"]=footwork_events[i]
                 if i>0 and trace.bounces[i]!=trace.bounces[i-1]:
                     before=core.rk4(np.asarray(trace.ball[i-1],float),float(trace.time[i]-trace.time[i-1]),world.ball,world.air,np)
                     after=np.asarray(trace.ball[i],float)
