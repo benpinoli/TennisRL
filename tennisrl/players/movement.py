@@ -4,7 +4,7 @@ from .fatigue import effective_body
 
 
 def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params=None,
-            split_fraction=0.,split_peak=0.,traction=np.inf):
+            split_fraction=0.,split_peak=0.,traction=np.inf,run_through=False):
     """One time step of movement toward target with bounded acceleration.
 
     Movement may continue during reaction delay by passing a distant target
@@ -19,6 +19,7 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params
     speed = xp.linalg.norm(velocity)
     axis_limit = b.max_speed*xp.sqrt(direction[0]**2 + (b.lateral_speed_fraction*direction[1])**2)
     desired_speed = xp.minimum(axis_limit,xp.sqrt(2*b.braking*distance))
+    desired_speed = xp.where(run_through & (distance>.005),axis_limit,desired_speed)
     unturned_desired=direction*desired_speed
     heading = xp.arctan2(velocity[1],velocity[0])
     target_heading = xp.arctan2(direction[1],direction[0])

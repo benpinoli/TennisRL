@@ -108,12 +108,17 @@ def _body_target(ball_xy,player_xy,radius,side,world):
     return _bound(target,jnp.zeros(2,ball_xy.dtype),side,world)[0]
 
 
-def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.):
+def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.,intent=0):
     """Predict legal intercept windows from the observable outgoing trajectory.
 
     This is a deterministic physics forecast, not a future opponent oracle.
     A following step adds perception error and simulates actual momentum.
     """
+    # Intent 0 exactly preserves V10; 1..18 choose timing, hand and stop/run.
+    mode=jnp.maximum(0,intent-1)
+    timing_choice=mode//6
+    hand_choice=(mode//2)%3
+    running=(intent>0)&(mode%2==1)
     side=2*receiver-1
     pos,vel=state.positions[receiver],state.velocities[receiver]
     fatigue=state.fatigue[receiver]
@@ -178,7 +183,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             anisotropy=jnp.sqrt(direction[:,0]**2+(body.lateral_speed_fraction*direction[:,1])**2)
             anisotropy=jnp.where(dist<1e-5,1.,anisotropy)
             available=jnp.maximum(0.,t-wait)
-            travel=jax.vmap(lambda v,scale:jax.lax.cond(world.racket_mode==1,lambda _: _stopping_travel(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
+            travel=jax.vmap(lambda v,scale:jax.lax.cond((world.racket_mode==1)&(~running),lambda _: _stopping_travel(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
             required=jnp.maximum(prep,profile.strokes.preparation[kinds]*(1+.3*impairment[1]+.3*impairment[2]))
             local=jax.vmap(lambda p:racket.local_contact(p,ball[:3],receiver,jnp))(bounded)
             compact=jax.vmap(lambda c,k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp,profile.handedness))(local,kinds)
@@ -204,6 +209,12 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
                 count=jax.vmap(at_stance)(bounded,local)
                 return .40*jnp.maximum(count-1,0)
             scores=scores+jax.lax.cond(world.intercept_mode==2,flexibility,lambda _:jnp.zeros_like(scores),None)
+            # Choose a feasible ball/stance window rather than changing reward.
+            # Early and late modes bias time and forward/backward court depth.
+            time_bias=jnp.array([-2.5,0.,1.4])[timing_choice]*t
+            depth_bias=jnp.array([.20,0.,-.20])[timing_choice]*side*(pos[0]-bounded[:,0])
+            hand_bonus=1.2*((hand_choice>0)&((jnp.arange(kinds.shape[0])%2)==(hand_choice-1)))
+            scores=scores+jnp.where(intent>0,time_bias+depth_bias+hand_bonus,0.)
             select=jnp.argmax(jnp.where(feasible,scores,-1e9))
             fallback=jnp.argmin(dist)
             selected=jnp.where(jnp.any(feasible),select,fallback)
@@ -221,12 +232,12 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
 
 
 def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
-                      initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.,record=False):
+                      initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.,record=False,intent=0):
     receiver=1-hitter
     side=2*receiver-1
     rp=get_profile(profiles,receiver)
     hp=get_profile(profiles,hitter)
-    forecast=forecast_intercept(launch,state,receiver,rp,world,initial_bounces,reaction_remaining,preparation_credit)
+    forecast=forecast_intercept(launch,state,receiver,rp,world,initial_bounces,reaction_remaining,preparation_credit,intent)
     uncertainty=rp.trajectory_sigma*(1+hp.deception)*(1+.35*effective_fatigue(state.fatigue[receiver],rp.fatigue,jnp)[2])
     prediction_noise=jax.random.normal(key,(2,),dtype=launch.dtype)*uncertainty*world.noise_scale
     target=forecast.target+prediction_noise
@@ -290,7 +301,8 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         htarget=jnp.where(e.readiness[hitter]>0,hpos,recovery_target)
         fraction,normal_excess=split_step.mean_drive(e.time,t,world.split_step_mode,jnp)
         traction=traction_g*(1+normal_excess)
-        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue,fraction,peak,traction)
+        running=(intent>0)&((jnp.maximum(0,intent-1)%2)==1)&(e.time<=forecast.planned_time+.05)&(e.time>=motor_wait)&(e.readiness[receiver]<=0)
+        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue,fraction,peak,traction,running)
         # Legacy controller accelerated in the old direction during reaction.
         # The margin controller truly coasts until new visual information can
         # affect motion; a recovering player brakes instead.
@@ -315,7 +327,7 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         prep=jnp.where(world.racket_mode==1,0.,prep)
         in_zone=jnp.where(world.racket_mode==1,jnp.any(prepared),jnp.any(matched))
         reachable=jnp.where(world.strike_mode==1,in_zone,can_reach(rpos,ball[:3],rp.body,rf,jnp,rp.fatigue))
-        timing=(world.racket_mode==0)|(~forecast.found)|(t>=forecast.planned_time-.05)|jnp.any(prepared&(kinds==int(Stroke.VOLLEY)))
+        timing=(world.racket_mode==0)|(~forecast.found)|(t>=forecast.planned_time-.05)|((intent==0)&jnp.any(prepared&(kinds==int(Stroke.VOLLEY))))
         contact=(reason==int(Reason.ACTIVE))&(ball[0]*side>0)&(t>=reaction_wait+jnp.maximum(0.,prep-preparation_credit))&(readiness[receiver]<=0)&reachable&timing
         # Carry actual ready/follow-through endpoints between strikes. The
         # receiver origin is frozen at the start of its current prep window.
@@ -469,10 +481,10 @@ def _stage_attempt(key,state,action,profiles,world):
     return (~state.done)&(~missed),s,k2,fallback,info
 
 
-def _stage_flight(k2,s,action,profiles,world,info):
+def _stage_flight(k2,s,action,profiles,world,info,intent=0):
     hitter=s.hitter
     receiver=1-hitter
-    e=simulate_exchange(info.launch,s,hitter,profiles,action.recovery*(1-2*hitter),world,k2)
+    e=simulate_exchange(info.launch,s,hitter,profiles,action.recovery*(1-2*hitter),world,k2,intent=intent)
     limit=(s.shot_count>=world.max_shots)&e.contact
     reason=jnp.where(limit,int(Reason.SHOT_LIMIT),e.reason).astype(jnp.int32)
     done=(reason!=int(Reason.ACTIVE))
