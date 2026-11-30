@@ -258,3 +258,45 @@ E25 completed: V14 stopped at exactly 1,000,064 additional points (7,813 batches
 User identified overly narrow fixed contact shells and realistic front-of-body compact/sweeping strokes. From source, default 1 m ball height ordinary shell centers are (.55,-1.106)/(+.993 lateral) m, widths .24/.15 m, no center band. 12-DOF dominant-arm offline diagnostic `tools/probe_body_contact.py`: direct .55 m forward center contacts at .65/1.0 m height are rejected by existing family unions but the existing provisional chain finds terminal racket pose/velocity witnesses (6.40 and 5.39 m/s compact head speeds, fixed forward face, .65 s window). It also finds a 19.70 m/s head-speed witness both at center and comfortable lateral contact. This reveals not only shell false exclusions relative to our model, but also that current unconstrained chain cannot substantiate a universal large body-shot power penalty. Existing chain only single dominant arm, no full-body self-collision, torque limits, closed-chain two-handed backhand or articulated ready-to-takeback transfer; successful witness is NOT established physically feasible human stroke. No ball trajectory evaluation in this diagnostic. Raw report `results/hypotheses/v14_body_contact_witnesses.json`. The curated V14 replays have terminal misses with shell gaps 1.18–2.66 m, so present examples do not show that modest broadening alone rescues most misses.
 
 Proposed next experiment: build physically constrained stroke-family trajectory witness library using individual anthropometry, collision checking (including torso/limbs/racket), pose/rate/acceleration/torque and preparation constraints, two-hand closed-chain geometry, actual racket impact map. Separate contact reach from feasible outgoing velocity/spin/face set conditional on contact location, incoming ball, body velocity, prep and fatigue. Solve offline under multiple seeds, distinguish proven feasible witness from unresolved solver/infeasible, compress to conservative fast JAX representation and validate holdout trajectories and physical cap consistency. Same reach/shot map in planner, actual contact, action eligibility, shot execution and sampler. Estimate state-conditioned execution covariance via sensitivity to joint/timing/observation error; calibrate from real shots rather than inventing body-shot penalties. First run matched frozen V14 body-shot/contact and missed-flight diagnostics; preserve baseline, no changes to reward/training. No dynamics changes in E26 preliminary diagnostic.
+
+### E27 — constrained body-contact witnesses (V15 frozen-policy pilot)
+
+See [mechanics, equations and validation scope](v15-contact-witnesses.md).
+Build 288 candidate single-arm contacts across eight exact synthetic bodies;
+initial 50 accepted. Exact contact impact tests show reach alone is not useful:
+zero legal returns from 8 m depth in 267 scenarios. Add 138 higher-speed/loft
+candidates at already supported cells without weakening constraints. 96 pass
+the initial sampled checks, 95 survive independent 241-sample/41-load checks;
+40 cut and 55 sweep, 19 centered, all eight profiles represented. The
+one rejected candidate is retained in diagnostics. Minimum sampled clearance
+4.30 mm, maximum provisional generalized load ratio .998. Failed optimization
+is not an anatomical impossibility result. Map is opt-in, preserves the old
+shells, uses passive joint-dependent impulse and follow-through; no two-handed
+backhand expansion or new training. The direct and matched audits test
+utility rather than merely counting reachable contacts.
+
+E27 results: in 1,215 stationary, prepared exact-center scenarios (not
+population sampled), old shells reject all; 558 physically launched, 255 legal
+first landings (35 centerline within .025 m); 91/405 at 2.5 m, 83/405 at 5 m,
+81/405 at 8 m. At 8 m useful shots are only 21.56–31.46 mph; all 255 legal
+launches independently reproduced and passed 241-sample/41-load actual
+postimpact recheck. Ordinary 576 matched points under frozen V14 final
+policies had identical 287 wins, 214/438 contacts, 871 launches, 10 five+
+points, no racket overlimits, **no added witness activations**. E27 therefore
+does not qualify for training: the map is demonstrably physically constrained
+within its surrogate, but too sparse and too restricted in ready pose and
+preparation to rescue observed ordinary misses. Follow-up must separate
+geometric misses from compatible-ready/timing misses and actual impact
+infeasibility, estimate their frequency on frozen held-out misses, and test
+a continuous family of shorter emergency preparation trajectories (plus
+closed-chain backhand), not arbitrarily make the patches larger.
+
+Enriched 64-state frozen-policy integration check, selected from exact
+legal direct contacts (not held-out incidence): control rejects all initial
+states (invalid rather than losses); extension activates 64, launches 61
+initial shots, 60 are met by the receiver, 64 resolved, 25 focal wins, 148
+total launches, 2 five+ points, zero cap violations. This confirms actual
+game integration, not a win-rate improvement. Preserve V14, V15 not
+promoted; no weights trained or overwritten. Summary
+`results/hypotheses/v15_contact_pilot.json`; reproducible accepted library
+`results/hypotheses/v15_contact_library.json`; raw diagnostics preserved.

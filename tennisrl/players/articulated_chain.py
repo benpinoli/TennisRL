@@ -40,7 +40,7 @@ def jacobian(q,body,hand,eps=1e-5,segment="head"):
         columns.append((pose(q+delta,body,hand)[segment]-pose(q-delta,body,hand)[segment])/(2*eps))
     return np.column_stack(columns)
 
-def fit_contact(contact,face,velocity,body,hand,origin,impairment,window,duration=.12,starts=12,segment_bounds=False):
+def fit_contact(contact,face,velocity,body,hand,origin,impairment,window,duration=.12,starts=12,segment_bounds=False,validator=None):
     from .racket import compact_time
     contact=np.asarray(contact);face=np.asarray(face);velocity=np.asarray(velocity);lo,hi,rates,trunk_rate=bounds(body)
     center=(lo+hi)/2;center[5]=hand*.85;center[8]=.8;center[10]=-.65
@@ -74,9 +74,16 @@ def fit_contact(contact,face,velocity,body,hand,origin,impairment,window,duratio
             range_ok=range_ok and all(horizontal[k]<=v+1e-5 and np.linalg.norm(segment_j[k]@dq)<=v+1e-5 for k,v in segment_limits.items())
         passed=error<=.02 and face_error<=5 and speed_error<=.5 and time_ok and range_ok
         score=(not passed,error/.02+face_error/5+speed_error/.5+max(0.,transfer+duration-window)/.05+int(not range_ok)*10)
-        if best is None or score<best[0]:
+        if validator is not None or best is None or score<best[0]:
             linear={key:float(np.max(np.linalg.norm(np.diff(np.stack([pp[key] for pp in path]),axis=0),axis=-1)/(t[1]-t[0]))) for key in ('shoulder','elbow','wrist','head')}
             face_speed=float(np.max(np.arccos(np.clip(np.sum(np.stack([pp['face'] for pp in path[:-1]])*np.stack([pp['face'] for pp in path[1:]]),axis=-1),-1.,1.)))/(t[1]-t[0]))
-            best=(score,dict(passed=bool(passed),position_error_m=error,face_error_deg=face_error,velocity_error_mps=speed_error,transfer_s=transfer,duration_s=duration,window_s=float(window),time_ok=bool(time_ok),range_ok=range_ok,desired_speed_mps=float(np.linalg.norm(velocity)),achieved_speed_mps=float(np.linalg.norm(J@dq)),terminal_velocity_vector_mps=(J@dq).tolist(),peak_segment_linear_speed_mps=linear,peak_segment_horizontal_speed_mps=horizontal,segment_speed_limits=segment_limits if segment_bounds else {},peak_face_rate_rad_s=face_speed,terminal_joint_acceleration=(dq/duration).tolist(),joint_names=NAMES,contact_q=q.tolist(),contact_qdot=dq.tolist(),rate_limits=rates.tolist(),trunk_rate_limit=float(trunk_rate),path={'t_s':t.tolist(),'q':qs.tolist(),'qdot':qd.tolist(),**{key:[pp[key].tolist() for pp in path] for key in path[0]}}))
+            candidate=dict(passed=bool(passed),position_error_m=error,face_error_deg=face_error,velocity_error_mps=speed_error,transfer_s=transfer,duration_s=duration,window_s=float(window),time_ok=bool(time_ok),range_ok=range_ok,desired_speed_mps=float(np.linalg.norm(velocity)),achieved_speed_mps=float(np.linalg.norm(J@dq)),terminal_velocity_vector_mps=(J@dq).tolist(),peak_segment_linear_speed_mps=linear,peak_segment_horizontal_speed_mps=horizontal,segment_speed_limits=segment_limits if segment_bounds else {},peak_face_rate_rad_s=face_speed,terminal_joint_acceleration=(dq/duration).tolist(),joint_names=NAMES,contact_q=q.tolist(),contact_qdot=dq.tolist(),rate_limits=rates.tolist(),trunk_rate_limit=float(trunk_rate),path={'t_s':t.tolist(),'q':qs.tolist(),'qdot':qd.tolist(),**{key:[pp[key].tolist() for pp in path] for key in path[0]}})
+            if validator is not None and passed:
+                validation=validator(candidate)
+                candidate['validation']=validation
+                passed=bool(validation['passed'])
+                candidate['passed']=passed
+                score=(not passed,score[1]+(0 if passed else 100))
+            if best is None or score<best[0]:best=(score,candidate)
         if passed:break
     return best[1]

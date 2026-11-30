@@ -252,6 +252,37 @@ def oblique_collision(velocity,omega,racket_velocity,face_normal,ball,body,xp=np
     return velocity+impulse/mass,omega+xp.cross(r,impulse)/inertia,impulse
 
 
+def followthrough(contact,actual,impulse,body_velocity,body,fatigue,hitter,hand_sign,xp=np):
+    sign=xp.asarray([1-2*hitter,1-2*hitter,1.],dtype=actual.dtype)
+    torso=xp.concatenate((body_velocity,xp.zeros((1,),dtype=actual.dtype)))
+    # Approximate follow-through endpoint after the effective head recoils.
+    recoil=(actual-impulse/body.racket_effective_mass-torso)*sign
+    recoil_speed=norm(recoil,xp)
+    braking=xp.maximum(body.racket_braking*(1-.20*fatigue[1]),1e-6)
+    braking_time=recoil_speed/braking
+    # Recoil follows a curved, decelerating head path toward the body. Check
+    # its geometry explicitly instead of clipping a straight endpoint.
+    rdir=recoil/xp.maximum(recoil_speed,1e-8)
+    arm=xp.maximum(.2,(body.wingspan-body.shoulder_width)/2)+body.racket_reach
+    shoulder_z=xp.clip(contact[2],body.height*body.crouch_shoulder_fraction,
+                       body.height*body.shoulder_height_fraction+body.jump_height)
+    shoulder=xp.stack((0.*shoulder_z,hand_sign*body.shoulder_width/2,shoulder_z))
+    inward=shoulder-contact;inward=inward-xp.sum(inward*rdir)*rdir
+    inward=inward/xp.maximum(norm(inward,xp),1e-8)
+    radii=arm*xp.asarray([.65,.85,1.10],dtype=actual.dtype)
+    stop_length=.5*recoil_speed*braking_time;theta=stop_length/radii
+    def at(angle):
+        return contact[None,:]+(radii*xp.sin(angle))[:,None]*rdir[None,:]+(radii*(1-xp.cos(angle)))[:,None]*inward[None,:]
+    ends=at(theta);mid=at(theta/2)
+    def inside(p):
+        # During follow-through torso rotation enlarges the functional
+        # head envelope relative to the fixed contact shoulder.
+        return (norm(p-shoulder[None,:],xp)<=1.12*arm)&(p[:,2]>=.04)&(p[:,2]<=body.height+body.overhead_clearance+.10)
+    good=inside(ends)&inside(mid)&(recoil_speed**2/radii<=body.racket_radial_acceleration+1e-5)
+    i=xp.argmax(good.astype(xp.int32));end=xp.where(xp.any(good),ends[i],contact)
+    return xp.any(good),end,braking_time
+
+
 def solve_impact(incoming,desired,origin,contact,body_velocity,body,fatigue,window,
                  length_fraction,speed_fraction,hitter,ball,hand_sign,xp=np,kind=-1):
     """Inverse desired impulse -> feasible face/head motion -> forward impact.
@@ -291,30 +322,6 @@ def solve_impact(incoming,desired,origin,contact,body_velocity,body,fatigue,wind
     actual=rel*sign+torso
     vo,wo,impulse=oblique_collision(v,w,actual,normal,ball,body,xp)
     launch=xp.concatenate((incoming[:3],vo,wo))
-    # Approximate follow-through endpoint after the effective head recoils.
-    recoil=(actual-impulse/body.racket_effective_mass-torso)*sign
-    recoil_speed=norm(recoil,xp)
-    braking=xp.maximum(body.racket_braking*(1-.20*fatigue[1]),1e-6)
-    braking_time=recoil_speed/braking
-    # Recoil follows a curved, decelerating head path toward the body. Check
-    # its geometry explicitly instead of clipping a straight endpoint.
-    rdir=recoil/xp.maximum(recoil_speed,1e-8)
-    arm=xp.maximum(.2,(body.wingspan-body.shoulder_width)/2)+body.racket_reach
-    shoulder_z=xp.clip(contact[2],body.height*body.crouch_shoulder_fraction,
-                       body.height*body.shoulder_height_fraction+body.jump_height)
-    shoulder=xp.stack((0.*shoulder_z,hand_sign*body.shoulder_width/2,shoulder_z))
-    inward=shoulder-contact;inward=inward-xp.sum(inward*rdir)*rdir
-    inward=inward/xp.maximum(norm(inward,xp),1e-8)
-    radii=arm*xp.asarray([.65,.85,1.10],dtype=v.dtype)
-    stop_length=.5*recoil_speed*braking_time;theta=stop_length/radii
-    def at(angle):
-        return contact[None,:]+(radii*xp.sin(angle))[:,None]*rdir[None,:]+(radii*(1-xp.cos(angle)))[:,None]*inward[None,:]
-    ends=at(theta);mid=at(theta/2)
-    def inside(p):
-        # During follow-through torso rotation enlarges the functional
-        # head envelope relative to the fixed contact shoulder.
-        return (norm(p-shoulder[None,:],xp)<=1.12*arm)&(p[:,2]>=.04)&(p[:,2]<=body.height+body.overhead_clearance+.10)
-    good=inside(ends)&inside(mid)&(recoil_speed**2/radii<=body.racket_radial_acceleration+1e-5)
-    i=xp.argmax(good.astype(xp.int32));end=xp.where(xp.any(good),ends[i],contact)
-    feasible=feasible&xp.any(good)&joint_ok
+    follow_ok,end,braking_time=followthrough(contact,actual,impulse,body_velocity,body,fatigue,hitter,hand_sign,xp)
+    feasible=feasible&follow_ok&joint_ok
     return Impact(launch,actual,required,normal,impulse,cap,prep,length,feasible,(requested>cap+1e-4),end,braking_time)

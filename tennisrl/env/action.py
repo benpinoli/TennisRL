@@ -2,6 +2,7 @@
 from typing import NamedTuple
 import jax
 import jax.numpy as jnp
+from tennisrl.players import contact_map,joint_impact
 from tennisrl.physics import core
 from tennisrl.players.profiles import Stroke
 from tennisrl.players.fatigue import execution_factors, effective_body, effective_fatigue
@@ -129,7 +130,7 @@ def preferred_stroke(hitter, player, ball, position, bounce_count):
 
 def execute(key, action, incoming, position, velocity, fatigue, pressure, profile,
             hitter, bounce_count, ball, air, noise_scale=1., preparation_window=1.,
-            racket_origin=None, racket_mode=0, lateral_noise_model=1):
+            racket_origin=None, racket_mode=0, lateral_noise_model=1,capability=None,central=False):
     """Conditional intention-to-execution distribution with bounded output."""
     table=profile.strokes
     kind=jnp.clip(action.stroke,0,len(Stroke)-1)
@@ -204,6 +205,47 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
         zero=jnp.zeros(3,incoming.dtype);scalar=jnp.float32(0.)
         return racket.Impact(desired_launch,zero,zero,zero,zero,scalar,scalar,scalar,jnp.bool_(True),jnp.bool_(False),contact,scalar)
     impact=jax.lax.cond(racket_mode==1,constrained,legacy,operand=None)
+    if capability is not None:
+        # For a newly reachable patch, choose only a stored witness motion.
+        # The physical collision, not the requested tactical launch, is used.
+        def witnessed(_):
+            centers,faces,vels,omegas,windows,_,valid,families=contact_map.profile(capability,profile.body,profile.handedness,jnp)
+            matches,kinds=contact_map.match(capability,contact,profile.body,profile.handedness,bounce_count,jnp)
+            times=contact_map.readiness(capability,profile.body,profile.handedness,origin,impairment,jnp)
+            capacity=1.-.25*impairment[1]-.15*impairment[2]
+            sign=jnp.array([forward,forward,1.],dtype=incoming.dtype)
+            torso=jnp.concatenate((velocity,jnp.zeros(1,incoming.dtype)))
+            qs,dqs,Ms,Minvs,Js,angularJs,gravities,lo,hi,rates,trunk,torque=contact_map.dynamics(capability,profile.body,jnp)
+            reflect=jnp.array([1.,profile.handedness,1.],dtype=incoming.dtype)
+            axial=jnp.array([profile.handedness,1.,profile.handedness],dtype=incoming.dtype)
+            vin=(incoming[3:6]-torso)*sign*reflect;win=incoming[6:9]*sign*axial
+            def candidate(center,face,w,match,q,dq,M,Minv,J,Jomega,gravity):
+                # Solve in reference right-arm body-relative coordinates.
+                delta=(contact-center)*reflect;n=face*reflect
+                tan=delta-jnp.dot(delta,n)*n
+                Jc=J+jax.vmap(lambda omega:jnp.cross(omega,tan),in_axes=1,out_axes=1)(Jomega)
+                dq=dq*capacity;vr=Jc@dq
+                mass=ball.mass;I=mass*ball.radius**2*ball.inertia_ratio
+                arm=-ball.radius*n;slip=vr-(vin+jnp.cross(win,arm))
+                W=Jc@Minv@Jc.T+jnp.eye(3)/mass+(ball.radius**2/I)*(jnp.eye(3)-jnp.outer(n,n))
+                impulse,imp_ok=joint_impact.impulse_solve(slip,n,W,b.racket_restitution,b.racket_friction,jnp)
+                vo=vin+impulse/mass;wo=win+jnp.cross(arm,impulse)/I
+                dq_after=dq-Minv@Jc.T@impulse
+                before=.5*mass*jnp.dot(vin,vin)+.5*I*jnp.dot(win,win)+.5*dq@M@dq
+                after=.5*mass*jnp.dot(vo,vo)+.5*I*jnp.dot(wo,wo)+.5*dq_after@M@dq_after
+                follow_ok,end,braking=joint_impact.postimpact(q,dq_after,M,gravity,lo,hi,rates,trunk,torque,profile.body,capacity)
+                cap=b.racket_max_speed*table.racket_speed_fraction[kind]
+                legal=match&(w<=preparation_window+1e-6)&(jnp.linalg.norm(vr)<=cap+1e-5)&follow_ok&imp_ok&(after<=before+1e-4)&(vo[0]+torso[0]*forward>0)
+                actual=vr*reflect*sign+torso;normal=face*sign;vo=vo*reflect*sign+torso;wo=wo*axial*sign
+                launch=jnp.concatenate((incoming[:3],vo,wo));score=jnp.sum((vo-desired_launch[3:6])**2)+.0001*jnp.sum((wo-desired_launch[6:9])**2)
+                return racket.Impact(launch,actual,actual,normal,impulse*reflect*sign,cap,w,jnp.linalg.norm(vr)*.14*.5,legal,jnp.bool_(True),end*reflect,braking),score
+            entries,scores=jax.vmap(candidate)(centers,faces,times,matches&(kinds==kind)&valid,qs,dqs,Ms,Minvs,Js,angularJs,gravities)
+            chosen=jnp.argmin(jnp.where(entries.feasible,scores,1e12))
+            result=jax.tree.map(lambda x:x[chosen],entries)
+            # Return finite diagnostics for a rejected template instead of inf.
+            return result._replace(preparation_required=jnp.where(jnp.isfinite(result.preparation_required),result.preparation_required,1e3))
+        impact=jax.lax.cond(central,witnessed,lambda _:impact,None)
+
     launch=impact.launch
     limited=limited|impact.limited
     # A failed contact is distinct from a successfully struck ball landing out.
@@ -214,6 +256,7 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     invalid_family=(~strike_zone.height_eligible(incoming[2],b,kind,jnp))|((kind==int(Stroke.VOLLEY))&(bounce_count>0))|((kind==int(Stroke.HALF_VOLLEY))&((bounce_count==0)|(incoming[2]>.40*b.height)|(incoming[5]<0.)))|((kind==int(Stroke.OVERHEAD))&(incoming[2]<.90*b.height))
     timing_required=racket.stroke_ready_time(origin,contact,b,impairment,table,kind,jnp,profile.handedness)
     timing_ok=(racket_mode==0)|(preparation_window+1e-5>=timing_required)
+    timing_ok=jnp.where(central,preparation_window+1e-5>=impact.preparation_required,timing_ok)
     missed=((uniform<failure)&(noise_scale>0))|(~impact.feasible)|(~timing_ok)|((racket_mode==1)&((jnp.linalg.norm(impact.impulse)<1e-6)|invalid_family))
     workload=table.energy[kind]*(.28+.55*pace**2+.12*difficulty)
     recovery=table.recovery[kind]*(1+.5*impairment[0]+.5*impairment[1])*(1+.25*difficulty)
@@ -221,4 +264,4 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     _,yaw,elbow=racket.joint_geometry(contact,impact.face_normal,b,jnp.maximum(0.,preparation_window-preparation),kind,hand_sign,hitter,jnp)
     return Execution(launch,sampled_target,missed,failure,difficulty,workload,
                      recovery,preparation,residual,limited,jnp.linalg.norm(impact.racket_velocity-jnp.concatenate((velocity,jnp.zeros(1,velocity.dtype))))*jnp.where(racket_mode==1,1.,0.),impact.speed_limit,
-                     jnp.where(racket_mode==1,jnp.maximum(impact.preparation_required+preparation,timing_required),impact.preparation_required),impact.swing_length,impact.feasible & timing_ok,impact.limited,impact.followthrough,impact.face_normal,yaw,elbow,impact.racket_velocity)
+                     jnp.where(central,impact.preparation_required,jnp.where(racket_mode==1,jnp.maximum(impact.preparation_required+preparation,timing_required),impact.preparation_required)),impact.swing_length,impact.feasible & timing_ok,impact.limited,impact.followthrough,impact.face_normal,yaw,elbow,impact.racket_velocity)

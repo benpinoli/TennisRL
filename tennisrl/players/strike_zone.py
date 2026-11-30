@@ -102,7 +102,7 @@ def height_eligible(z,body,stroke,xp=np):
     return xp.logical_not(drive)|(z<=drive_height_limit(body))
 
 
-def options(z,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,ball_radius=.0335):
+def options(z,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,ball_radius=.0335,capability=None):
     """Flatten four stroke-family shells, with physically eligible contact flags."""
     a=[geometry(z,body,fatigue,handedness,hitter,xp,fatigue_params,ball_radius,k) for k in FAMILY_IDS]
     offsets=xp.concatenate([v[0] for v in a],axis=0);widths=xp.concatenate([v[1] for v in a]);depth=xp.concatenate([xp.broadcast_to(v[2],(2,)) for v in a])
@@ -110,10 +110,14 @@ def options(z,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,b
     allowed=xp.stack(((bounces==0)|(z<=drive_height_limit(b)),bounces>0,bounces==0,z>=.90*body.height))
     valid=xp.concatenate([v[3] & allowed[i] for i,v in enumerate(a)])
     kinds=xp.stack((xp.where(bounces==0,5,0),xp.where(bounces==0,5,1),xp.asarray(2),xp.asarray(2),xp.asarray(5),xp.asarray(5),xp.asarray(7),xp.asarray(7))).astype(xp.int32)
+    if capability is not None:
+        from . import contact_map
+        extra=contact_map.options(capability,z,body,handedness,hitter,bounces,xp)
+        return tuple(xp.concatenate((a,b),axis=0) for a,b in zip((offsets,widths,depth,valid,kinds),extra))
     return offsets,widths,depth,valid,kinds
 
 
-def matching_options(position,ball_position,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,ball_radius=.0335):
+def matching_options(position,ball_position,body,fatigue,handedness,hitter,bounces,xp=np,fatigue_params=None,ball_radius=.0335,capability=None):
     offsets,widths,depth,valid,kinds=options(ball_position[2],body,fatigue,handedness,hitter,bounces,xp,fatigue_params,ball_radius)
     err=xp.asarray(ball_position[:2])-xp.asarray(position)-offsets
     delta=xp.asarray(ball_position[:2])-xp.asarray(position)
@@ -121,4 +125,10 @@ def matching_options(position,ball_position,body,fatigue,handedness,hitter,bounc
     compact=xp.asarray([False,False,True,True,True,True,False,False])
     lo=xp.minimum(base,offsets[:,1])-widths/2;hi=xp.maximum(base,offsets[:,1])+widths/2
     lateral=xp.where(compact,(delta[1]>=lo-1e-6)&(delta[1]<=hi+1e-6),xp.abs(err[:,1])<=widths/2+1e-6)
-    return valid&(xp.abs(err[:,0])<=depth/2+1e-6)&lateral,kinds
+    matched=valid&(xp.abs(err[:,0])<=depth/2+1e-6)&lateral
+    if capability is not None:
+        from . import contact_map
+        local=xp.concatenate((delta*(1-2*hitter),xp.reshape(ball_position[2],(1,))))
+        extra,extra_kinds=contact_map.match(capability,local,body,handedness,bounces,xp)
+        return xp.concatenate((matched,extra)),xp.concatenate((kinds,extra_kinds))
+    return matched,kinds

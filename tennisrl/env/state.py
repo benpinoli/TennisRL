@@ -46,6 +46,8 @@ class World(NamedTuple):
     shoe_traction: float=.85  # distinct from ball/court friction, provisional
     run_through_mode: int=0  # 0 V11 unpaced pursuit; 1 V12 time-synchronized running
     footwork_experiment: int=0  # 1 split impulse; 2 braking plant; 3 early settling; 4 full post-hit plant; 6 combined; 7 impulse + early settling
+    contact_map_side: int=-1  # experimental active side, -1 both
+    contact_map: object=None  # optional exact-profile offline witness patches
     footwork_side: int=-1  # -1 both; otherwise experimental player only
 
 
