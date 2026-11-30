@@ -1,0 +1,2678 @@
+[
+  {
+    "prior": 0,
+    "seed": 12023,
+    "control": {
+      "win_rate": 0.5078125,
+      "versus_frozen": 0.5078125,
+      "frozen_points": 128,
+      "mean_attempts": 1.75,
+      "mean_launches": 1.6484375,
+      "points_three_launches": 19,
+      "points_five_launches": 5,
+      "learner_launches": 106,
+      "mean_mph": 51.471397399902344,
+      "mean_groundstroke_mph": 56.813724517822266,
+      "learner_groundstrokes": 77,
+      "learner_shots_80mph": 2,
+      "learner_shots_85mph": 2,
+      "learner_unreturned_85mph": 1,
+      "learner_max_mph": 91.19825744628906,
+      "stroke_counts": [
+        43,
+        34,
+        13,
+        0,
+        0,
+        15,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 105,
+      "returns": 46,
+      "moving_contacts": 35,
+      "settled_contacts": 7,
+      "forward_contacts": 14,
+      "mean_contact_speed_mps": 3.3828659057617188,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        61,
+        0,
+        0,
+        0,
+        44,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          107,
+          4
+        ],
+        [
+          52,
+          5,
+          2,
+          5,
+          47
+        ],
+        [
+          7,
+          21,
+          31,
+          52
+        ],
+        [
+          0,
+          46,
+          11,
+          7,
+          17,
+          30
+        ],
+        [
+          108,
+          2,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          51,
+          54
+        ],
+        [
+          0,
+          104,
+          7
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 110727
+    },
+    "learned": {
+      "win_rate": 0.546875,
+      "versus_frozen": 0.546875,
+      "frozen_points": 128,
+      "mean_attempts": 1.671875,
+      "mean_launches": 1.5625,
+      "points_three_launches": 22,
+      "points_five_launches": 3,
+      "learner_launches": 104,
+      "mean_mph": 52.042808532714844,
+      "mean_groundstroke_mph": 57.099246978759766,
+      "learner_groundstrokes": 77,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 1,
+      "learner_unreturned_85mph": 1,
+      "learner_max_mph": 89.36128234863281,
+      "stroke_counts": [
+        43,
+        34,
+        11,
+        0,
+        0,
+        15,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 96,
+      "returns": 42,
+      "moving_contacts": 33,
+      "settled_contacts": 6,
+      "forward_contacts": 10,
+      "mean_contact_speed_mps": 3.393186569213867,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        51,
+        0,
+        0,
+        0,
+        45,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          103,
+          4
+        ],
+        [
+          76,
+          2,
+          1,
+          5,
+          23
+        ],
+        [
+          2,
+          29,
+          20,
+          56
+        ],
+        [
+          0,
+          52,
+          1,
+          0,
+          52,
+          2
+        ],
+        [
+          107,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          4,
+          64,
+          38
+        ],
+        [
+          0,
+          99,
+          8
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 103025
+    },
+    "paired_gain": 15,
+    "paired_loss": 10,
+    "paired_n": 128
+  },
+  {
+    "prior": 0,
+    "seed": 12024,
+    "control": {
+      "win_rate": 0.515625,
+      "versus_frozen": 0.515625,
+      "frozen_points": 128,
+      "mean_attempts": 1.765625,
+      "mean_launches": 1.640625,
+      "points_three_launches": 26,
+      "points_five_launches": 3,
+      "learner_launches": 107,
+      "mean_mph": 51.095298767089844,
+      "mean_groundstroke_mph": 55.60144805908203,
+      "learner_groundstrokes": 81,
+      "learner_shots_80mph": 0,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 76.82246398925781,
+      "stroke_counts": [
+        51,
+        30,
+        12,
+        0,
+        0,
+        13,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 103,
+      "returns": 54,
+      "moving_contacts": 43,
+      "settled_contacts": 7,
+      "forward_contacts": 15,
+      "mean_contact_speed_mps": 3.397326946258545,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        58,
+        0,
+        0,
+        0,
+        45,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          110,
+          5
+        ],
+        [
+          52,
+          5,
+          0,
+          4,
+          54
+        ],
+        [
+          10,
+          32,
+          28,
+          45
+        ],
+        [
+          0,
+          56,
+          9,
+          3,
+          21,
+          26
+        ],
+        [
+          114,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          9,
+          49,
+          56
+        ],
+        [
+          0,
+          109,
+          6
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 111193
+    },
+    "learned": {
+      "win_rate": 0.5234375,
+      "versus_frozen": 0.5234375,
+      "frozen_points": 128,
+      "mean_attempts": 1.7734375,
+      "mean_launches": 1.65625,
+      "points_three_launches": 27,
+      "points_five_launches": 4,
+      "learner_launches": 109,
+      "mean_mph": 52.66062545776367,
+      "mean_groundstroke_mph": 56.76886749267578,
+      "learner_groundstrokes": 84,
+      "learner_shots_80mph": 0,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 79.93560791015625,
+      "stroke_counts": [
+        48,
+        36,
+        12,
+        0,
+        0,
+        12,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 103,
+      "returns": 56,
+      "moving_contacts": 40,
+      "settled_contacts": 11,
+      "forward_contacts": 16,
+      "mean_contact_speed_mps": 3.1821229457855225,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        51,
+        0,
+        0,
+        0,
+        52,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          111,
+          6
+        ],
+        [
+          89,
+          4,
+          1,
+          1,
+          22
+        ],
+        [
+          4,
+          35,
+          20,
+          58
+        ],
+        [
+          0,
+          57,
+          2,
+          0,
+          58,
+          0
+        ],
+        [
+          117,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          65,
+          48
+        ],
+        [
+          0,
+          102,
+          15
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 113068
+    },
+    "paired_gain": 6,
+    "paired_loss": 5,
+    "paired_n": 128
+  },
+  {
+    "prior": 0,
+    "seed": 12025,
+    "control": {
+      "win_rate": 0.5546875,
+      "versus_frozen": 0.5546875,
+      "frozen_points": 128,
+      "mean_attempts": 1.7890625,
+      "mean_launches": 1.625,
+      "points_three_launches": 26,
+      "points_five_launches": 5,
+      "learner_launches": 111,
+      "mean_mph": 51.06879806518555,
+      "mean_groundstroke_mph": 54.635311126708984,
+      "learner_groundstrokes": 83,
+      "learner_shots_80mph": 3,
+      "learner_shots_85mph": 2,
+      "learner_unreturned_85mph": 2,
+      "learner_max_mph": 86.23506164550781,
+      "stroke_counts": [
+        50,
+        33,
+        15,
+        0,
+        0,
+        12,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 97,
+      "returns": 51,
+      "moving_contacts": 44,
+      "settled_contacts": 4,
+      "forward_contacts": 22,
+      "mean_contact_speed_mps": 3.737112283706665,
+      "controller_intent_counts": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        49,
+        0,
+        0,
+        0,
+        47,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          119,
+          2
+        ],
+        [
+          60,
+          5,
+          0,
+          1,
+          55
+        ],
+        [
+          7,
+          24,
+          26,
+          64
+        ],
+        [
+          0,
+          57,
+          11,
+          6,
+          21,
+          26
+        ],
+        [
+          119,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          9,
+          45,
+          65
+        ],
+        [
+          0,
+          114,
+          7
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 112100
+    },
+    "learned": {
+      "win_rate": 0.59375,
+      "versus_frozen": 0.59375,
+      "frozen_points": 128,
+      "mean_attempts": 1.7109375,
+      "mean_launches": 1.5703125,
+      "points_three_launches": 25,
+      "points_five_launches": 3,
+      "learner_launches": 109,
+      "mean_mph": 51.53252410888672,
+      "mean_groundstroke_mph": 55.41169357299805,
+      "learner_groundstrokes": 83,
+      "learner_shots_80mph": 2,
+      "learner_shots_85mph": 2,
+      "learner_unreturned_85mph": 2,
+      "learner_max_mph": 86.05538940429688,
+      "stroke_counts": [
+        47,
+        36,
+        15,
+        0,
+        0,
+        10,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 92,
+      "returns": 48,
+      "moving_contacts": 37,
+      "settled_contacts": 8,
+      "forward_contacts": 18,
+      "mean_contact_speed_mps": 3.3926570415496826,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        43,
+        0,
+        0,
+        0,
+        49,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          114,
+          4
+        ],
+        [
+          77,
+          5,
+          2,
+          1,
+          33
+        ],
+        [
+          2,
+          30,
+          15,
+          71
+        ],
+        [
+          0,
+          59,
+          0,
+          0,
+          59,
+          0
+        ],
+        [
+          117,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          2,
+          68,
+          45
+        ],
+        [
+          0,
+          110,
+          8
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 110324
+    },
+    "paired_gain": 8,
+    "paired_loss": 3,
+    "paired_n": 128
+  },
+  {
+    "prior": 0,
+    "seed": 12026,
+    "control": {
+      "win_rate": 0.453125,
+      "versus_frozen": 0.453125,
+      "frozen_points": 128,
+      "mean_attempts": 1.78125,
+      "mean_launches": 1.671875,
+      "points_three_launches": 24,
+      "points_five_launches": 5,
+      "learner_launches": 107,
+      "mean_mph": 53.414913177490234,
+      "mean_groundstroke_mph": 57.533451080322266,
+      "learner_groundstrokes": 81,
+      "learner_shots_80mph": 3,
+      "learner_shots_85mph": 3,
+      "learner_unreturned_85mph": 2,
+      "learner_max_mph": 91.2118148803711,
+      "stroke_counts": [
+        49,
+        32,
+        18,
+        0,
+        0,
+        7,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 107,
+      "returns": 51,
+      "moving_contacts": 41,
+      "settled_contacts": 4,
+      "forward_contacts": 15,
+      "mean_contact_speed_mps": 3.6460044384002686,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63,
+        0,
+        0,
+        0,
+        44,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          112,
+          3
+        ],
+        [
+          47,
+          7,
+          0,
+          6,
+          55
+        ],
+        [
+          3,
+          32,
+          31,
+          49
+        ],
+        [
+          0,
+          60,
+          11,
+          3,
+          22,
+          19
+        ],
+        [
+          114,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          8,
+          39,
+          66
+        ],
+        [
+          1,
+          105,
+          9
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 113710
+    },
+    "learned": {
+      "win_rate": 0.40625,
+      "versus_frozen": 0.40625,
+      "frozen_points": 128,
+      "mean_attempts": 1.8203125,
+      "mean_launches": 1.6796875,
+      "points_three_launches": 22,
+      "points_five_launches": 6,
+      "learner_launches": 104,
+      "mean_mph": 54.26512908935547,
+      "mean_groundstroke_mph": 58.318885803222656,
+      "learner_groundstrokes": 80,
+      "learner_shots_80mph": 3,
+      "learner_shots_85mph": 2,
+      "learner_unreturned_85mph": 1,
+      "learner_max_mph": 86.258544921875,
+      "stroke_counts": [
+        46,
+        34,
+        13,
+        0,
+        0,
+        9,
+        0,
+        2,
+        0,
+        0
+      ],
+      "receiver_decisions": 111,
+      "returns": 52,
+      "moving_contacts": 39,
+      "settled_contacts": 6,
+      "forward_contacts": 18,
+      "mean_contact_speed_mps": 3.4531912803649902,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        59,
+        0,
+        0,
+        0,
+        52,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          109,
+          7
+        ],
+        [
+          78,
+          7,
+          0,
+          1,
+          30
+        ],
+        [
+          2,
+          32,
+          24,
+          58
+        ],
+        [
+          0,
+          62,
+          0,
+          0,
+          53,
+          1
+        ],
+        [
+          116,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          65,
+          47
+        ],
+        [
+          0,
+          98,
+          18
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 110860
+    },
+    "paired_gain": 6,
+    "paired_loss": 12,
+    "paired_n": 128
+  },
+  {
+    "prior": 1,
+    "seed": 12023,
+    "control": {
+      "win_rate": 0.4765625,
+      "versus_frozen": 0.4765625,
+      "frozen_points": 128,
+      "mean_attempts": 2.28125,
+      "mean_launches": 2.1484375,
+      "points_three_launches": 43,
+      "points_five_launches": 11,
+      "learner_launches": 139,
+      "mean_mph": 53.853179931640625,
+      "mean_groundstroke_mph": 56.53384017944336,
+      "learner_groundstrokes": 119,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 1,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 91.22189331054688,
+      "stroke_counts": [
+        64,
+        55,
+        13,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "receiver_decisions": 136,
+      "returns": 80,
+      "moving_contacts": 64,
+      "settled_contacts": 7,
+      "forward_contacts": 36,
+      "mean_contact_speed_mps": 3.3162741661071777,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        78,
+        0,
+        0,
+        0,
+        58,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          141,
+          4
+        ],
+        [
+          80,
+          1,
+          0,
+          3,
+          61
+        ],
+        [
+          7,
+          21,
+          44,
+          73
+        ],
+        [
+          0,
+          63,
+          19,
+          1,
+          34,
+          28
+        ],
+        [
+          143,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          62,
+          83
+        ],
+        [
+          0,
+          143,
+          2
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 143719
+    },
+    "learned": {
+      "win_rate": 0.578125,
+      "versus_frozen": 0.578125,
+      "frozen_points": 128,
+      "mean_attempts": 2.1796875,
+      "mean_launches": 2.0,
+      "points_three_launches": 42,
+      "points_five_launches": 6,
+      "learner_launches": 134,
+      "mean_mph": 54.04989242553711,
+      "mean_groundstroke_mph": 56.70648193359375,
+      "learner_groundstrokes": 113,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 1,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 91.41732788085938,
+      "stroke_counts": [
+        55,
+        58,
+        12,
+        0,
+        0,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      "receiver_decisions": 122,
+      "returns": 77,
+      "moving_contacts": 64,
+      "settled_contacts": 3,
+      "forward_contacts": 35,
+      "mean_contact_speed_mps": 3.3302254676818848,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63,
+        0,
+        0,
+        0,
+        59,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          136,
+          6
+        ],
+        [
+          126,
+          2,
+          0,
+          0,
+          14
+        ],
+        [
+          4,
+          26,
+          34,
+          78
+        ],
+        [
+          0,
+          46,
+          2,
+          0,
+          93,
+          1
+        ],
+        [
+          142,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          76,
+          64
+        ],
+        [
+          0,
+          141,
+          1
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 128741
+    },
+    "paired_gain": 19,
+    "paired_loss": 6,
+    "paired_n": 128
+  },
+  {
+    "prior": 1,
+    "seed": 12024,
+    "control": {
+      "win_rate": 0.53125,
+      "versus_frozen": 0.53125,
+      "frozen_points": 128,
+      "mean_attempts": 2.2734375,
+      "mean_launches": 2.078125,
+      "points_three_launches": 44,
+      "points_five_launches": 9,
+      "learner_launches": 134,
+      "mean_mph": 54.74473190307617,
+      "mean_groundstroke_mph": 59.357852935791016,
+      "learner_groundstrokes": 103,
+      "learner_shots_80mph": 0,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 77.34510803222656,
+      "stroke_counts": [
+        52,
+        51,
+        15,
+        0,
+        0,
+        15,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 132,
+      "returns": 85,
+      "moving_contacts": 63,
+      "settled_contacts": 9,
+      "forward_contacts": 37,
+      "mean_contact_speed_mps": 3.305748701095581,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        64,
+        0,
+        0,
+        0,
+        68,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          142,
+          4
+        ],
+        [
+          73,
+          2,
+          0,
+          2,
+          69
+        ],
+        [
+          3,
+          18,
+          57,
+          68
+        ],
+        [
+          0,
+          75,
+          17,
+          4,
+          25,
+          25
+        ],
+        [
+          146,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          56,
+          87
+        ],
+        [
+          0,
+          143,
+          3
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 136765
+    },
+    "learned": {
+      "win_rate": 0.5546875,
+      "versus_frozen": 0.5546875,
+      "frozen_points": 128,
+      "mean_attempts": 2.1171875,
+      "mean_launches": 1.96875,
+      "points_three_launches": 45,
+      "points_five_launches": 4,
+      "learner_launches": 128,
+      "mean_mph": 54.87133026123047,
+      "mean_groundstroke_mph": 59.48563003540039,
+      "learner_groundstrokes": 98,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 1,
+      "learner_unreturned_85mph": 1,
+      "learner_max_mph": 89.47666931152344,
+      "stroke_counts": [
+        46,
+        52,
+        13,
+        0,
+        0,
+        16,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 124,
+      "returns": 77,
+      "moving_contacts": 53,
+      "settled_contacts": 12,
+      "forward_contacts": 40,
+      "mean_contact_speed_mps": 3.1627941131591797,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        52,
+        0,
+        0,
+        0,
+        72,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          130,
+          8
+        ],
+        [
+          121,
+          5,
+          0,
+          0,
+          12
+        ],
+        [
+          1,
+          23,
+          42,
+          72
+        ],
+        [
+          0,
+          50,
+          1,
+          0,
+          87,
+          0
+        ],
+        [
+          138,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          73,
+          64
+        ],
+        [
+          0,
+          133,
+          5
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 128836
+    },
+    "paired_gain": 11,
+    "paired_loss": 8,
+    "paired_n": 128
+  },
+  {
+    "prior": 1,
+    "seed": 12025,
+    "control": {
+      "win_rate": 0.5234375,
+      "versus_frozen": 0.5234375,
+      "frozen_points": 128,
+      "mean_attempts": 2.2734375,
+      "mean_launches": 2.078125,
+      "points_three_launches": 41,
+      "points_five_launches": 12,
+      "learner_launches": 138,
+      "mean_mph": 52.72333908081055,
+      "mean_groundstroke_mph": 55.59958267211914,
+      "learner_groundstrokes": 112,
+      "learner_shots_80mph": 3,
+      "learner_shots_85mph": 2,
+      "learner_unreturned_85mph": 1,
+      "learner_max_mph": 86.08430480957031,
+      "stroke_counts": [
+        63,
+        49,
+        14,
+        0,
+        0,
+        10,
+        0,
+        2,
+        0,
+        0
+      ],
+      "receiver_decisions": 128,
+      "returns": 78,
+      "moving_contacts": 57,
+      "settled_contacts": 12,
+      "forward_contacts": 37,
+      "mean_contact_speed_mps": 3.323322296142578,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        72,
+        0,
+        0,
+        0,
+        56,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          143,
+          5
+        ],
+        [
+          75,
+          2,
+          1,
+          3,
+          67
+        ],
+        [
+          9,
+          21,
+          31,
+          87
+        ],
+        [
+          0,
+          72,
+          13,
+          1,
+          36,
+          26
+        ],
+        [
+          146,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          4,
+          3,
+          57,
+          84
+        ],
+        [
+          0,
+          145,
+          3
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 142140
+    },
+    "learned": {
+      "win_rate": 0.6484375,
+      "versus_frozen": 0.6484375,
+      "frozen_points": 128,
+      "mean_attempts": 2.1875,
+      "mean_launches": 2.0234375,
+      "points_three_launches": 43,
+      "points_five_launches": 7,
+      "learner_launches": 141,
+      "mean_mph": 53.23362350463867,
+      "mean_groundstroke_mph": 56.63213348388672,
+      "learner_groundstrokes": 110,
+      "learner_shots_80mph": 3,
+      "learner_shots_85mph": 2,
+      "learner_unreturned_85mph": 2,
+      "learner_max_mph": 85.07723999023438,
+      "stroke_counts": [
+        55,
+        55,
+        17,
+        0,
+        0,
+        11,
+        0,
+        3,
+        0,
+        0
+      ],
+      "receiver_decisions": 118,
+      "returns": 75,
+      "moving_contacts": 55,
+      "settled_contacts": 13,
+      "forward_contacts": 41,
+      "mean_contact_speed_mps": 3.1491026878356934,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        50,
+        0,
+        0,
+        0,
+        68,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          140,
+          5
+        ],
+        [
+          128,
+          2,
+          1,
+          1,
+          13
+        ],
+        [
+          4,
+          21,
+          26,
+          94
+        ],
+        [
+          0,
+          45,
+          0,
+          0,
+          99,
+          1
+        ],
+        [
+          143,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          85,
+          56
+        ],
+        [
+          0,
+          142,
+          3
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 138634
+    },
+    "paired_gain": 20,
+    "paired_loss": 4,
+    "paired_n": 128
+  },
+  {
+    "prior": 1,
+    "seed": 12026,
+    "control": {
+      "win_rate": 0.453125,
+      "versus_frozen": 0.453125,
+      "frozen_points": 128,
+      "mean_attempts": 2.4921875,
+      "mean_launches": 2.28125,
+      "points_three_launches": 53,
+      "points_five_launches": 10,
+      "learner_launches": 143,
+      "mean_mph": 56.648197174072266,
+      "mean_groundstroke_mph": 59.28757858276367,
+      "learner_groundstrokes": 119,
+      "learner_shots_80mph": 3,
+      "learner_shots_85mph": 3,
+      "learner_unreturned_85mph": 3,
+      "learner_max_mph": 91.32296752929688,
+      "stroke_counts": [
+        74,
+        45,
+        15,
+        0,
+        0,
+        7,
+        0,
+        2,
+        0,
+        0
+      ],
+      "receiver_decisions": 149,
+      "returns": 91,
+      "moving_contacts": 78,
+      "settled_contacts": 9,
+      "forward_contacts": 34,
+      "mean_contact_speed_mps": 3.5377418994903564,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        89,
+        0,
+        0,
+        0,
+        60,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          147,
+          8
+        ],
+        [
+          63,
+          2,
+          0,
+          2,
+          88
+        ],
+        [
+          4,
+          23,
+          54,
+          74
+        ],
+        [
+          0,
+          89,
+          16,
+          2,
+          26,
+          22
+        ],
+        [
+          154,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          47,
+          105
+        ],
+        [
+          0,
+          152,
+          3
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 151217
+    },
+    "learned": {
+      "win_rate": 0.5546875,
+      "versus_frozen": 0.5546875,
+      "frozen_points": 128,
+      "mean_attempts": 2.2265625,
+      "mean_launches": 2.0234375,
+      "points_three_launches": 44,
+      "points_five_launches": 4,
+      "learner_launches": 134,
+      "mean_mph": 57.3543701171875,
+      "mean_groundstroke_mph": 60.10728073120117,
+      "learner_groundstrokes": 108,
+      "learner_shots_80mph": 3,
+      "learner_shots_85mph": 3,
+      "learner_unreturned_85mph": 3,
+      "learner_max_mph": 90.92945861816406,
+      "stroke_counts": [
+        59,
+        49,
+        14,
+        0,
+        0,
+        6,
+        0,
+        6,
+        0,
+        0
+      ],
+      "receiver_decisions": 125,
+      "returns": 83,
+      "moving_contacts": 72,
+      "settled_contacts": 6,
+      "forward_contacts": 31,
+      "mean_contact_speed_mps": 3.6009204387664795,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        58,
+        0,
+        0,
+        0,
+        67,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          134,
+          13
+        ],
+        [
+          136,
+          2,
+          0,
+          2,
+          7
+        ],
+        [
+          2,
+          15,
+          43,
+          87
+        ],
+        [
+          0,
+          57,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          146,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          3,
+          80,
+          63
+        ],
+        [
+          0,
+          136,
+          11
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 129310
+    },
+    "paired_gain": 19,
+    "paired_loss": 6,
+    "paired_n": 128
+  },
+  {
+    "prior": 2,
+    "seed": 12023,
+    "control": {
+      "win_rate": 0.4453125,
+      "versus_frozen": 0.4453125,
+      "frozen_points": 128,
+      "mean_attempts": 1.3984375,
+      "mean_launches": 1.21875,
+      "points_three_launches": 8,
+      "points_five_launches": 2,
+      "learner_launches": 75,
+      "mean_mph": 47.50895690917969,
+      "mean_groundstroke_mph": 51.987178802490234,
+      "learner_groundstrokes": 49,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 83.3414077758789,
+      "stroke_counts": [
+        26,
+        23,
+        11,
+        0,
+        0,
+        12,
+        0,
+        3,
+        0,
+        0
+      ],
+      "receiver_decisions": 81,
+      "returns": 22,
+      "moving_contacts": 16,
+      "settled_contacts": 4,
+      "forward_contacts": 8,
+      "mean_contact_speed_mps": 3.4245963096618652,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        48,
+        0,
+        0,
+        0,
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          83,
+          4
+        ],
+        [
+          28,
+          14,
+          1,
+          6,
+          38
+        ],
+        [
+          14,
+          19,
+          17,
+          37
+        ],
+        [
+          0,
+          33,
+          10,
+          2,
+          16,
+          26
+        ],
+        [
+          80,
+          5,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          5,
+          14,
+          28,
+          40
+        ],
+        [
+          1,
+          74,
+          12
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 90861
+    },
+    "learned": {
+      "win_rate": 0.46875,
+      "versus_frozen": 0.46875,
+      "frozen_points": 128,
+      "mean_attempts": 1.359375,
+      "mean_launches": 1.1875,
+      "points_three_launches": 7,
+      "points_five_launches": 0,
+      "learner_launches": 75,
+      "mean_mph": 47.064884185791016,
+      "mean_groundstroke_mph": 51.46335220336914,
+      "learner_groundstrokes": 47,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 83.33679962158203,
+      "stroke_counts": [
+        24,
+        23,
+        12,
+        0,
+        0,
+        13,
+        0,
+        3,
+        0,
+        0
+      ],
+      "receiver_decisions": 77,
+      "returns": 21,
+      "moving_contacts": 16,
+      "settled_contacts": 3,
+      "forward_contacts": 7,
+      "mean_contact_speed_mps": 3.637632131576538,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        40,
+        0,
+        0,
+        0,
+        37,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          84,
+          2
+        ],
+        [
+          48,
+          11,
+          1,
+          1,
+          25
+        ],
+        [
+          10,
+          25,
+          10,
+          41
+        ],
+        [
+          0,
+          45,
+          1,
+          0,
+          40,
+          0
+        ],
+        [
+          82,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          6,
+          38,
+          38
+        ],
+        [
+          0,
+          78,
+          8
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 88372
+    },
+    "paired_gain": 6,
+    "paired_loss": 3,
+    "paired_n": 128
+  },
+  {
+    "prior": 2,
+    "seed": 12024,
+    "control": {
+      "win_rate": 0.4921875,
+      "versus_frozen": 0.4921875,
+      "frozen_points": 128,
+      "mean_attempts": 1.4765625,
+      "mean_launches": 1.328125,
+      "points_three_launches": 13,
+      "points_five_launches": 3,
+      "learner_launches": 82,
+      "mean_mph": 46.010929107666016,
+      "mean_groundstroke_mph": 53.593299865722656,
+      "learner_groundstrokes": 45,
+      "learner_shots_80mph": 0,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 76.54552459716797,
+      "stroke_counts": [
+        28,
+        17,
+        19,
+        0,
+        0,
+        18,
+        0,
+        0,
+        0,
+        0
+      ],
+      "receiver_decisions": 88,
+      "returns": 29,
+      "moving_contacts": 23,
+      "settled_contacts": 3,
+      "forward_contacts": 5,
+      "mean_contact_speed_mps": 4.080411434173584,
+      "controller_intent_counts": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        56,
+        0,
+        0,
+        0,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          86,
+          4
+        ],
+        [
+          29,
+          12,
+          1,
+          4,
+          44
+        ],
+        [
+          10,
+          21,
+          29,
+          30
+        ],
+        [
+          1,
+          37,
+          9,
+          8,
+          13,
+          22
+        ],
+        [
+          89,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          12,
+          23,
+          50
+        ],
+        [
+          0,
+          81,
+          9
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 96669
+    },
+    "learned": {
+      "win_rate": 0.4765625,
+      "versus_frozen": 0.4765625,
+      "frozen_points": 128,
+      "mean_attempts": 1.5546875,
+      "mean_launches": 1.4140625,
+      "points_three_launches": 17,
+      "points_five_launches": 6,
+      "learner_launches": 89,
+      "mean_mph": 47.89786148071289,
+      "mean_groundstroke_mph": 55.1245002746582,
+      "learner_groundstrokes": 51,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 80.15508270263672,
+      "stroke_counts": [
+        31,
+        20,
+        18,
+        0,
+        0,
+        19,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 92,
+      "returns": 37,
+      "moving_contacts": 31,
+      "settled_contacts": 2,
+      "forward_contacts": 11,
+      "mean_contact_speed_mps": 4.137697219848633,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        54,
+        0,
+        0,
+        0,
+        38,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          95,
+          3
+        ],
+        [
+          57,
+          14,
+          1,
+          1,
+          25
+        ],
+        [
+          9,
+          29,
+          21,
+          39
+        ],
+        [
+          0,
+          59,
+          1,
+          0,
+          33,
+          5
+        ],
+        [
+          97,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          6,
+          34,
+          53
+        ],
+        [
+          0,
+          88,
+          10
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 101496
+    },
+    "paired_gain": 4,
+    "paired_loss": 6,
+    "paired_n": 128
+  },
+  {
+    "prior": 2,
+    "seed": 12025,
+    "control": {
+      "win_rate": 0.546875,
+      "versus_frozen": 0.546875,
+      "frozen_points": 128,
+      "mean_attempts": 1.578125,
+      "mean_launches": 1.453125,
+      "points_three_launches": 18,
+      "points_five_launches": 4,
+      "learner_launches": 100,
+      "mean_mph": 46.572689056396484,
+      "mean_groundstroke_mph": 50.12282180786133,
+      "learner_groundstrokes": 71,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 84.90848541259766,
+      "stroke_counts": [
+        46,
+        25,
+        11,
+        0,
+        0,
+        16,
+        0,
+        2,
+        0,
+        0
+      ],
+      "receiver_decisions": 86,
+      "returns": 38,
+      "moving_contacts": 33,
+      "settled_contacts": 5,
+      "forward_contacts": 11,
+      "mean_contact_speed_mps": 4.003233909606934,
+      "controller_intent_counts": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        56,
+        0,
+        0,
+        0,
+        28,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          105,
+          3
+        ],
+        [
+          36,
+          12,
+          1,
+          9,
+          50
+        ],
+        [
+          14,
+          25,
+          25,
+          44
+        ],
+        [
+          0,
+          49,
+          10,
+          7,
+          14,
+          28
+        ],
+        [
+          105,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          5,
+          7,
+          34,
+          62
+        ],
+        [
+          0,
+          100,
+          8
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 108252
+    },
+    "learned": {
+      "win_rate": 0.5625,
+      "versus_frozen": 0.5625,
+      "frozen_points": 128,
+      "mean_attempts": 1.53125,
+      "mean_launches": 1.4140625,
+      "points_three_launches": 17,
+      "points_five_launches": 1,
+      "learner_launches": 97,
+      "mean_mph": 47.99579620361328,
+      "mean_groundstroke_mph": 52.467674255371094,
+      "learner_groundstrokes": 67,
+      "learner_shots_80mph": 2,
+      "learner_shots_85mph": 1,
+      "learner_unreturned_85mph": 1,
+      "learner_max_mph": 85.05975341796875,
+      "stroke_counts": [
+        41,
+        26,
+        13,
+        0,
+        0,
+        15,
+        0,
+        2,
+        0,
+        0
+      ],
+      "receiver_decisions": 84,
+      "returns": 34,
+      "moving_contacts": 29,
+      "settled_contacts": 4,
+      "forward_contacts": 15,
+      "mean_contact_speed_mps": 4.126561164855957,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        47,
+        0,
+        0,
+        0,
+        37,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          101,
+          3
+        ],
+        [
+          63,
+          11,
+          0,
+          4,
+          26
+        ],
+        [
+          7,
+          30,
+          14,
+          53
+        ],
+        [
+          0,
+          51,
+          1,
+          0,
+          51,
+          1
+        ],
+        [
+          102,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          7,
+          47,
+          47
+        ],
+        [
+          0,
+          96,
+          8
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 103853
+    },
+    "paired_gain": 10,
+    "paired_loss": 8,
+    "paired_n": 128
+  },
+  {
+    "prior": 2,
+    "seed": 12026,
+    "control": {
+      "win_rate": 0.515625,
+      "versus_frozen": 0.515625,
+      "frozen_points": 128,
+      "mean_attempts": 1.5546875,
+      "mean_launches": 1.3828125,
+      "points_three_launches": 15,
+      "points_five_launches": 2,
+      "learner_launches": 87,
+      "mean_mph": 48.546287536621094,
+      "mean_groundstroke_mph": 54.83272933959961,
+      "learner_groundstrokes": 51,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 1,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 92.83778381347656,
+      "stroke_counts": [
+        34,
+        17,
+        18,
+        0,
+        0,
+        17,
+        0,
+        1,
+        0,
+        0
+      ],
+      "receiver_decisions": 90,
+      "returns": 33,
+      "moving_contacts": 26,
+      "settled_contacts": 2,
+      "forward_contacts": 10,
+      "mean_contact_speed_mps": 3.713834047317505,
+      "controller_intent_counts": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        54,
+        0,
+        0,
+        0,
+        34,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          87,
+          10
+        ],
+        [
+          25,
+          18,
+          3,
+          5,
+          46
+        ],
+        [
+          18,
+          16,
+          30,
+          33
+        ],
+        [
+          0,
+          48,
+          8,
+          5,
+          14,
+          22
+        ],
+        [
+          91,
+          3,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          6,
+          10,
+          26,
+          55
+        ],
+        [
+          0,
+          83,
+          14
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 103050
+    },
+    "learned": {
+      "win_rate": 0.4921875,
+      "versus_frozen": 0.4921875,
+      "frozen_points": 128,
+      "mean_attempts": 1.5078125,
+      "mean_launches": 1.3515625,
+      "points_three_launches": 14,
+      "points_five_launches": 2,
+      "learner_launches": 85,
+      "mean_mph": 48.055782318115234,
+      "mean_groundstroke_mph": 54.4556999206543,
+      "learner_groundstrokes": 51,
+      "learner_shots_80mph": 1,
+      "learner_shots_85mph": 0,
+      "learner_unreturned_85mph": 0,
+      "learner_max_mph": 84.22608947753906,
+      "stroke_counts": [
+        32,
+        19,
+        16,
+        0,
+        0,
+        18,
+        0,
+        0,
+        0,
+        0
+      ],
+      "receiver_decisions": 88,
+      "returns": 30,
+      "moving_contacts": 25,
+      "settled_contacts": 1,
+      "forward_contacts": 8,
+      "mean_contact_speed_mps": 4.266624927520752,
+      "controller_intent_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        44,
+        0,
+        0,
+        0,
+        44,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tactical_choice_counts": [
+        [
+          0,
+          0,
+          87,
+          7
+        ],
+        [
+          53,
+          20,
+          1,
+          2,
+          18
+        ],
+        [
+          11,
+          27,
+          12,
+          44
+        ],
+        [
+          0,
+          58,
+          0,
+          0,
+          36,
+          0
+        ],
+        [
+          92,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          6,
+          34,
+          51
+        ],
+        [
+          0,
+          74,
+          20
+        ]
+      ],
+      "racket_overlimit": 0,
+      "physics_steps": 98759
+    },
+    "paired_gain": 8,
+    "paired_loss": 11,
+    "paired_n": 128
+  }
+]
