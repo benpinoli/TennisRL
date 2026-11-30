@@ -130,7 +130,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
     pulse_enabled=(world.split_step_mode==1)|(world.split_step_mode==2)|(world.split_step_mode==4)
     peak=split_step.shared_peak(body.mass,impairment,jnp)
     traction_g=jnp.where(pulse_enabled,world.shoe_traction*world.air.gravity,jnp.inf)
-    impulse_mode=(world.footwork_experiment==1)&((world.footwork_side<0)|(world.footwork_side==receiver))
+    impulse_mode=((world.footwork_experiment==1)|(world.footwork_experiment==6)|(world.footwork_experiment==7))&((world.footwork_side<0)|(world.footwork_side==receiver))
     impulse=split_step.extra_drive_impulse(body,peak,traction_g,motor_wait,jnp)
     origin=racket.recover(state.racket_origins[receiver],body,impairment,jnp.maximum(0.,wait-state.readiness[receiver]),jnp)
     dt=jnp.where(world.strike_mode==1,jnp.minimum(world.dt,1/120),world.dt*2)
@@ -260,10 +260,10 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
     traction_g=jnp.where(pulse_enabled,world.shoe_traction*world.air.gravity,jnp.inf)
     receiver_exp=(world.footwork_side<0)|(world.footwork_side==receiver)
     hitter_exp=(world.footwork_side<0)|(world.footwork_side==hitter)
-    impulse_mode=(world.footwork_experiment==1)&receiver_exp
-    brake_r=(world.footwork_experiment==2)&receiver_exp
-    brake_h=((world.footwork_experiment==2)|(world.footwork_experiment==4))&hitter_exp
-    full_plant=(world.footwork_experiment==4)&hitter_exp
+    impulse_mode=((world.footwork_experiment==1)|(world.footwork_experiment==6)|(world.footwork_experiment==7))&receiver_exp
+    brake_r=((world.footwork_experiment==2)|(world.footwork_experiment==6))&receiver_exp
+    brake_h=((world.footwork_experiment==2)|(world.footwork_experiment==4)|(world.footwork_experiment==6))&hitter_exp
+    full_plant=((world.footwork_experiment==4)|(world.footwork_experiment==6))&hitter_exp
     impulse=split_step.extra_drive_impulse(rb,peak,traction_g,motor_wait,jnp)
     hb=effective_body(hp.body,state.fatigue[hitter],hp.fatigue,jnp)
     hi=effective_fatigue(state.fatigue[hitter],hp.fatigue,jnp)
@@ -282,7 +282,7 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
     turn_delay=jnp.maximum(0.,jnp.linalg.norm(initial_v)-projected)/jnp.maximum(rb.braking,1e-5)
     time_for_settle=jnp.maximum(0.,forecast.planned_time-motor_wait-split_step.SETTLE_BUFFER_S-turn_delay)
     stop_reach=_stopping_travel(time_for_settle,projected,rb._replace(max_speed=jnp.maximum(axis,.1)))
-    early_settle=(world.footwork_experiment==3)&receiver_exp&planned_running&forecast.found&(time_for_settle>0)&(dist<=stop_reach)&(dist>=jnp.maximum(projected,0.)**2/(2*rb.braking)-.04)
+    early_settle=((world.footwork_experiment==3)|(world.footwork_experiment==6)|(world.footwork_experiment==7))&receiver_exp&planned_running&forecast.found&(time_for_settle>0)&(dist<=stop_reach)&(dist>=jnp.maximum(projected,0.)**2/(2*rb.braking)-.04)
     receiver_origin=racket.recover(state.racket_origins[receiver],rb,ri,jnp.maximum(0.,reaction_wait-state.readiness[receiver]),jnp)
     initial=Exchange(launch,state.positions,state.velocities,state.fatigue,state.readiness,
                      jnp.float32(0),jnp.float32(preparation_credit),jnp.int32(initial_bounces),jnp.bool_(False),jnp.int32(Reason.ACTIVE),
@@ -337,8 +337,12 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         time_to_target=jnp.where(world.run_through_mode==1,jnp.maximum(0.,forecast.planned_time-e.time),-1.)
         running=running&((world.run_through_mode==0)|(e.time<forecast.planned_time))&(~early_settle)
         plant_start=jnp.maximum(motor_wait,forecast.planned_time-split_step.PLANT_S)
-        rplant=brake_r&(~planned_running)&(e.time>=plant_start)&(e.time<plant_start+split_step.PLANT_S)
-        rstart=brake_r&(~planned_running)&(e.time<plant_start)&(t>=plant_start)
+        # Do not spend another plant impulse during the compressed first
+        # stance. A short deadline may therefore have no additional plant.
+        plant_start=jnp.where(world.footwork_experiment==6,jnp.maximum(plant_start,split_step.LANDING_S+split_step.STRIDE_DURATION_S),plant_start)
+        plant_available=(world.footwork_experiment!=6)|(plant_start<forecast.planned_time)
+        rplant=plant_available&brake_r&((~planned_running)|early_settle)&(e.time>=plant_start)&(e.time<plant_start+split_step.PLANT_S)
+        rstart=plant_available&brake_r&((~planned_running)|early_settle)&(e.time<plant_start)&(t>=plant_start)
         rdist=jnp.linalg.norm(rtarget-rpos)
         rstart=rstart&(rdist<=jnp.linalg.norm(rvel)**2/(2*jnp.maximum(rb.braking,1e-5))+.15)
         rvel=jnp.where(rstart,split_step.brake_impulse(rvel,rjump,jnp),rvel)

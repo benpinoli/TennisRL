@@ -12,7 +12,7 @@ from tennisrl.evaluation.rollout import sample_batch
 from tennisrl.training import controller as c,checkpoint
 from tools.train import sample_pair_batch
 
-LABELS=('native_v12','split_impulse','braking_plant','early_settle','full_post_hit_plant')
+LABELS=('native_v12','split_impulse','braking_plant','early_settle','full_post_hit_plant','unused','combined','impulse_early_settle')
 SURFACES=(('hard',HARD,.85),('clay',CLAY,.68),('grass',GRASS,.58))
 
 def summarize(f,tr,sides):
