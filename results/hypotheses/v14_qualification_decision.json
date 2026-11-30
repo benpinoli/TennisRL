@@ -1,0 +1,38 @@
+[
+  {
+    "mode": 6,
+    "passed": true,
+    "win_delta": 0.007378472222222222,
+    "ci95": [
+      -0.0013020833333333333,
+      0.016493055555555556
+    ],
+    "contact_delta": 0.007625066322054619,
+    "baseline": {
+      "wins": 1352,
+      "resolved": 2304,
+      "decisions": 1627,
+      "returns": 815,
+      "moving_contacts": 689,
+      "settled_contacts": 22,
+      "forward_contacts": 343,
+      "contact_speed_sum": 2991.327018737793,
+      "next_reply_launches": 708,
+      "racket_overlimit": 0,
+      "total_launches": 3416
+    },
+    "variant": {
+      "wins": 1369,
+      "resolved": 2304,
+      "decisions": 1638,
+      "returns": 833,
+      "moving_contacts": 654,
+      "settled_contacts": 107,
+      "forward_contacts": 341,
+      "contact_speed_sum": 2936.651237487793,
+      "next_reply_launches": 739,
+      "racket_overlimit": 0,
+      "total_launches": 3458
+    }
+  }
+]
