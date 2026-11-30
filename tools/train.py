@@ -107,7 +107,7 @@ def main():
     parser.add_argument("--policy-model",choices=["neural","multinomial"],default="neural")
     parser.add_argument("--strike-mode",choices=["narrow","circle"],default="narrow")
     parser.add_argument("--racket-mode",choices=["physical","legacy"],default="physical")
-    parser.add_argument("--split-step-mode",type=int,choices=[0,1,2,3],default=1,help="0 V8 control, 1 shared split-step + earlier motor onset, 2 pulse only, 3 onset only")
+    parser.add_argument("--split-step-mode",type=int,choices=[0,1,2,3,4],default=4,help="0 V8 control, 1 V9 joint, 2 pulse only, 3 onset only, 4 V10 active first stride")
     parser.add_argument("--population",type=int,default=88)
     parser.add_argument("--history-size",type=int,default=8)
     parser.add_argument("--history-interval",type=int,default=10)
@@ -176,7 +176,7 @@ def main():
     cumulative_points=0
     config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()}
     config["obs_dim"]=obs_dim
-    config["geometry_version"]=9
+    config["geometry_version"]=10
     config["lateral_noise_model"]=1
     config["frozen_fingerprints"]=fingerprints
     config["base_mixture"]=dict(zip(opponent_names,np.asarray(base_prob).tolist()))
@@ -184,7 +184,7 @@ def main():
     if args.resume:
         params,optimizer,bank,key,meta=checkpoint.load(args.resume)
         old=meta["config"]
-        if old.get("geometry_version")!=9 or old.get("lateral_noise_model")!=1 or old.get("split_step_mode")!=args.split_step_mode:
+        if old.get("geometry_version")!=10 or old.get("lateral_noise_model")!=1 or old.get("split_step_mode")!=args.split_step_mode:
             parser.error("Old checkpoint used different physical dynamics; use old Git revision or --initialize-from for transfer, not exact resume")
         for name in ("seed","hidden","population","history_size","history_interval","self_play_start",
                      "historical_fraction","batch","horizon","dt","noise","epochs","learning_rate","entropy","obs_dim","controller","randomize_world","compact_factor","coverage","fatigue_response_spread","policy_model","strike_mode","racket_mode"):

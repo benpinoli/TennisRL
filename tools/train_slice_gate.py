@@ -27,7 +27,7 @@ def latest(out):
     return blob,meta
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',required=True,type=Path);p.add_argument('--backup',required=True,type=Path);p.add_argument('--first-target',type=int,default=1_000_000);p.add_argument('--second-target',type=int,default=5_000_000);p.add_argument('--audit-points',type=int,default=512);p.add_argument('--simulation-chunk',type=int,default=0);p.add_argument('--simulation-staged',action='store_true');p.add_argument('--split-step-mode',type=int,choices=[0,1,2,3],default=1);p.add_argument('--stop-after-first',action='store_true',help='Audit and stop at the first target irrespective of slices');a=p.parse_args();out=a.out.resolve();backup=a.backup.resolve();out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',required=True,type=Path);p.add_argument('--backup',required=True,type=Path);p.add_argument('--first-target',type=int,default=1_000_000);p.add_argument('--second-target',type=int,default=5_000_000);p.add_argument('--audit-points',type=int,default=512);p.add_argument('--simulation-chunk',type=int,default=0);p.add_argument('--simulation-staged',action='store_true');p.add_argument('--split-step-mode',type=int,choices=[0,1,2,3,4],default=4);p.add_argument('--stop-after-first',action='store_true',help='Audit and stop at the first target irrespective of slices');a=p.parse_args();out=a.out.resolve();backup=a.backup.resolve();out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
     first=math.ceil(a.first_target/BATCH);second=math.ceil(a.second_target/BATCH);stop=False;child=None;last=-1
     def sig(signum,frame):
         nonlocal stop

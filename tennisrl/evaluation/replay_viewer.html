@@ -23,7 +23,7 @@ header,main{max-width:1390px;margin:auto;padding:18px 24px}header{display:flex;a
 <g id="staticLines" stroke="#e7f5f0" stroke-width=".08" fill="none"><path d="M -6.4 -4.115 V 4.115 M 6.4 -4.115 V 4.115 M -6.4 0 H 6.4 M -11.885 0 H -11.5 M 11.5 0 H 11.885"/><line x1="0" y1="-5.1" x2="0" y2="5.1" stroke="#eff2ff" stroke-width=".16"/><circle cx="0" cy="-5.1" r=".17" fill="#e7f5f0"/><circle cx="0" cy="5.1" r=".17" fill="#e7f5f0"/></g>
 <g id="markers"></g><polyline id="trail" fill="none" stroke="#d6fa68" stroke-width=".12" stroke-linecap="round" opacity=".8"/>
 <g id="recoveryPlan"><line id="recoveryLine" stroke="var(--recovery)" stroke-width=".085" stroke-dasharray=".28 .22" opacity=".75"/><circle id="recoveryTarget" r=".20" fill="none" stroke="var(--recovery)" stroke-width=".09"/><text id="recoveryLabel" text-anchor="middle" fill="var(--recovery)" stroke="#213650" stroke-width=".06" paint-order="stroke" font-size=".36" font-weight="bold">Recovery target</text></g><g id="aim"><circle r=".42" fill="none" stroke="#f0faf1" stroke-width=".07" stroke-dasharray=".16 .14"/><path d="M -.7 0 H -.25 M .25 0 H .7 M 0 -.7 V -.25 M 0 .25 V .7" stroke="#f3fff4" stroke-width=".07"/></g>
-<g id="defensePlan" style="display:none"><line id="defenseLine" stroke="#f7d36e" stroke-width=".10" stroke-dasharray=".12 .16" opacity=".85"/><circle id="defenseTarget" r=".28" fill="none" stroke="#f7d36e" stroke-width=".11"/><text id="defenseLabel" text-anchor="middle" fill="#f7d36e" stroke="#16485b" stroke-width=".06" paint-order="stroke" font-size=".36" font-weight="bold">Receiver forecast</text></g><g id="contactMark"><path d="M 0 -.25 L .25 0 L 0 .25 L -.25 0 Z" fill="none" stroke="#fff" stroke-width=".09"/><text x="0" y="-.42" text-anchor="middle" fill="#fff" stroke="#16485b" stroke-width=".075" paint-order="stroke" font-size=".34" font-weight="bold">Contact</text></g>
+<g id="defensePlan" style="display:none"><line id="defenseLine" stroke="#f7d36e" stroke-width=".10" stroke-dasharray=".12 .16" opacity=".85"/><circle id="defenseTarget" r=".28" fill="none" stroke="#f7d36e" stroke-width=".11"/><text id="defenseLabel" text-anchor="middle" fill="#f7d36e" stroke="#16485b" stroke-width=".06" paint-order="stroke" font-size=".36" font-weight="bold">Receiver forecast</text></g><circle id="splitRing" r=".47" fill="none" stroke="#ea9cff" stroke-width=".09" style="display:none"/><g id="contactMark"><path d="M 0 -.25 L .25 0 L 0 .25 L -.25 0 Z" fill="none" stroke="#fff" stroke-width=".09"/><text x="0" y="-.42" text-anchor="middle" fill="#fff" stroke="#16485b" stroke-width=".075" paint-order="stroke" font-size=".34" font-weight="bold">Contact</text></g>
 <g id="pa"><g id="zones0"></g><circle r=".32" fill="#67d9ff" stroke="#18344a" stroke-width=".08"/></g>
 <g id="pb"><g id="zones1"></g><circle r=".32" fill="#ffb45d" stroke="#4d3322" stroke-width=".08"/></g>
 <circle id="shadow" r=".25" fill="#071923" opacity=".45"/><circle id="ball" r=".24" fill="#d6fa68" stroke="#213500" stroke-width=".075"/>
@@ -31,7 +31,7 @@ header,main{max-width:1390px;margin:auto;padding:18px 24px}header{display:flex;a
 </svg></div>
 <div class="control"><button class="primary" id="play" aria-label="Play pause">▶ Play</button><button id="previous">‹ Shot</button><button id="next">Shot ›</button><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><span class="time" id="time"></span></div>
 <input class="scrubber" type="range" min="0" max="1" step="any" value="0" id="seek" aria-label="Point playback timeline">
-<div class="legend"><span><i class="dot" style="background:var(--a)"></i>Player A</span><span><i class="dot" style="background:var(--b)"></i>Player B</span><span><i class="dot" style="background:var(--ball)"></i>Ball</span><span><i class="dot" style="background:var(--latest)"></i>Latest actual landing</span><span>⊕ Intended landing target</span><span>◇ Actual racket contact</span><span id="defenseLegend" style="color:#f7d36e;display:none">◌ Receiver forecast target</span><span>▯ F / B: strike-zone slices</span><label style="color:var(--recovery);cursor:pointer"><input type="checkbox" id="showRecovery" checked> Dashed recovery plan</label></div>
+<div class="legend"><span><i class="dot" style="background:var(--a)"></i>Player A</span><span><i class="dot" style="background:var(--b)"></i>Player B</span><span><i class="dot" style="background:var(--ball)"></i>Ball</span><span><i class="dot" style="background:var(--latest)"></i>Latest actual landing</span><span>⊕ Intended landing target</span><span>◇ Actual racket contact</span><span id="splitLegend" style="color:#ea9cff;display:none">◌ Split-step phase</span><span id="defenseLegend" style="color:#f7d36e;display:none">◌ Receiver forecast target</span><span>▯ F / B: strike-zone slices</span><label style="color:var(--recovery);cursor:pointer"><input type="checkbox" id="showRecovery" checked> Dashed recovery plan</label></div>
 <div class="side"><h2>Ball elevation · side view</h2><svg id="elev" viewBox="0 0 720 175" role="img" aria-label="Ball height in meters with net and flight trajectory">
 <rect x="0" y="0" width="720" height="175" rx="6" fill="#102838"/>
 <g id="elevGrid"></g><polyline id="elevPath" fill="none" stroke="#d6fa68" stroke-width="2.4" stroke-linecap="round"/><circle id="elevBall" r="4.5" fill="#d6fa68" stroke="#132a11"/>
@@ -44,7 +44,7 @@ header,main{max-width:1390px;margin:auto;padding:18px 24px}header{display:flex;a
 <div class="stat"><label>Signed topspin</label><strong id="spinStat">—</strong><small>RPM (+topspin / −backspin)</small></div>
 <div class="stat"><label>Height</label><strong id="heightStat">—</strong><small>m above court</small></div><div class="stat"><label>Downward acceleration</label><strong id="downStat">—</strong><small>g, gravity + drag + Magnus</small></div><div class="stat"><label>Magnus only</label><strong id="magnusStat">—</strong><small>g downward</small></div>
 <div class="stat"><label>Shot</label><strong id="shotStat">—</strong><small id="strokeStat">—</small></div>
-</div><p class="fine" id="spinVector"></p><p class="fine" id="shotDetail"></p><p class="fine" id="racketDetail"></p><p class="fine" id="bounceDetail"></p><p class="fine" id="jointDetail"></p></div><div class="card" style="margin-top:14px;display:none" id="defenseCard"><h2>Receiver diagnostic</h2><p class="fine" id="defenseForecast"></p><p class="fine" id="defenseLive"></p><p class="fine" id="defenseSummary"></p><p class="fine" id="caseNote"></p><div class="control"><button id="closestDefense">Closest approach</button><button id="forecastDefense">Forecast time</button></div></div><div class="card" style="margin-top:14px"><h2>Policy probabilities</h2><div id="policyProbs"></div><p class="fine" id="policyContext"></p><p class="fine" id="prepMargins"></p></div>
+</div><p class="fine" id="spinVector"></p><p class="fine" id="shotDetail"></p><p class="fine" id="racketDetail"></p><p class="fine" id="bounceDetail"></p><p class="fine" id="jointDetail"></p></div><div class="card" style="margin-top:14px;display:none" id="defenseCard"><h2>Receiver diagnostic</h2><p class="fine" id="defenseForecast"></p><p class="fine" id="splitLive" style="color:#ea9cff"></p><p class="fine" id="defenseLive"></p><p class="fine" id="defenseSummary"></p><p class="fine" id="caseNote"></p><div class="control"><button id="closestDefense">Closest approach</button><button id="forecastDefense">Forecast time</button><button id="splitPeakDefense" style="display:none">Split-step peak</button></div></div><div class="card" style="margin-top:14px"><h2>Policy probabilities</h2><div id="policyProbs"></div><p class="fine" id="policyContext"></p><p class="fine" id="prepMargins"></p></div>
 <div class="card" style="margin-top:14px"><h2>Player states</h2><div id="players"></div><p class="fine">Fatigue is a four-dimensional state, not a percentage of match time. Values are illustrative.</p><h2 style="margin-top:12px">3D strike shells · front projection</h2><svg id="zoneView" viewBox="0 0 320 180" style="width:100%;background:#0b1b29;border-radius:8px" role="img" aria-label="Height versus lateral strike zone shells"><g id="zoneShapes"></g><line id="zoneBallHeight" x1="5" x2="315" stroke="#d6fa68" stroke-width="1.6" stroke-dasharray="4 3"/></svg><p class="fine">Vertical slices show the initial fatigue-conditioned shells; the dashed line is current ball height. Top-down zones update as fatigue and height change. Dashed outlines show maximum compact volley/slice reach; the elbow can adjust between the two positions.</p></div>
 <div class="card shots"><h2>Shot timeline</h2><div id="shotlist" class="shotlist"></div><p class="fine">Click a shot to jump to its racket contact. The target is intended, not guaranteed.</p></div>
 </aside>
@@ -54,7 +54,7 @@ header,main{max-width:1390px;margin:auto;padding:18px 24px}header{display:flex;a
 <script>
 "use strict";
 const cases=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id), svgNS="http://www.w3.org/2000/svg";
-let replay,frames,landingMarks=[],contactStarts=[],t=0,playing=false,last=0,activeShot=-1,elevMax=5;
+let replay,frames,landingMarks=[],contactStarts=[],t=0,playing=false,last=0,activeShot=-1,elevMax=5,inspectionShot=null;
 const heads=["Depth","Lateral aim","Pace","Spin","Stroke","Recovery depth","Recovery lateral"];
 const choices=[["3.2m","5.8m","8.2m","10.4m"],["R 3.35","R 1.7","Center","L 1.7","L 3.35"],["22%","48%","74%","95%"],["Flat","Top","Heavy top","Back","Side R","Side L"],["Auto","Slice","Drop","Lob","Flick","Volley","Half volley","Overhead"],["Net","Mid","Baseline","Deep"],["Right","Center","Left"]];
 const labels=["Legs","Upper body","Coordination","Endurance"],colors=["#67d9ff","#ffb45d"],reasonNames={ACTIVE:"Returned",DOUBLE_BOUNCE:"Second bounce · no return",OUT:"Out",NET:"Net",MISSED_CONTACT:"Missed contact",SHOT_LIMIT:"Shot limit",FLIGHT_TIMEOUT:"Flight timeout",INVALID_CONTACT:"Invalid contact"};
@@ -63,8 +63,8 @@ function create(tag,attrs,parent){let e=document.createElementNS(svgNS,tag);for(
 function el(tag, cls, text, parent){let e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.append(e);return e}
 function setPos(id,x,y){$(id).setAttribute("transform",`translate(${x} ${-y})`)}
 function ballPos(id,x,y){$(id).setAttribute("cx",x);$(id).setAttribute("cy",-y)}
-function seekTo(v){t=Math.max(0,Math.min(replay.duration,v));render()}
-function frameIndex(time){let l=0,r=frames.length;while(l<r){let m=(l+r)>>1;if(frames[m].t<=time+replay.start_time+.000001)l=m+1;else r=m}return Math.max(0,l-1)}
+function seekTo(v,shotNumber=null){inspectionShot=shotNumber;t=Math.max(0,Math.min(replay.duration,v));render()}
+function frameIndex(time){let l=0,r=frames.length;while(l<r){let m=(l+r)>>1;if(frames[m].t<=time+replay.start_time+.000001)l=m+1;else r=m}let index=Math.max(0,l-1);while(inspectionShot!==null&&index>0&&frames[index].shot>inspectionShot&&Math.abs(frames[index].t-(time+replay.start_time))<.00001)index--;return index}
 function interp(a,b,t){if(!b||b.shot!==a.shot||b.t<=a.t)return a;const q=Math.max(0,Math.min(1,(t+replay.start_time-a.t)/(b.t-a.t)));const mix=(x,y)=>x.map((v,i)=>v+(y[i]-v)*q);return {...a,ball:a.bounces!==b.bounces?[...mix(a.ball.slice(0,3),b.ball.slice(0,3)),...a.ball.slice(3)]:mix(a.ball,b.ball),players:a.players.map((x,i)=>mix(x,b.players[i])),velocity:a.velocity.map((x,i)=>mix(x,b.velocity[i])),fatigue:a.fatigue.map((x,i)=>mix(x,b.fatigue[i]))}}
 function ep(x,z){return [360+x*19,155-z/elevMax*133]}
 function render(){
@@ -103,10 +103,25 @@ function render(){
  $("defenseLive").textContent=fd&&fd.active?(fd.shell_gap_m==null?"No height-eligible shell":("Nearest "+fd.nearest_stroke+" shell gap "+fmt(fd.shell_gap_m,2)+" m · preparation margin "+(fd.prep_margin_s>=0?"+":"")+fmt(fd.prep_margin_s,2)+" s · "+(fd.matched?(fd.prepared?(fd.timing_allowed?"ready":"timing gate blocked"):"insufficient prep"):"outside shell"))):"Ball not in an active receiver-side contact window.";
  $("defenseSummary").textContent="Whole shot: "+(df.min_shell_gap_m==null?"no eligible height":("closest shell gap "+fmt(df.min_shell_gap_m,3)+" m at "+fmt(df.closest_time_s,2)+" s"))+" · peak receiver speed "+fmt(df.max_receiver_speed_mph,1)+" mph · "+(df.ever_prepared?"entered prepared shell":df.ever_matched?"entered shell, never prepared":"never entered shell")+(df.prepared_but_timing_blocked?" · forecast timing blocked a prepared window":"")+".";
  }else{$("defenseForecast").textContent="No outgoing flight: inspect the attempted stroke's preparation and contact failure telemetry.";$("defenseLive").textContent="";$("defenseSummary").textContent="";}
+ const ss=df?.split_step;
+ $("splitLegend").style.display=ss?"":"none";
+ $("splitPeakDefense").style.display=ss?"":"none";
+ $("splitPeakDefense").onclick=()=>{if(ss){playing=false;$("play").textContent="▶ Play";seekTo(shot.start-replay.start_time+Math.min(ss.landing_s+ss.rise_s,shot.duration))}};
+ $("splitRing").style.display="none";$("splitLive").textContent="";
+ if(ss){
+   const local=Math.max(0,t+replay.start_time-shot.start),u=local-ss.landing_s;
+   const p=Math.max(0,Math.min(u/ss.rise_s,(ss.duration_s-u)/(ss.duration_s-ss.rise_s)));
+   const stride=ss.mode===4;
+   const q=stride?Math.max(0,Math.min(u/ss.rise_s,1,(ss.stride_duration_s-u)/ss.stride_decay_s)):p;
+   const airborne=u<0,drive=u>=0&&u<(ss.stride_duration_s??ss.duration_s),phase=airborne?"airborne":drive?(stride&&u>=ss.rise_s?"active first stride":"landing / push-off"):"ordinary running";
+   const force=airborne?0:1+Math.max(ss.normal_excess_peak*p,(ss.stride_normal_excess??0)*q);
+   $("splitLive").textContent="Split-step: "+phase+" · modeled normal-force envelope "+fmt(force,2)+"× body weight · directional onset "+fmt(ss.motor_wait_s,3)+" s · racket-ready clock "+fmt(df.reaction_wait_s,3)+" s.";
+   if(airborne||drive){const pr=f.players[df.receiver];ballPos("splitRing",...pr);$("splitRing").setAttribute("r",.43+.20*q);$("splitRing").setAttribute("stroke-dasharray",airborne?".12 .11":"none");$("splitRing").style.display="";}
+ }
  $("caseNote").textContent=replay.defense_note||"";
  $("closestDefense").disabled=!df||df.closest_time_s==null;$("forecastDefense").disabled=!df;
- $("closestDefense").onclick=()=>{if(df&&df.closest_time_s!=null){playing=false;$("play").textContent="▶ Play";seekTo(shot.start-replay.start_time+df.closest_time_s)}};
- $("forecastDefense").onclick=()=>{if(df){playing=false;$("play").textContent="▶ Play";seekTo(shot.start-replay.start_time+Math.min(df.planned_time_s,shot.duration))}};
+ $("closestDefense").onclick=()=>{if(df&&df.closest_time_s!=null){playing=false;$("play").textContent="▶ Play";seekTo(shot.start-replay.start_time+df.closest_time_s,shot.number)}};
+ $("forecastDefense").onclick=()=>{if(df){playing=false;$("play").textContent="▶ Play";seekTo(shot.start-replay.start_time+Math.min(df.planned_time_s,shot.duration),shot.number)}};
  const maxZ=Math.max(...replay.player_heights)+.65;
  const yy=165-Math.min(1,Math.max(0,z/maxZ))*140;
  $("zoneBallHeight").setAttribute("y1",yy);$("zoneBallHeight").setAttribute("y2",yy);
@@ -121,7 +136,7 @@ function render(){
  $("event").textContent=t>=replay.duration-.0001?(replay.winner<0?"UNRESOLVED":"PLAYER "+(replay.winner?"B":"A")+" WINS")+" · "+(reasonNames[replay.reason]||replay.reason):event||"BALL IN FLIGHT";
 }
 function selectCase(index){
- replay=cases[index];frames=replay.frames;t=0;playing=false;last=0;activeShot=-1;$("play").textContent="▶ Play";$("seek").max=Math.max(.001,replay.duration);
+ replay=cases[index];frames=replay.frames;t=0;inspectionShot=null;playing=false;last=0;activeShot=-1;$("play").textContent="▶ Play";$("seek").max=Math.max(.001,replay.duration);
  $("selection").textContent=replay.selection+" · seed "+replay.seed;
  $("summary").replaceChildren();for(const s of [replay.surface+" court · "+fmt(replay.court.half_length*2,2)+" × "+fmt(replay.court.half_width*2,2)+" m",replay.shots.length+" attempted shots",fmt(replay.duration,2)+" seconds",replay.winner<0?"Unresolved":"Winner: "+(replay.winner?"Player B":"Player A"),reasonNames[replay.reason]||replay.reason])el("span",null,s,$("summary"));
  $("players").replaceChildren();for(let p=0;p<2;p++){let card=el("div","player",null,$("players"));let h=el("div","playerhead",null,card);let label=el("strong",null,"Player "+(p?"B":"A")+" · "+replay.profile_labels[p],h);label.style.color=colors[p];el("em",null,"",h).id="vel"+p;el("p","fine",replay.policy_labels[p]+" · "+fmt(replay.player_heights[p],2)+" m tall · wingspan "+fmt(replay.player_wingspans[p],2)+" m"+(replay.forehand_preference?" · FH bias "+fmt(replay.forehand_preference[p],2):""),card);for(let j=0;j<4;j++){let row=el("div","barrow",null,card);el("span",null,labels[j],row);let bar=el("div","bar",null,row);let fill=el("div","fill",null,bar);fill.id="fill"+p+j;fill.style.background=colors[p];el("span",null,"",row).id="fat"+p+j}}
@@ -142,7 +157,7 @@ function selectCase(index){
  }}
  render();
 }
-function loop(now){if(playing){if(last)t+=Math.min(.1,(now-last)/1000)*Number($("speed").value);if(t>=replay.duration){t=replay.duration;playing=false;$("play").textContent="▶ Replay"}render()}last=now;requestAnimationFrame(loop)}
+function loop(now){if(playing){inspectionShot=null;if(last)t+=Math.min(.1,(now-last)/1000)*Number($("speed").value);if(t>=replay.duration){t=replay.duration;playing=false;$("play").textContent="▶ Replay"}render()}last=now;requestAnimationFrame(loop)}
 cases.forEach((c,i)=>{let o=el("option",null,c.title,$("case"));o.value=i});$("case").addEventListener("change",e=>selectCase(Number(e.target.value)));$("play").onclick=()=>{if(t>=replay.duration)t=0;playing=!playing;$("play").textContent=playing?"❚❚ Pause":"▶ Play";last=0;render()};$("seek").oninput=e=>seekTo(Number(e.target.value));$("showRecovery").onchange=()=>render();$("previous").onclick=()=>{const s=replay.shots[Math.max(0,activeShot-2)];seekTo(s.start-replay.start_time)};$("next").onclick=()=>{if(activeShot<replay.shots.length)seekTo(replay.shots[activeShot].start-replay.start_time);else seekTo(replay.duration)};
 selectCase(0);requestAnimationFrame(loop);
 </script></body></html>

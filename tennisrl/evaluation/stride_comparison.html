@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TennisRL | First-stride A/B replay</title>
+<style>
+:root{color-scheme:dark;--bg:#091421;--card:#122336;--edge:#2b4256;--muted:#a4bccf;--text:#edf6ff;--a:#67d9ff;--b:#ffb45d;--ball:#d6fa68;--split:#ea9cff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(120deg,#0c2030,#091421);color:var(--text);font-family:system-ui,sans-serif}header,main{max-width:1500px;margin:auto;padding:18px 24px}header{border-bottom:1px solid var(--edge)}h1{margin:0;font-size:1.65rem;letter-spacing:-.035em}h2{font-size:1.1rem;margin:0}p{margin:6px 0}.sub{color:var(--muted);font-size:.87rem}.toolbar,.controls,.summary,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}select,button{color:var(--text);background:#193147;border:1px solid #42617a;border-radius:8px;padding:9px 12px;font:inherit;cursor:pointer}button:hover{background:#284863}button.primary{background:#d6fa68;color:#14240a;font-weight:800;min-width:105px}.badge{border-radius:6px;padding:6px 9px;background:#203d52;font-size:.83rem;color:#d9e8f5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{min-width:0;padding:14px;background:var(--card);border:1px solid var(--edge);border-radius:12px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.outcome{font-size:.78rem;font-weight:750;letter-spacing:.02em;border-radius:6px;padding:5px 8px;background:#32485b}.outcome.good{background:#19564b;color:#b5f3dc}.outcome.bad{background:#59333b;color:#ffd0ca}.court{width:100%;display:block;background:#16485b;border-radius:9px}.telemetry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}.stat{padding:8px;background:#0d2031;border-radius:8px}.stat label{display:block;color:var(--muted);font-size:.72rem}.stat strong{font-size:1.2rem;display:block;font-variant-numeric:tabular-nums}.statusline{color:var(--muted);font-size:.82rem;min-height:2.4em}.pulse{color:var(--split);font-size:.83rem;min-height:2.5em}.legend{font-size:.78rem;color:var(--muted)}.label-dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:4px}.seek{width:100%;accent-color:#d6fa68}.time{font-variant-numeric:tabular-nums;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;color:var(--muted)}th{color:var(--text)}.footer{font-size:.78rem;color:var(--muted);margin-top:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}header,main{padding:12px}.telemetry{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><h1>TennisRL / First-stride comparison</h1><p class="sub">Frozen V9 policy · matched starting states, incoming launches and perception randomness · no retraining</p></header>
+<main>
+<div class="toolbar"><label for="case">Paired example</label><select id="case"></select></div>
+<div id="summary" class="summary"></div>
+<div class="grid" id="panels"></div>
+<div class="controls"><button class="primary" id="play">▶ Play</button><button id="reset">Restart</button><select id="speed" aria-label="Playback speed"><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select><button id="peak">0.164 s · push peak</button><button id="drive">0.40 s · stride end</button><button id="half">0.50 s</button><span id="time" class="time"></span></div>
+<input class="seek" id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Synchronized replay time">
+<div class="legend"><span><i class="label-dot" style="background:var(--a)"></i>Player A</span><span><i class="label-dot" style="background:var(--b)"></i>Player B</span><span><i class="label-dot" style="background:var(--ball)"></i>Ball</span><span style="color:var(--split)">◌ Split/stride drive</span><span style="color:#f7d36e">⋯ Planned receiver target</span><span style="color:#45a3ff">● Actual bounce</span></div>
+<div class="card"><h2>Matched center-of-body movement</h2><p class="sub">Each column is sampled from the actual simulator trace; a receiver may slow down to prepare for contact.</p><div id="table"></div></div>
+<p class="footer">Only the first incoming flight is synchronized. Each panel freezes when the ball is intercepted or the point ends. Purple force ring is a modeled drive envelope, not an animation of individual feet. All examples are deliberately selected, not population frequencies.</p>
+</main>
+<script type="application/json" id="data">__PAIR_DATA__</script>
+<script>
+"use strict";
+const pairs=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let pair,first=[],panel=[],t=0,maxT=0,playing=false,last=0;
+const fmt=(x,n=1)=>Number(x).toFixed(n),norm=v=>Math.hypot(...v);
+function svg(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
+function el(tag,cls,text,parent){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.append(e);return e}
+function pos(e,x,y){e.setAttribute('cx',x);e.setAttribute('cy',-y)}
+function line(e,xy1,xy2){e.setAttribute('x1',xy1[0]);e.setAttribute('y1',-xy1[1]);e.setAttribute('x2',xy2[0]);e.setAttribute('y2',-xy2[1])}
+function makePanel(i){
+ const card=el('section','card',null,$('panels')),head=el('div','head',null,card);
+ el('h2',null,i?'Candidate · active first stride':'V9 · original split-step',head);
+ const outcome=el('span','outcome','IN FLIGHT',head);
+ const court=svg('svg',{class:'court',viewBox:'-18 -9 36 18',role:'img','aria-label':'Actual simulated court positions'},card);
+ svg('rect',{x:-18,y:-9,width:36,height:18,fill:'#16485b'},court);
+ svg('rect',{x:-11.885,y:-4.115,width:23.77,height:8.23,fill:'#347a79',stroke:'#e7f5f0','stroke-width':'.1'},court);
+ svg('path',{d:'M -6.4 -4.115 V 4.115 M 6.4 -4.115 V 4.115 M -6.4 0 H 6.4 M 0 -5.1 V 5.1',stroke:'#e7f5f0','stroke-width':'.1',fill:'none'},court);
+ const trail=svg('polyline',{fill:'none',stroke:'#d6fa68','stroke-width':'.12',opacity:.8},court);
+ const run=svg('polyline',{fill:'none',stroke:'#f8e7ed','stroke-width':'.1',opacity:.72},court);
+ const plan=svg('line',{stroke:'#f7d36e','stroke-width':'.08','stroke-dasharray':'.15 .15'},court);
+ const target=svg('circle',{r:.25,fill:'none',stroke:'#f7d36e','stroke-width':'.1'},court);
+ const bounce=svg('circle',{r:.23,fill:'#45a3ff',stroke:'#d0ecff','stroke-width':'.06'},court);
+ const ring=svg('circle',{r:.48,fill:'none',stroke:'#ea9cff','stroke-width':'.1'},court);
+ const zones=[svg('g',{},court),svg('g',{},court)];
+ const players=[svg('circle',{r:.33,fill:'#67d9ff',stroke:'#123449','stroke-width':'.07'},court),svg('circle',{r:.33,fill:'#ffb45d',stroke:'#4d3322','stroke-width':'.07'},court)];
+ const ball=svg('circle',{r:.23,fill:'#d6fa68',stroke:'#243900','stroke-width':'.07'},court);
+ const tele=el('div','telemetry',null,card);
+ const stat=(name)=>{const x=el('div','stat',null,tele);el('label',null,name,x);return el('strong',null,'—',x)};
+ const vel=stat('Receiver speed'),dist=stat('Displacement'),bs=stat('Ball speed');
+ const pulse=el('p','pulse','',card),status=el('p','statusline','',card);
+ return {outcome,trail,run,plan,target,bounce,ring,zones,players,ball,vel,dist,bs,pulse,status}
+}
+function frameAt(fs,time,start){let lo=0,hi=fs.length;while(lo<hi){const m=(lo+hi)>>1;if(fs[m].t<=time+start+.000001)lo=m+1;else hi=m}const j=Math.max(0,lo-1),a=fs[j],b=fs[j+1];
+ if(!b||b.t<=a.t)return {f:a,j};const q=Math.max(0,Math.min(1,(time+start-a.t)/(b.t-a.t)));
+ const mix=(x,y)=>x.map((v,i)=>v+(y[i]-v)*q);return {f:{...a,ball:mix(a.ball,b.ball),players:a.players.map((x,i)=>mix(x,b.players[i])),velocity:a.velocity.map((x,i)=>mix(x,b.velocity[i]))},j}}
+function render(){
+ for(let i=0;i<2;i++){
+  const c=pair.cases[i],s=c.shots[0],d=s.defense,ss=d.split_step,fs=first[i],v=panel[i],done=t>=s.duration-.000001,local=Math.min(t,s.duration);
+  const {f,j}=frameAt(fs,local,s.start),r=d.receiver,pr=f.players[r],initial=fs[0].players[r];
+  f.players.forEach((p,k)=>pos(v.players[k],...p));pos(v.ball,f.ball[0],f.ball[1]);v.ball.setAttribute('r',Math.min(.42,.21+.045*f.ball[2]));
+  v.trail.setAttribute('points',fs.slice(Math.max(0,j-40),j+1).map(f=>[f.ball[0],-f.ball[1]].join(',')).join(' '));
+  v.run.setAttribute('points',fs.slice(0,j+1).map(f=>[f.players[r][0],-f.players[r][1]].join(',')).join(' '));
+  line(v.plan,pr,d.forecast_target);pos(v.target,...d.forecast_target);
+  const bounceFrame=fs.find(f=>f.event==='BOUNCE');v.bounce.style.display=bounceFrame&&local+s.start>=bounceFrame.t?'':'none';if(s.first_landing)pos(v.bounce,s.first_landing[0],s.first_landing[1]);
+  for(let k=0;k<2;k++){v.zones[k].replaceChildren();if(!f.zones)continue;const z=f.zones[k],p=f.players[k];for(let a=0;a<2;a++){if(!z.valid[a])continue;const [ox,oy]=z.offsets[a];svg('rect',{x:p[0]+ox-z.depth/2,y:-p[1]-oy-z.widths[a]/2,width:z.depth,height:z.widths[a],fill:k?'#ffb45d':'#67d9ff','fill-opacity':'.65',stroke:'#fff','stroke-width':'.04'},v.zones[k])}}
+  const u=local-ss.landing_s,p=Math.max(0,Math.min(u/ss.rise_s,(ss.duration_s-u)/(ss.duration_s-ss.rise_s))),q=ss.mode===4?Math.max(0,Math.min(u/ss.rise_s,1,(ss.stride_duration_s-u)/ss.stride_decay_s)):p;
+  const phase=u<0?'Airborne':u<(ss.stride_duration_s??ss.duration_s)?(ss.mode===4&&u>=ss.rise_s?'Active first stride':'Landing / push-off'):'Ordinary running';
+  const load=u<0?0:1+Math.max(ss.normal_excess_peak*p,(ss.stride_normal_excess??0)*q);
+  v.ring.style.display=!done&&(u<0||q>0)?'':'none';pos(v.ring,...pr);v.ring.setAttribute('r',.46+.16*q);v.ring.setAttribute('stroke-dasharray',u<0?'.12 .11':'none');
+  v.vel.textContent=fmt(norm(f.velocity[r])*2.23694)+' mph';v.dist.textContent=fmt(Math.hypot(pr[0]-initial[0],pr[1]-initial[1]),2)+' m';v.bs.textContent=fmt(norm(f.ball.slice(3,6))*2.23694)+' mph';
+  v.pulse.textContent=phase+' · drive '+fmt(100*q,0)+'% · modeled normal envelope '+fmt(load,2)+'× body weight · motor onset '+fmt(ss.motor_wait_s,3)+' s';
+  v.status.textContent=done?(s.reason==='ACTIVE'?'First incoming ball intercepted.':'No return: '+s.reason.replaceAll('_',' ').toLowerCase())+(d.min_shell_gap_m==null?'':' · closest shell gap '+fmt(d.min_shell_gap_m,3)+' m.'):f.defense?.active&&f.defense.shell_gap_m!=null?'Closest shell gap '+fmt(f.defense.shell_gap_m,2)+' m · readiness margin '+fmt(f.defense.prep_margin_s,2)+' s.':'Ball in flight.';
+  v.outcome.textContent=done?(s.reason==='ACTIVE'?'INTERCEPTED':'NO RETURN'):'IN FLIGHT';v.outcome.className='outcome'+(done?(s.reason==='ACTIVE'?' good':' bad'):'');
+ }
+ $('time').textContent=fmt(t,2)+' / '+fmt(maxT,2)+' s';$('seek').value=t
+}
+function seek(x){playing=false;$('play').textContent='▶ Play';t=Math.max(0,Math.min(maxT,x));render()}
+function select(i){
+ pair=pairs[i];first=pair.cases.map(c=>c.frames.filter(f=>f.shot===1));maxT=Math.max(...pair.cases.map(c=>c.shots[0].duration));t=0;playing=false;last=0;$('play').textContent='▶ Play';$('seek').max=maxT;
+ $('summary').replaceChildren();const sa=pair.cases[0].shots[0];for(const text of [sa.stroke+' · '+fmt(sa.launch_speed*2.23694)+' mph', 'Candidate '+pair.candidate, 'Same initial launch / same perception noise'])el('span','badge',text,$('summary'));
+ $('table').replaceChildren();const table=el('table',null,null,$('table')),head=el('tr',null,null,table);for(const x of ['Time after hit','V9 speed','Candidate speed','V9 distance','Candidate distance'])el('th',null,x,head);
+ for(const q of [.14,.26,.40,.50,.70,1.0]){const r=el('tr',null,null,table),a=pair.cases[0].shots[0].defense.motion_samples.find(x=>x.time_s===q),b=pair.cases[1].shots[0].defense.motion_samples.find(x=>x.time_s===q);el('td',null,fmt(q,2)+' s',r);for(const s of [a,b])el('td',null,s?fmt(s.speed_mph)+' mph':'—',r);for(const s of [a,b])el('td',null,s?fmt(s.distance_m,2)+' m':'—',r)}
+ render()
+}
+for(let i=0;i<2;i++)panel.push(makePanel(i));pairs.forEach((p,i)=>{const o=el('option',null,p.title,$('case'));o.value=i});
+$('case').onchange=e=>select(Number(e.target.value));$('seek').oninput=e=>seek(Number(e.target.value));$('reset').onclick=()=>seek(0);$('peak').onclick=()=>seek(.164);$('drive').onclick=()=>seek(.4);$('half').onclick=()=>seek(.5);
+$('play').onclick=()=>{if(t>=maxT)t=0;playing=!playing;last=0;$('play').textContent=playing?'❚❚ Pause':'▶ Play';render()};
+function loop(now){if(playing){if(last)t+=Math.min(.1,(now-last)/1000)*Number($('speed').value);if(t>=maxT){t=maxT;playing=false;$('play').textContent='▶ Replay'}render()}last=now;requestAnimationFrame(loop)}
+select(0);requestAnimationFrame(loop);
+</script></body></html>

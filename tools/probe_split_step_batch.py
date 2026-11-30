@@ -53,7 +53,7 @@ def main():
             results[mode].append(row)
             print(mode,c[0],row['first_contacts'],'/',row['first_launches'],'time',round(elapsed,3),flush=True)
     report={'checkpoint_points':meta['cumulative_points'],'device':str(jax.devices()[0]),
-            'scope':'Same frozen V8 policy, state and PRNG, 3 synthetic priors. Mode 0=legacy; 1=joint pulse+earlier motor onset; 2=pulse with traction-limited boost only; 3=onset only. Timing excludes compile, includes rollout and synchronization; no PPO update.',
+            'scope':'Same frozen V8 policy, state and PRNG, 3 synthetic priors. Mode 0=legacy; 1=joint pulse+earlier motor onset; 2=pulse with traction-limited boost only; 3=onset only; 4=active first stride. Timing excludes compile, includes rollout and synchronization; no PPO update.',
             'results':{}}
     for m,rs in results.items():
         sumk=lambda k:sum(r[k] for r in rs)

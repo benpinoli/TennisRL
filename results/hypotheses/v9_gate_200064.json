@@ -1,0 +1,11 @@
+{
+  "points": 200064,
+  "heldout_points": 1536,
+  "launches": 2233,
+  "slices": 376,
+  "slice_share": 0.1683833407971339,
+  "mostly_slices": false,
+  "threshold": 0.5,
+  "seed": 12023,
+  "scope": "Unselected fixed-policy self-play, full noise, standard/mixed/stress priors equally sampled."
+}

@@ -159,3 +159,13 @@ See [shared split-step pilot](racket-v9-split-pilot.md). One common triangular l
 ### E15 — fresh V9 training to 200k
 
 User authorized the joint shared split-step prototype from E14. Same seed, population, action heads, point-win reward, PPO and staged8 as V8; train to 200,064 points then stop irrespective of slice share and evaluate native V9 on 1,536 held-out points. Preserve V8 and V9 weights separately. No 1M/5M extension without a new instruction.
+
+E15 result: V9 stopped at 200,064 with held-out return fraction 45.54%, mean attempts 1.662, slice share 16.84%, 25 ≥80mph launches and zero racket-budget violations. V8 final 1M return fraction 32.22% but different training budget; equal-budget trailing training attempts 1.610→1.886. Defensive return improved in this synthetic run; still short points. See [E15 outcome](racket-v9-split-pilot.md#e15-outcome--stopped-at-200064-points).
+
+### E17 — longer active first-stride propulsion, frozen V9 test
+
+See [V10 first-stride candidate](v10-first-stride.md). Extend shared first-drive envelope from .12s triangular to .26s rise/hold/decay; retain original landing pulse, peak muscle limit, motor timing, ordinary running, mass/fatigue and traction. Independent 1,536-point matched audit, same first actions/launch flags: 576→648/1,460 first returns (39.45→44.38%; gains 97 losses 25), overall returns 44.95→48.90%, zero racket limit violations, virtually unchanged physics steps/s. Paired replay includes rescued 55mph shot (one→six shots), both-contact chase and lost prior return. No training until user approves.
+
+### E18 — V10 fixed five-million-point training
+
+User approved the tested E17 active first stride. Fresh matched seed-51 multinomial PPO, same reward, physics apart from E17, fixed intercept controller and recovery action space. Test whether additional self-play with greater defensive reach leads to more effective tactical play; audit at 5,000,064 points (1,536 held-out points). No slice-based early stop. Preserve V9. Forward-vs-backward interception remains a future learned-action hypothesis, not behavior directly optimized in E18. See [V10 protocol](v10-first-stride.md#e18--approved-fixed-five-million-point-training).

@@ -7,7 +7,7 @@ from tennisrl.env.rally import step,prepare_attempt,simulate_exchange,forecast_i
 from tennisrl.env.state import World,Reason,validate_state,observe,get_profile
 from tennisrl.policies import grid,network,scripted,context
 from tennisrl.players.profiles import Stroke
-from tennisrl.players import strike_zone,racket
+from tennisrl.players import strike_zone,racket,split_step
 from tennisrl.players.fatigue import effective_fatigue,effective_body
 from tennisrl.physics import core
 from .policies import choose
@@ -32,6 +32,9 @@ def record_exchange_diagnostic(key,state,action,profiles,world=World()):
     forecast=forecast_intercept(execution.launch,prepared,receiver,rp,world)
     rb,wait,_=_receiver_window(rp,prepared.fatigue[receiver],prepared.readiness[receiver])
     imp=effective_fatigue(prepared.fatigue[receiver],rp.fatigue,jnp)
+    reaction=rb.reaction_time*(1-rp.anticipation)
+    motor_wait=split_step.motor_wait(reaction,prepared.readiness[receiver],world.split_step_mode,jnp)
+    peak=split_step.shared_peak(rb.mass,imp,jnp)
     origin=racket.recover(prepared.racket_origins[receiver],rb,imp,
                           jnp.maximum(0.,wait-prepared.readiness[receiver]),jnp)
     def audit(e):
@@ -61,7 +64,7 @@ def record_exchange_diagnostic(key,state,action,profiles,world=World()):
         return (jnp.min(gap),margins[nearest],kinds[nearest],jnp.any(matched),
                 jnp.any(ready),timing,active,e.readiness[receiver],jnp.maximum(0.,e.time-wait))
     diagnostics=jax.vmap(audit)(trace)
-    return result,trace,forecast,wait,diagnostics
+    return result,trace,forecast,wait,motor_wait,peak,diagnostics
 
 
 choose_jit=jax.jit(choose)
@@ -132,7 +135,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                                  start,n,hitter,state.incoming_bounces,row["reason"]))
         else:
             if defense_diagnostics:
-                result,trace,forecast,wait,diagnostics=jax.device_get(record_exchange_diagnostic(k2,state,action,profiles,world))
+                result,trace,forecast,wait,motor_wait,peak,diagnostics=jax.device_get(record_exchange_diagnostic(k2,state,action,profiles,world))
             else:
                 result,trace=jax.device_get(record_exchange(k2,state,action,profiles,world))
             # Compare recorded final state's physical fields with original transition.
@@ -160,6 +163,26 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
                     "prepared_but_timing_blocked":bad_timing,
                     "max_receiver_speed_mph":float(np.max(np.linalg.norm(trace.velocities[:count+1,1-hitter],axis=-1))*2.23694),
                     "receiver_initial_position":np.asarray(trace.positions[0,1-hitter]).tolist()}
+                if int(world.split_step_mode) in (1,2,4):
+                    row["defense"]["split_step"]={
+                        "landing_s":split_step.LANDING_S,"rise_s":split_step.RISE_S,
+                        "duration_s":split_step.PULSE_S,"normal_excess_peak":split_step.EXCESS_NORMAL_PEAK,
+                        "motor_wait_s":float(motor_wait),"peak_muscle_acceleration_mps2":float(peak),
+                        "shoe_traction":float(world.shoe_traction),"mode":int(world.split_step_mode),
+                        "stride_duration_s":split_step.STRIDE_DURATION_S if int(world.split_step_mode)==4 else split_step.PULSE_S,
+                        "stride_hold_s":split_step.STRIDE_HOLD_S if int(world.split_step_mode)==4 else 0.,
+                        "stride_decay_s":split_step.STRIDE_DECAY_S if int(world.split_step_mode)==4 else split_step.PULSE_S-split_step.RISE_S,
+                        "stride_normal_excess":split_step.STRIDE_NORMAL_EXCESS if int(world.split_step_mode)==4 else 0.}
+                elif int(world.split_step_mode)==3:
+                    row["defense"]["motor_wait_s"]=float(motor_wait)
+                tt=np.asarray(trace.time[:count+1]);vv=np.asarray(trace.velocities[:count+1,1-hitter]);xx=np.asarray(trace.positions[:count+1,1-hitter])
+                row["defense"]["motion_samples"]=[]
+                for q in (.14,.26,.40,.50,.70,1.0):
+                    if q>tt[-1]:continue
+                    vq=np.array([np.interp(q,tt,vv[:,j]) for j in range(2)])
+                    xq=np.array([np.interp(q,tt,xx[:,j]) for j in range(2)])
+                    row["defense"]["motion_samples"].append({"time_s":q,"speed_mph":float(np.linalg.norm(vq)*2.23694),"distance_m":float(np.linalg.norm(xq-xx[0]))})
+
             # Always retain exact bounce samples, and the preceding sample.
             for i in range(1,count+1):
                 if trace.bounces[i]!=trace.bounces[i-1]:

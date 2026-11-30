@@ -52,7 +52,7 @@ def measure(key,params,states,profiles,world,opponent):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('model',type=Path);p.add_argument('--points',type=int,default=512);p.add_argument('--seed',type=int,default=12023);p.add_argument('--opponent',choices=['self','safe','adaptive','deep','angle'],default='self');p.add_argument('--out',type=Path);p.add_argument('--noise',type=float,default=1.);p.add_argument('--execution-model',choices=['native','v7','v8'],default='native');p.add_argument('--split-step-mode',type=int,choices=[0,1,2,3]);args=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('model',type=Path);p.add_argument('--points',type=int,default=512);p.add_argument('--seed',type=int,default=12023);p.add_argument('--opponent',choices=['self','safe','adaptive','deep','angle'],default='self');p.add_argument('--out',type=Path);p.add_argument('--noise',type=float,default=1.);p.add_argument('--execution-model',choices=['native','v7','v8'],default='native');p.add_argument('--split-step-mode',type=int,choices=[0,1,2,3,4]);args=p.parse_args()
     params,meta=checkpoint.load_policy(args.model)
     native=int(meta.get("config",{}).get("geometry_version",7)>=8)
     model=native if args.execution_model=="native" else int(args.execution_model=="v8")
