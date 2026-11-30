@@ -33,18 +33,22 @@ class ContactMap(NamedTuple):
     rates:object
     trunk:object
     torque:object
+    prep_windows:object
+    prep_loads:object
+    joint_timing_difficulty:object
 
-def load(path):
+def load(path,joint_timing_difficulty=None):
     import json
     from . import contact_witness as cw,articulated_chain as chain
     from .profiles import sample_population
     data=json.load(open(path))
+    if joint_timing_difficulty is None:joint_timing_difficulty=data.get("joint_timing_difficulty",False)
     assert data['complete']
     groups=[[r for r in data['rows'] if r['profile']==i and r['passed']] for i in range(len(data['signatures']))]
     count=max(1,max(map(len,groups)));n=len(groups)
     center=np.zeros((n,count,3),np.float32);face=np.zeros_like(center);face[:,:,0]=1
     velocity=np.zeros_like(center);omega=np.zeros_like(center);window=np.ones((n,count),np.float32)
-    load=np.ones_like(window);valid=np.zeros((n,count),bool);family=np.zeros((n,count),np.int32)
+    prep_windows=np.ones((n,count,5),np.float32);prep_loads=np.full_like(prep_windows,np.inf);load=np.ones_like(window);valid=np.zeros((n,count),bool);family=np.zeros((n,count),np.int32)
     q=np.zeros((n,count,12),np.float32);dq=np.zeros_like(q);M=np.broadcast_to(np.eye(12,dtype=np.float32),(n,count,12,12)).copy();Minv=M.copy();J=np.zeros((n,count,3,12),np.float32);Jomega=J.copy();gravity=np.zeros_like(q)
     lo=np.zeros((n,12),np.float32);hi=lo.copy();rates=lo.copy();trunk=np.zeros(n,np.float32);torque=lo.copy()
     _,pop=sample_population(1051,44)
@@ -54,7 +58,10 @@ def load(path):
             q[i,j]=r['contact_q'];dq[i,j]=r['contact_qdot'];M[i,j],Minv[i,j],J[i,j],Jomega[i,j],gravity[i,j]=cw.mobility(np.asarray(r['contact_q']),b)
             assert np.all(np.linalg.eigvalsh(M[i,j])>0)
             center[i,j]=r['ball_center'];face[i,j]=r['face'];velocity[i,j]=r['velocity'];omega[i,j]=r['omega'];window[i,j]=r['window'];load[i,j]=r['load_ratio'];valid[i,j]=True;family[i,j]=int(r['kind']=='sweep')
-    return ContactMap(np.asarray([[getattr(pop[i].body,k) for k in SIGNATURE_FIELDS] for i in data['profile_ids']],np.float32),center,face,velocity,omega,window,load,valid,family,q,dq,M,Minv,J,Jomega,gravity,lo,hi,rates,trunk,torque)
+            paths=[dict(window=r['window'],load_ratio=r['load_ratio'])]+r.get('prep_alternatives',[])
+            assert len(paths)<=5
+            for k,p in enumerate(paths):prep_windows[i,j,k]=p['window'];prep_loads[i,j,k]=p.get('capacity_floor',p['load_ratio'])
+    return ContactMap(np.asarray([[getattr(pop[i].body,k) for k in SIGNATURE_FIELDS] for i in data['profile_ids']],np.float32),center,face,velocity,omega,window,load,valid,family,q,dq,M,Minv,J,Jomega,gravity,lo,hi,rates,trunk,torque,prep_windows,prep_loads,np.bool_(joint_timing_difficulty))
 
 def profile_index(m,body,xp=np):
     sig=xp.stack(tuple(xp.asarray(getattr(body,k)) for k in SIGNATURE_FIELDS))
@@ -97,7 +104,11 @@ def readiness(m,body,handedness,origin,impairment,xp=np):
     # already exceeds derated capacity. A complete joint ready state is not
     # tracked yet, so extension is conditional on compatible neutral head.
     ready=xp.linalg.norm(origin-racket.ready_pose(body,xp))<=READY_TOL
-    return xp.where(valid&ready&(load<=capacity),window/xp.maximum(capacity,.1),xp.inf)
+    i,_=profile_index(m,body,xp)
+    # A faster path may require more load. Keep the original and choose the
+    # shortest certified witness affordable for this fatigue capacity.
+    nominal=xp.min(xp.where(m.prep_loads[i]<=capacity,m.prep_windows[i],xp.inf),axis=-1)
+    return xp.where(valid&ready,nominal/xp.maximum(capacity,.1),xp.inf)
 
 
 def for_player(world,player,xp=np):

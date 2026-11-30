@@ -300,3 +300,92 @@ game integration, not a win-rate improvement. Preserve V14, V15 not
 promoted; no weights trained or overwritten. Summary
 `results/hypotheses/v15_contact_pilot.json`; reproducible accepted library
 `results/hypotheses/v15_contact_library.json`; raw diagnostics preserved.
+
+### E28 — preparation duration derived from constrained joint path (V16)
+
+User correctly identified the .58 s V15 universal time as a placeholder.
+Timing-only intervention holds each of 95 terminal poses, velocities,
+faces, contact locations and compatible eye-level ready pose fixed.
+Search direct quintic or shortened staged trajectories on a .02 s grid,
+check rate, acceleration, load, collision and head/segment limits,
+independently recheck 481/81 samples and fatigue-retimed torque envelope.
+84 shorter feasible upper-bound witnesses, fastest cut/sweep .22/.26 s,
+medians .47/.48 s, 11 unchanged. 252/255 targeted previously legal
+contacts have faster matches; at intermediate sub-.58 s windows V15
+rejects all, V16 actually launches all 252 legally with independent
+dense post-impact verification. These are enriched prepared states.
+Remove additional old stroke-table timing penalty on the witnessed
+execution path via an explicit derived-difficulty switch; retain legacy
+heuristics for ordinary shells not covered by joint paths.
+
+Independent 1,152 matched ordinary points (frozen final V14 both sides,
+3 surfaces ×3 priors) equal in every measured aggregate: 568 wins,
+385/873 contacts, 1,723 launches, no cap violations or mapped attempts.
+Actual recorded 576-state first-flight audit: 518 launched, 243 contacted,
+230 legal unreturned. Zero of those misses intersected the mapped patches
+on realized stances; minimum gap .642 m, median 2.908 m. In actual
+forecast, however, 156/518 have mapped feasible movement/height stance;
+V15 123 time-feasible, V16 147, no feasible mapped selection in either.
+Hence timing is genuinely improved, but non-activation is not evidence
+that no alternative stance exists. Test planner ranking versus actual
+execution in E30. No retraining or promotion.
+
+### E29 — one canonical joint ready pose, lateral capability pilot
+
+136 new compact/fast candidates from a single eye-level joint configuration
+per eight profiles, rather than choosing a separate ready pose for each
+shot. Search joint timing without legacy compact-time gate, 80 third-checked
+paths: 55/72 blocks, 22/48 sweeps, 3/16 fast sweeps. Median block/sweep
+duration .54/.63 s, min .18/.36; all within surrogate constraints.
+1,215 exact-center physical impact scenarios, 144 legal (108/405 at
+2.5 m, 23/405 at 8 m, 13/405 at 10.5 m); 56 overlap original shell union,
+no fast-sweep legal trajectory, max 30.98 mph. Cannot replace old
+comfortable groundstroke model yet. E29 separate offline library. No
+evidence that ordinary full-speed strokes should be restricted to this
+incomplete set. See [V16 derivation and audits](v16-joint-preparation.md).
+
+E28 additional invariance test: on eight identical prepared central
+contacts, changing every old preparation-table entry .01→1.50 s
+leaves all joint-mode outputs (launch, timing, difficulty, failure,
+miss, workload/recovery) unchanged <1e-6 with the new switch enabled;
+old penalty control changes failure probabilities. This explicitly
+removes the surrogate stroke clock from the witnessed execution path,
+while leaving ordinary unmodeled shells unchanged.
+
+### E30 — forced mapped stance selection (diagnostic only)
+
+On 525 independently seeded actual first launches, 121 have a feasible
+mapped forecast. Prefer this mapped stance in treatment without any
+relaxed constraint or changed reward; matched frozen policies/keys.
+Selected 0→121, all contacts 230→201 (3 gains/32 losses), mapped
+contacts 1→82, all reply launches 193→153, mapped launches 1→54,
+legal replies 155→81 (4 gains/78 losses), mapped legal replies 0→2,
+zero racket overlimits. Forced preference fails; not a training
+candidate. The near-empty legal result after real contact isolates
+another failure mechanism distinct from reaching and preparation.
+
+### E31 — all-template legal reply enumeration at realized contacts
+
+Repeat E30 with immutable state capture; aggregate outcomes exactly
+reproduced. At all 82 actual mapped-only contacts under priority, enumerate
+every eligible ready joint template with actual ball, player motion,
+fatigue, time and passive impact; enforce denser postimpact loads/geometry,
+no shot-choice penalty or stochastic miss. 59/82 have a physical
+reply, only 2/82 have any legal first landing (frozen actual also 2).
+Thus the finite template set, not tactical learning alone, is limiting
+usable shot capability. This is not an upper bound on a real human's
+ability. No training.
+
+### E32 proposed — incoming-ball-conditioned inverse joint impact
+
+Generate useful candidate outgoing trajectories conditioned on the
+actual incoming state, then solve coupled q, qdot, racket-face orientation,
+prep path and impact impulse subject to physical constraints; test legal
+net clearance/first landing on independent held-out states with full
+postimpact checks. Compare to E31 finite library and report capability
+coverage separately from tactical choice. No shaped reward, no arbitrary
+pace increase, no forced mapped preference. Expand ordinary stroke
+coverage and eventually two-arm closure and full body; do not discard
+legacy shell kernel until validated replacements exist. The hypothesis
+is that conditional joint impact rather than unconditional generic
+velocity templates yields substantially more reachable legal replies.

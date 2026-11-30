@@ -23,6 +23,9 @@ class Forecast(NamedTuple):
     best_score: object
     hand: object  # 0 forehand / 1 backhand
     steps: object
+    mapped_stance_possible: object
+    mapped_ready_possible: object
+    mapped_timed_possible: object
 
 
 class Exchange(NamedTuple):
@@ -108,7 +111,7 @@ def _body_target(ball_xy,player_xy,radius,side,world):
     return _bound(target,jnp.zeros(2,ball_xy.dtype),side,world)[0]
 
 
-def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.,intent=0):
+def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,reaction_remaining=-1.,preparation_credit=0.,intent=0,diagnose=False):
     """Predict legal intercept windows from the observable outgoing trajectory.
 
     This is a deterministic physics forecast, not a future opponent oracle.
@@ -136,7 +139,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
     origin=racket.recover(state.racket_origins[receiver],body,impairment,jnp.maximum(0.,wait-state.readiness[receiver]),jnp)
     dt=jnp.where(world.strike_mode==1,jnp.minimum(world.dt,1/120),world.dt*2)
     initial=Forecast(launch,jnp.float32(0),jnp.int32(initial_bounces),jnp.bool_(False),
-                     jnp.bool_(False),pos,jnp.float32(0),jnp.float32(-1e9),jnp.int32(0),jnp.int32(0))
+                     jnp.bool_(False),pos,jnp.float32(0),jnp.float32(-1e9),jnp.int32(0),jnp.int32(0),jnp.bool_(False),jnp.bool_(False),jnp.bool_(False))
 
     def cond(f):
         return ((~f.found)|(world.intercept_mode!=0))&(~f.ended)&(f.time<world.max_flight_time)&(f.steps<2000)
@@ -199,7 +202,8 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             required=jnp.where(world.racket_mode==1,compact,required)
             slack=travel-dist+.5*jnp.minimum(widths,depth)-.10*jnp.maximum(0.,jnp.linalg.norm(vel)-projected)
             clipped=jnp.linalg.norm(targets-bounded,axis=1)>.02
-            feasible=height_ok&(~clipped)&(ball[0]*side>0)&(reason==int(Reason.ACTIVE))&(t>=wait+jnp.maximum(0.,required-preparation_credit))&(slack>=0)
+            stance_possible=height_ok&(~clipped)&(ball[0]*side>0)&(reason==int(Reason.ACTIVE))&(slack>=0)
+            feasible=stance_possible&(t>=wait+jnp.maximum(0.,required-preparation_credit))
             quality=1-jnp.minimum(1.,jnp.abs(ball[2]/body.height-profile.strokes.preferred_height[kinds]))
             # Preference is calibrated in equivalent metres of margin. Skill
             # advantage is already represented by the stroke-specific table.
@@ -228,19 +232,27 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             if cmap is not None:hand_index=hand_index.at[8:].set(0)
             hand_bonus=1.2*((hand_choice>0)&(hand_index==(hand_choice-1)))
             scores=scores+jnp.where(intent>0,time_bias+depth_bias+hand_bonus,0.)
+            if cmap is not None:
+                # Diagnostic counterfactual only: choose a feasible mapped
+                # contact if any exists. Never relax physics or reward winning
+                # differently. Default mode keeps the original ranking.
+                scores=scores+jnp.where((world.contact_map_plan_mode==1)&(jnp.arange(kinds.shape[0])>=8),100.,0.)
             select=jnp.argmax(jnp.where(feasible,scores,-1e9))
             fallback=jnp.argmin(jnp.where((jnp.arange(kinds.shape[0])<8)|height_ok,dist,jnp.inf))
             selected=jnp.where(jnp.any(feasible),select,fallback)
-            return bounded[selected],scores[selected],jnp.any(feasible),selected.astype(jnp.int32)
-        target,score,eligible,hand=jax.lax.cond(world.strike_mode==1,narrow,
-            lambda _:(target,score,eligible,jnp.int32(0)),operand=None)
+            if diagnose and cmap is not None:
+                geom=jnp.any(stance_possible[8:]);ready=jnp.any(stance_possible[8:]&jnp.isfinite(required[8:]));timed=jnp.any(feasible[8:])
+            else:geom=ready=timed=jnp.bool_(False)
+            return bounded[selected],scores[selected],jnp.any(feasible),selected.astype(jnp.int32),geom,ready,timed
+        target,score,eligible,hand,geom,ready,timed=jax.lax.cond(world.strike_mode==1,narrow,
+            lambda _:(target,score,eligible,jnp.int32(0),jnp.bool_(False),jnp.bool_(False),jnp.bool_(False)),operand=None)
         better=eligible&((~f.found)|(score>f.best_score))
         select=jnp.where(world.intercept_mode==0,eligible,better)
         fallback=(~f.found)&(~select)
         planned=jnp.where(select,t,jnp.where(fallback,t,f.planned_time))
         chosen=jnp.where(select|fallback,target,f.target)
         return Forecast(ball,t,bounces,f.found|eligible,reason!=int(Reason.ACTIVE),
-                        chosen,planned,jnp.where(select,score,f.best_score),jnp.where(select|fallback,hand,f.hand),f.steps+1)
+                        chosen,planned,jnp.where(select,score,f.best_score),jnp.where(select|fallback,hand,f.hand),f.steps+1,f.mapped_stance_possible|geom,f.mapped_ready_possible|ready,f.mapped_timed_possible|timed)
     return jax.lax.while_loop(cond,update,initial)
 
 

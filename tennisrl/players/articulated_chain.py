@@ -40,7 +40,7 @@ def jacobian(q,body,hand,eps=1e-5,segment="head"):
         columns.append((pose(q+delta,body,hand)[segment]-pose(q-delta,body,hand)[segment])/(2*eps))
     return np.column_stack(columns)
 
-def fit_contact(contact,face,velocity,body,hand,origin,impairment,window,duration=.12,starts=12,segment_bounds=False,validator=None):
+def fit_contact(contact,face,velocity,body,hand,origin,impairment,window,duration=.12,starts=12,segment_bounds=False,validator=None,use_legacy_time=True):
     from .racket import compact_time
     contact=np.asarray(contact);face=np.asarray(face);velocity=np.asarray(velocity);lo,hi,rates,trunk_rate=bounds(body)
     center=(lo+hi)/2;center[5]=hand*.85;center[8]=.8;center[10]=-.65
@@ -67,7 +67,7 @@ def fit_contact(contact,face,velocity,body,hand,origin,impairment,window,duratio
             con={'type':'ineq','fun':inequality}
             opt=minimize(lambda v:np.sum((J@v-velocity)**2)+1e-9*np.sum(v*v),dq,bounds=list(zip(v_lo,v_hi)),constraints=[con],method='SLSQP',options={'maxiter':100,'ftol':1e-10});dq=opt.x
         speed_error=float(np.linalg.norm(J@dq-velocity));q0=q-.5*dq*duration
-        transfer=float(compact_time(np.asarray(origin),pose(q0,body,hand)['head'],body,impairment,np));time_ok=transfer+duration<=window+1e-6
+        transfer=float(compact_time(np.asarray(origin),pose(q0,body,hand)['head'],body,impairment,np));time_ok=(not use_legacy_time) or transfer+duration<=window+1e-6
         t=np.linspace(0.,duration,41);qs=q0+.5*(t[:,None]**2/duration)*dq;qd=t[:,None]/duration*dq;path=[pose(qq,body,hand) for qq in qs];head=np.stack([pp['head'] for pp in path]);range_ok=bool(np.all(qs>=lo-1e-7) and np.all(qs<=hi+1e-7) and np.all(abs(qd)<=rates+1e-7) and np.max(abs(qd[:,0]+qd[:,1]))<=trunk_rate+1e-7 and np.all(head[:,2]>=.04) and np.all(head[:,2]<=body.height+body.overhead_clearance+.1))
         horizontal={key:float(np.max(np.linalg.norm(np.diff(np.stack([pp[key][:2] for pp in path]),axis=0),axis=-1)/(t[1]-t[0]))) for key in segment_limits}
         if segment_bounds:

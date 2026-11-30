@@ -48,6 +48,7 @@ class World(NamedTuple):
     footwork_experiment: int=0  # 1 split impulse; 2 braking plant; 3 early settling; 4 full post-hit plant; 6 combined; 7 impulse + early settling
     contact_map_side: int=-1  # experimental active side, -1 both
     contact_map: object=None  # optional exact-profile offline witness patches
+    contact_map_plan_mode: int=0  # 1 diagnostic-only mapped priority, never default
     footwork_side: int=-1  # -1 both; otherwise experimental player only
 
 

@@ -1,0 +1,1453 @@
+{
+  "complete": true,
+  "scope": "V16 E28-E31 research diagnostics, no trained weights or change to default ordinary model.",
+  "source_sha256": {
+    "tactical": "d4bc656d77a891aad4ef5aac4b5135ab0c96fa6f3bd55e6dc1778e2e850a6513",
+    "controller": "bfe372bfd675d58489da83c23a5e3387d040347a76e5b18f7db91280c8a2c75d"
+  },
+  "timing": {
+    "templates": 95,
+    "third_check": {
+      "samples_per_phase": 481,
+      "load_samples_per_phase": 81,
+      "accepted": 84,
+      "rejected": 0
+    },
+    "family": {
+      "cut": {
+        "n": 40,
+        "shorter": 37,
+        "quantiles": [
+          0.22,
+          0.395,
+          0.47,
+          0.56,
+          0.58
+        ]
+      },
+      "sweep": {
+        "n": 55,
+        "shorter": 47,
+        "quantiles": [
+          0.26,
+          0.44,
+          0.48,
+          0.56,
+          0.58
+        ]
+      }
+    }
+  },
+  "short": {
+    "n": 252,
+    "legal": 252,
+    "new_valid": 252,
+    "dense_recheck": {
+      "complete": true,
+      "legal_launches": 252,
+      "reproduced": 252,
+      "dense_pass": 252
+    }
+  },
+  "invariance": {
+    "complete": true,
+    "scope": "Frozen exact body contact, changed every legacy prep table entry from .01s to 1.5s, same noise and incoming state. Joint mode must be invariant; legacy penalty is control.",
+    "cases": [
+      {
+        "profile": 0,
+        "family": 0,
+        "available": 0.4199999952316284,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.01118831243366003,
+          "high_failure": 0.01118831243366003,
+          "low_preparation": 0.25999999046325684,
+          "high_preparation": 0.25999999046325684
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.4320000112056732,
+            "failure_prob": 0.00904263649135828,
+            "missed": 0.0,
+            "workload": 0.051840007305145264,
+            "recovery_delay": 0.01974332332611084
+          },
+          "low_failure": 0.01118831243366003,
+          "high_failure": 0.02023094892501831,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      },
+      {
+        "profile": 4,
+        "family": 0,
+        "available": 0.4199999952316284,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.01403979305177927,
+          "high_failure": 0.01403979305177927,
+          "low_preparation": 0.25999999046325684,
+          "high_preparation": 0.25999999046325684
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.4320000112056732,
+            "failure_prob": 0.011201244778931141,
+            "missed": 0.0,
+            "workload": 0.051840007305145264,
+            "recovery_delay": 0.019571587443351746
+          },
+          "low_failure": 0.01403979305177927,
+          "high_failure": 0.02524103783071041,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      },
+      {
+        "profile": 2,
+        "family": 0,
+        "available": 0.4600000017881393,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.011447875760495663,
+          "high_failure": 0.011447875760495663,
+          "low_preparation": 0.3400000035762787,
+          "high_preparation": 0.3400000035762787
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.41600000858306885,
+            "failure_prob": 0.008909245021641254,
+            "missed": 0.0,
+            "workload": 0.04991999268531799,
+            "recovery_delay": 0.019174382090568542
+          },
+          "low_failure": 0.011447875760495663,
+          "high_failure": 0.020357120782136917,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      },
+      {
+        "profile": 7,
+        "family": 2,
+        "available": 0.47000000715255735,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.01433193776756525,
+          "high_failure": 0.01433193776756525,
+          "low_preparation": 0.36000001430511475,
+          "high_preparation": 0.36000001430511475
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.41200000047683716,
+            "failure_prob": 0.01156932394951582,
+            "missed": 0.0,
+            "workload": 0.03708001971244812,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.01433193776756525,
+          "high_failure": 0.02590126171708107,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      },
+      {
+        "profile": 1,
+        "family": 0,
+        "available": 0.4799999976158142,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.013984541408717632,
+          "high_failure": 0.013984541408717632,
+          "low_preparation": 0.3799999952316284,
+          "high_preparation": 0.3799999952316284
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.40799999237060547,
+            "failure_prob": 0.010819087736308575,
+            "missed": 0.0,
+            "workload": 0.04896000027656555,
+            "recovery_delay": 0.018707796931266785
+          },
+          "low_failure": 0.013984541408717632,
+          "high_failure": 0.024803629145026207,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      },
+      {
+        "profile": 3,
+        "family": 0,
+        "available": 0.4799999976158142,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.014648811891674995,
+          "high_failure": 0.014648811891674995,
+          "low_preparation": 0.3799999952316284,
+          "high_preparation": 0.3799999952316284
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.40800002217292786,
+            "failure_prob": 0.011235805228352547,
+            "missed": 0.0,
+            "workload": 0.04896000027656555,
+            "recovery_delay": 0.01835210621356964
+          },
+          "low_failure": 0.014648811891674995,
+          "high_failure": 0.025884617120027542,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      },
+      {
+        "profile": 6,
+        "family": 0,
+        "available": 0.4799999976158142,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.013170678168535233,
+          "high_failure": 0.013170678168535233,
+          "low_preparation": 0.3799999952316284,
+          "high_preparation": 0.3799999952316284
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.40799999237060547,
+            "failure_prob": 0.009700115770101547,
+            "missed": 0.0,
+            "workload": 0.04896000027656555,
+            "recovery_delay": 0.01891694962978363
+          },
+          "low_failure": 0.013170678168535233,
+          "high_failure": 0.02287079393863678,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      },
+      {
+        "profile": 5,
+        "family": 0,
+        "available": 0.4900000029802322,
+        "joint": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 0.0,
+            "racket_preparation": 0.0,
+            "difficulty": 0.0,
+            "failure_prob": 0.0,
+            "missed": 0.0,
+            "workload": 0.0,
+            "recovery_delay": 0.0
+          },
+          "low_failure": 0.011922587640583515,
+          "high_failure": 0.011922587640583515,
+          "low_preparation": 0.4000000059604645,
+          "high_preparation": 0.4000000059604645
+        },
+        "legacy_penalty": {
+          "differences": {
+            "launch": 0.0,
+            "preparation": 1.4900000002235174,
+            "racket_preparation": 0.0,
+            "difficulty": 0.40400004386901855,
+            "failure_prob": 0.009101775474846363,
+            "missed": 0.0,
+            "workload": 0.04848000407218933,
+            "recovery_delay": 0.017316535115242004
+          },
+          "low_failure": 0.011922587640583515,
+          "high_failure": 0.021024363115429878,
+          "low_preparation": 0.009999999776482582,
+          "high_preparation": 1.5
+        }
+      }
+    ]
+  },
+  "matched": {
+    "complete": true,
+    "scope": "V15 original 0.58s vs same exact contact templates with certified faster timing alternatives on focal side only; same frozen V14 policies, independent seeds, ordinary priors, same reward, no training.",
+    "rows": [
+      {
+        "surface": "hard",
+        "prior": 0,
+        "seed": 98671,
+        "control": {
+          "points": 128,
+          "wins": 65,
+          "resolved": 128,
+          "decisions": 84,
+          "contacts": 37,
+          "launches": 84,
+          "attempts": 99,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 168,
+          "five_plus": 2,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 52.08695602416992,
+          "seconds": 46.66679347300669
+        },
+        "variable": {
+          "points": 128,
+          "wins": 65,
+          "resolved": 128,
+          "decisions": 84,
+          "contacts": 37,
+          "launches": 84,
+          "attempts": 99,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 168,
+          "five_plus": 2,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 52.08695602416992,
+          "seconds": 2.8789439770043828
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "hard",
+        "prior": 1,
+        "seed": 98681,
+        "control": {
+          "points": 128,
+          "wins": 69,
+          "resolved": 128,
+          "decisions": 118,
+          "contacts": 61,
+          "launches": 110,
+          "attempts": 120,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 228,
+          "five_plus": 6,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.833763122558594,
+          "seconds": 3.791632613996626
+        },
+        "variable": {
+          "points": 128,
+          "wins": 69,
+          "resolved": 128,
+          "decisions": 118,
+          "contacts": 61,
+          "launches": 110,
+          "attempts": 120,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 228,
+          "five_plus": 6,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.833763122558594,
+          "seconds": 4.028906054998515
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "hard",
+        "prior": 2,
+        "seed": 98691,
+        "control": {
+          "points": 128,
+          "wins": 56,
+          "resolved": 128,
+          "decisions": 81,
+          "contacts": 26,
+          "launches": 76,
+          "attempts": 92,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 157,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 48.27199935913086,
+          "seconds": 2.7088834309979575
+        },
+        "variable": {
+          "points": 128,
+          "wins": 56,
+          "resolved": 128,
+          "decisions": 81,
+          "contacts": 26,
+          "launches": 76,
+          "attempts": 92,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 157,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 48.27199935913086,
+          "seconds": 2.7108928780071437
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "clay",
+        "prior": 0,
+        "seed": 98771,
+        "control": {
+          "points": 128,
+          "wins": 73,
+          "resolved": 128,
+          "decisions": 99,
+          "contacts": 50,
+          "launches": 101,
+          "attempts": 112,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 200,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.75276184082031,
+          "seconds": 3.2488542390055954
+        },
+        "variable": {
+          "points": 128,
+          "wins": 73,
+          "resolved": 128,
+          "decisions": 99,
+          "contacts": 50,
+          "launches": 101,
+          "attempts": 112,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 200,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.75276184082031,
+          "seconds": 3.2208778400090523
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "clay",
+        "prior": 1,
+        "seed": 98781,
+        "control": {
+          "points": 128,
+          "wins": 71,
+          "resolved": 128,
+          "decisions": 133,
+          "contacts": 77,
+          "launches": 127,
+          "attempts": 137,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 260,
+          "five_plus": 6,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.10380172729492,
+          "seconds": 4.733690714012482
+        },
+        "variable": {
+          "points": 128,
+          "wins": 71,
+          "resolved": 128,
+          "decisions": 133,
+          "contacts": 77,
+          "launches": 127,
+          "attempts": 137,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 260,
+          "five_plus": 6,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.10380172729492,
+          "seconds": 4.656059926986927
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "clay",
+        "prior": 2,
+        "seed": 98791,
+        "control": {
+          "points": 128,
+          "wins": 69,
+          "resolved": 128,
+          "decisions": 80,
+          "contacts": 25,
+          "launches": 80,
+          "attempts": 90,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 160,
+          "five_plus": 2,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 45.69377136230469,
+          "seconds": 3.128089663994615
+        },
+        "variable": {
+          "points": 128,
+          "wins": 69,
+          "resolved": 128,
+          "decisions": 80,
+          "contacts": 25,
+          "launches": 80,
+          "attempts": 90,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 160,
+          "five_plus": 2,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 45.69377136230469,
+          "seconds": 3.1073839330056217
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "grass",
+        "prior": 0,
+        "seed": 98871,
+        "control": {
+          "points": 128,
+          "wins": 55,
+          "resolved": 128,
+          "decisions": 96,
+          "contacts": 38,
+          "launches": 91,
+          "attempts": 105,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 187,
+          "five_plus": 2,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 49.932334899902344,
+          "seconds": 3.292805828008568
+        },
+        "variable": {
+          "points": 128,
+          "wins": 55,
+          "resolved": 128,
+          "decisions": 96,
+          "contacts": 38,
+          "launches": 91,
+          "attempts": 105,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 187,
+          "five_plus": 2,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 49.932334899902344,
+          "seconds": 3.1393056499946397
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "grass",
+        "prior": 1,
+        "seed": 98881,
+        "control": {
+          "points": 128,
+          "wins": 54,
+          "resolved": 128,
+          "decisions": 97,
+          "contacts": 41,
+          "launches": 100,
+          "attempts": 112,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 197,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.12106704711914,
+          "seconds": 3.1338492999930168
+        },
+        "variable": {
+          "points": 128,
+          "wins": 54,
+          "resolved": 128,
+          "decisions": 97,
+          "contacts": 41,
+          "launches": 100,
+          "attempts": 112,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 197,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 53.12106704711914,
+          "seconds": 2.8773084999993443
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      },
+      {
+        "surface": "grass",
+        "prior": 2,
+        "seed": 98891,
+        "control": {
+          "points": 128,
+          "wins": 56,
+          "resolved": 128,
+          "decisions": 85,
+          "contacts": 30,
+          "launches": 81,
+          "attempts": 95,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 166,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 47.66252136230469,
+          "seconds": 2.8130835780029884
+        },
+        "variable": {
+          "points": 128,
+          "wins": 56,
+          "resolved": 128,
+          "decisions": 85,
+          "contacts": 30,
+          "launches": 81,
+          "attempts": 95,
+          "witness_attempts": 0,
+          "witness_launches": 0,
+          "witness_fail": 0,
+          "total_launches": 166,
+          "five_plus": 1,
+          "racket_overlimit": 0,
+          "mean_learner_mph": 47.66252136230469,
+          "seconds": 2.9591278709995095
+        },
+        "gains": 0,
+        "losses": 0,
+        "paired": 128
+      }
+    ]
+  },
+  "missed": {
+    "points": 576,
+    "launches": 518,
+    "contacts": 243,
+    "legal_misses": 230,
+    "flags": {
+      "geom": 0,
+      "geom_compatible_origin": 0,
+      "geom_origin_old_capacity": 0,
+      "geom_origin_new_capacity": 0,
+      "old_window": 0,
+      "new_window": 0,
+      "old_contact_opportunity": 0,
+      "new_contact_opportunity": 0,
+      "old_shell_geom": 4
+    },
+    "gap_quantiles_m": [
+      0.6419324278831482,
+      1.0189418256282807,
+      2.029071271419525,
+      2.907699942588806,
+      4.282322287559509,
+      6.233911800384516,
+      9.797088623046875
+    ]
+  },
+  "forecasts": {
+    "complete": true,
+    "scope": "Frozen first launches same seeds as missed-flight decomposition; forecast only, all receivers eligible; selected central slots distinguished from infeasible fallback.",
+    "rows": [
+      {
+        "surface": "hard",
+        "prior": 0,
+        "seed": 98231,
+        "launches": 62,
+        "legacy": {
+          "feasible": 34,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 34,
+          "central_selected": 0,
+          "central_fallback": 1,
+          "mapped_stance_possible": 19,
+          "mapped_ready_possible": 16,
+          "mapped_timed_possible": 15
+        },
+        "v16": {
+          "feasible": 34,
+          "central_selected": 0,
+          "central_fallback": 1,
+          "mapped_stance_possible": 19,
+          "mapped_ready_possible": 18,
+          "mapped_timed_possible": 18
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "hard",
+        "prior": 1,
+        "seed": 98241,
+        "launches": 58,
+        "legacy": {
+          "feasible": 42,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 42,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 26,
+          "mapped_ready_possible": 19,
+          "mapped_timed_possible": 19
+        },
+        "v16": {
+          "feasible": 42,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 26,
+          "mapped_ready_possible": 23,
+          "mapped_timed_possible": 23
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "hard",
+        "prior": 2,
+        "seed": 98251,
+        "launches": 57,
+        "legacy": {
+          "feasible": 28,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 28,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 19,
+          "mapped_ready_possible": 17,
+          "mapped_timed_possible": 16
+        },
+        "v16": {
+          "feasible": 28,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 19,
+          "mapped_ready_possible": 18,
+          "mapped_timed_possible": 17
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "clay",
+        "prior": 0,
+        "seed": 98331,
+        "launches": 60,
+        "legacy": {
+          "feasible": 31,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 31,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 19,
+          "mapped_ready_possible": 16,
+          "mapped_timed_possible": 15
+        },
+        "v16": {
+          "feasible": 31,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 19,
+          "mapped_ready_possible": 18,
+          "mapped_timed_possible": 18
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "clay",
+        "prior": 1,
+        "seed": 98341,
+        "launches": 55,
+        "legacy": {
+          "feasible": 38,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 38,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 27,
+          "mapped_ready_possible": 26,
+          "mapped_timed_possible": 26
+        },
+        "v16": {
+          "feasible": 38,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 27,
+          "mapped_ready_possible": 27,
+          "mapped_timed_possible": 27
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "clay",
+        "prior": 2,
+        "seed": 98351,
+        "launches": 52,
+        "legacy": {
+          "feasible": 29,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 29,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 20,
+          "mapped_ready_possible": 19,
+          "mapped_timed_possible": 18
+        },
+        "v16": {
+          "feasible": 29,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 20,
+          "mapped_ready_possible": 20,
+          "mapped_timed_possible": 20
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "grass",
+        "prior": 0,
+        "seed": 98431,
+        "launches": 57,
+        "legacy": {
+          "feasible": 25,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 25,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 8,
+          "mapped_ready_possible": 5,
+          "mapped_timed_possible": 5
+        },
+        "v16": {
+          "feasible": 25,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 8,
+          "mapped_ready_possible": 8,
+          "mapped_timed_possible": 8
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "grass",
+        "prior": 1,
+        "seed": 98441,
+        "launches": 59,
+        "legacy": {
+          "feasible": 29,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 29,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 10,
+          "mapped_ready_possible": 4,
+          "mapped_timed_possible": 4
+        },
+        "v16": {
+          "feasible": 29,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 10,
+          "mapped_ready_possible": 9,
+          "mapped_timed_possible": 9
+        },
+        "v15_v16_changed_plan": 0
+      },
+      {
+        "surface": "grass",
+        "prior": 2,
+        "seed": 98451,
+        "launches": 58,
+        "legacy": {
+          "feasible": 21,
+          "central_selected": 0,
+          "central_fallback": 0,
+          "mapped_stance_possible": 0,
+          "mapped_ready_possible": 0,
+          "mapped_timed_possible": 0
+        },
+        "v15": {
+          "feasible": 21,
+          "central_selected": 0,
+          "central_fallback": 1,
+          "mapped_stance_possible": 8,
+          "mapped_ready_possible": 6,
+          "mapped_timed_possible": 5
+        },
+        "v16": {
+          "feasible": 21,
+          "central_selected": 0,
+          "central_fallback": 1,
+          "mapped_stance_possible": 8,
+          "mapped_ready_possible": 8,
+          "mapped_timed_possible": 7
+        },
+        "v15_v16_changed_plan": 0
+      }
+    ]
+  },
+  "lateral": {
+    "candidates": 136,
+    "accepted": 80,
+    "family": {
+      "block": {
+        "candidates": 72,
+        "accepted": 55,
+        "quantiles": [
+          0.18,
+          0.48,
+          0.54,
+          0.66,
+          0.78
+        ],
+        "legal": 86,
+        "max_legal_speed_mph": 11.38792822564195
+      },
+      "sweep": {
+        "candidates": 48,
+        "accepted": 22,
+        "quantiles": [
+          0.36,
+          0.555,
+          0.63,
+          0.72,
+          0.84
+        ],
+        "legal": 58,
+        "max_legal_speed_mph": 30.977949356280845
+      },
+      "fast_sweep": {
+        "candidates": 16,
+        "accepted": 3,
+        "quantiles": [
+          0.48,
+          0.51,
+          0.54,
+          0.54,
+          0.54
+        ],
+        "legal": 0,
+        "max_legal_speed_mph": 0
+      }
+    },
+    "direct": {
+      "n": 1215,
+      "launches": 705,
+      "legal": 144,
+      "by_depth": [
+        {
+          "depth_m": 2.5,
+          "n": 405,
+          "legal": 108
+        },
+        {
+          "depth_m": 8,
+          "n": 405,
+          "legal": 23
+        },
+        {
+          "depth_m": 10.5,
+          "n": 405,
+          "legal": 13
+        }
+      ]
+    }
+  },
+  "priority": {
+    "complete": true,
+    "scope": "Diagnostic preference for feasible mapped stance (not a proposed policy/reward); actual movement and frozen tactical reply, same incoming launch and keys, independent seeds. Reply landing evaluated in free flight; not point win.",
+    "rows": [
+      {
+        "surface": "hard",
+        "prior": 0,
+        "seed": 99101,
+        "launches": 54,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 13,
+          "contacts": 24,
+          "unreturned_after_bounce": 24,
+          "mapped_contacts": 0,
+          "reply_launches": 21,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 15,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 13,
+          "mapped_timed_possible": 13,
+          "contacts": 20,
+          "unreturned_after_bounce": 28,
+          "mapped_contacts": 9,
+          "reply_launches": 16,
+          "mapped_reply_launches": 6,
+          "legal_reply_landings": 7,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "contact_gains": 0,
+        "contact_losses": 4,
+        "legal_reply_gains": 0,
+        "legal_reply_losses": 8
+      },
+      {
+        "surface": "hard",
+        "prior": 1,
+        "seed": 99111,
+        "launches": 60,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 20,
+          "contacts": 38,
+          "unreturned_after_bounce": 17,
+          "mapped_contacts": 0,
+          "reply_launches": 33,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 26,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 20,
+          "mapped_timed_possible": 20,
+          "contacts": 31,
+          "unreturned_after_bounce": 24,
+          "mapped_contacts": 12,
+          "reply_launches": 24,
+          "mapped_reply_launches": 7,
+          "legal_reply_landings": 13,
+          "mapped_legal_reply_landings": 1,
+          "overlimits": 0
+        },
+        "contact_gains": 0,
+        "contact_losses": 7,
+        "legal_reply_gains": 1,
+        "legal_reply_losses": 14
+      },
+      {
+        "surface": "hard",
+        "prior": 2,
+        "seed": 99121,
+        "launches": 61,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 13,
+          "contacts": 21,
+          "unreturned_after_bounce": 32,
+          "mapped_contacts": 1,
+          "reply_launches": 15,
+          "mapped_reply_launches": 1,
+          "legal_reply_landings": 8,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 13,
+          "mapped_timed_possible": 13,
+          "contacts": 22,
+          "unreturned_after_bounce": 31,
+          "mapped_contacts": 10,
+          "reply_launches": 13,
+          "mapped_reply_launches": 6,
+          "legal_reply_landings": 4,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "contact_gains": 2,
+        "contact_losses": 1,
+        "legal_reply_gains": 1,
+        "legal_reply_losses": 5
+      },
+      {
+        "surface": "clay",
+        "prior": 0,
+        "seed": 99201,
+        "launches": 56,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 8,
+          "contacts": 13,
+          "unreturned_after_bounce": 33,
+          "mapped_contacts": 0,
+          "reply_launches": 10,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 9,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 8,
+          "mapped_timed_possible": 8,
+          "contacts": 12,
+          "unreturned_after_bounce": 33,
+          "mapped_contacts": 6,
+          "reply_launches": 9,
+          "mapped_reply_launches": 4,
+          "legal_reply_landings": 5,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "contact_gains": 0,
+        "contact_losses": 1,
+        "legal_reply_gains": 0,
+        "legal_reply_losses": 4
+      },
+      {
+        "surface": "clay",
+        "prior": 1,
+        "seed": 99211,
+        "launches": 58,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 23,
+          "contacts": 36,
+          "unreturned_after_bounce": 15,
+          "mapped_contacts": 0,
+          "reply_launches": 30,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 26,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 23,
+          "mapped_timed_possible": 23,
+          "contacts": 32,
+          "unreturned_after_bounce": 18,
+          "mapped_contacts": 18,
+          "reply_launches": 21,
+          "mapped_reply_launches": 11,
+          "legal_reply_landings": 9,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "contact_gains": 1,
+        "contact_losses": 5,
+        "legal_reply_gains": 0,
+        "legal_reply_losses": 17
+      },
+      {
+        "surface": "clay",
+        "prior": 2,
+        "seed": 99221,
+        "launches": 59,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 19,
+          "contacts": 22,
+          "unreturned_after_bounce": 33,
+          "mapped_contacts": 0,
+          "reply_launches": 18,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 16,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 19,
+          "mapped_timed_possible": 19,
+          "contacts": 20,
+          "unreturned_after_bounce": 34,
+          "mapped_contacts": 14,
+          "reply_launches": 17,
+          "mapped_reply_launches": 11,
+          "legal_reply_landings": 7,
+          "mapped_legal_reply_landings": 1,
+          "overlimits": 0
+        },
+        "contact_gains": 0,
+        "contact_losses": 2,
+        "legal_reply_gains": 2,
+        "legal_reply_losses": 11
+      },
+      {
+        "surface": "grass",
+        "prior": 0,
+        "seed": 99301,
+        "launches": 62,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 9,
+          "contacts": 26,
+          "unreturned_after_bounce": 31,
+          "mapped_contacts": 0,
+          "reply_launches": 23,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 18,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 9,
+          "mapped_timed_possible": 9,
+          "contacts": 22,
+          "unreturned_after_bounce": 35,
+          "mapped_contacts": 5,
+          "reply_launches": 16,
+          "mapped_reply_launches": 2,
+          "legal_reply_landings": 11,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "contact_gains": 0,
+        "contact_losses": 4,
+        "legal_reply_gains": 0,
+        "legal_reply_losses": 7
+      },
+      {
+        "surface": "grass",
+        "prior": 1,
+        "seed": 99311,
+        "launches": 58,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 8,
+          "contacts": 36,
+          "unreturned_after_bounce": 18,
+          "mapped_contacts": 0,
+          "reply_launches": 33,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 27,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 8,
+          "mapped_timed_possible": 8,
+          "contacts": 33,
+          "unreturned_after_bounce": 20,
+          "mapped_contacts": 5,
+          "reply_launches": 30,
+          "mapped_reply_launches": 5,
+          "legal_reply_landings": 20,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "contact_gains": 0,
+        "contact_losses": 3,
+        "legal_reply_gains": 0,
+        "legal_reply_losses": 7
+      },
+      {
+        "surface": "grass",
+        "prior": 2,
+        "seed": 99321,
+        "launches": 57,
+        "control": {
+          "mapped_plans": 0,
+          "mapped_timed_possible": 8,
+          "contacts": 14,
+          "unreturned_after_bounce": 34,
+          "mapped_contacts": 0,
+          "reply_launches": 10,
+          "mapped_reply_launches": 0,
+          "legal_reply_landings": 10,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "priority": {
+          "mapped_plans": 8,
+          "mapped_timed_possible": 8,
+          "contacts": 9,
+          "unreturned_after_bounce": 39,
+          "mapped_contacts": 3,
+          "reply_launches": 7,
+          "mapped_reply_launches": 2,
+          "legal_reply_landings": 5,
+          "mapped_legal_reply_landings": 0,
+          "overlimits": 0
+        },
+        "contact_gains": 0,
+        "contact_losses": 5,
+        "legal_reply_gains": 0,
+        "legal_reply_losses": 5
+      }
+    ]
+  },
+  "enumeration": {
+    "complete": true,
+    "scope": "All discrete witnessed motions at actual captured mapped contacts; same readiness, body velocity, fatigue and ball state; dense postimpact checks, no random noise or preference selection. Upper bound only for existing finite library, not for human capability.",
+    "contacts": 82,
+    "any_physical": 59,
+    "any_legal": 2,
+    "actual_legal": 2
+  },
+  "tests_passed": 22,
+  "artifact_sha256": {
+    "v16_library.json": "0922f7f5fb21c4b69e76fb869087ce700fad1dc690203d6a07123369b313bf6f",
+    "v16_library_final.json": "a9b32595e58500f7f96e43d923f552277b14682afdfe82bb505162b6daa7eeaa",
+    "prep_short_audit.json": "94b5239559a581753cab48882c98923431ef4f9e42c13fd3ddc6bfe348bd1a17",
+    "prep_short_impact_recheck.json": "31b2dd5bce6545d16169a7c10bbb54c86fc83b4af1cb4afd9780746e2bcec344",
+    "prep_invariance.json": "38180e421cecc84ef772a21ad43db2394dcdb457a03d408d5763b6314d3db062",
+    "prep_matched_audit.json": "2c7092f49c4681889a7aeae8a1e89fd412da6cec6f28d4dd2c9f089d33526801",
+    "missed_flights.json": "b24e5df979515232d58693f7bb3c0fe28247b4e2f2d84cd2b0ab696f24ecd07c",
+    "prep_forecasts_diagnostic.json": "e34a478db1e6f3fa1d46196ae0498735b7bc0b8c432a1d479aa8e5681a52c149",
+    "lateral_joint_pilot.json": "e201a5a6f6635798e4054142539dc750d96713a6c0f7c2f652bfbe978271a59b",
+    "lateral_joint_final.json": "5792a569ea98f72cc91eb33ae674c48d0aa07912b76f98eb33f77aef8d2471f1",
+    "lateral_joint_impacts.json": "0a6ab0fc713d7d254430f08ec276963f458b5eff49c1f67929b593ea4dbaefb0",
+    "mapped_priority_audit.json": "e8da5771f5f8a94c08c508b0c787b2ecb363d3546db61dcab498c7c9f01a8406",
+    "mapped_priority_capture.json": "b87687c0b7608184254e69469c27092f4d73ced7c15457265c82560ff055cf89",
+    "mapped_options_audit.json": "ed2bd89fb1d2164f902fcda63fcffc383d96b3523ec8bdda09bf56f8baeeaab2"
+  }
+}

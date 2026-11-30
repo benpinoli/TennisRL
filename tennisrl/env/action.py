@@ -151,6 +151,17 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     specialized=((kind==int(Stroke.VOLLEY))&(bounce_count>0))|((kind==int(Stroke.HALF_VOLLEY))&(bounce_count==0))
     specialized=specialized|((kind==int(Stroke.OVERHEAD))&(incoming[2]<b.height*.9))
     preparation=table.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2])
+    contact=racket.local_contact(position,incoming[:3],hitter,jnp)
+    origin=racket.ready_pose(b,jnp) if racket_origin is None else racket_origin
+    if capability is not None:
+        # A witnessed joint trajectory already budgets preparation time.
+        # Do not impose a second legacy stroke-table timing penalty.
+        def certified_required(_):
+            matches,kinds=contact_map.match(capability,contact,profile.body,profile.handedness,bounce_count,jnp)
+            times=contact_map.readiness(capability,profile.body,profile.handedness,origin,impairment,jnp)
+            need=jnp.min(jnp.where(matches&(kinds==kind),times,jnp.inf))
+            return jnp.where(jnp.isfinite(need),need,1e3)
+        preparation=jax.lax.cond(central&capability.joint_timing_difficulty,certified_required,lambda _:preparation,None)
     insufficient=jnp.maximum(0.,preparation-preparation_window)/jnp.maximum(preparation,.01)
     raw_difficulty=(.27*jnp.maximum(0.,reach-.35)+.24*height_error+.35*motion/profile.balance+
                         .16*incoming_speed/35+.11*incoming_spin/4500+
@@ -195,8 +206,6 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     omega=jnp.array([spins[0]*axis[0]-spins[1]*axis[1],
                      spins[0]*axis[1]+spins[1]*axis[0],spins[2]])*(2*jnp.pi/60)
     desired_launch,residual,limited=solve_launch(incoming[:3],target,horizontal_speed,omega,max_speed,ball,air)
-    contact=racket.local_contact(position,incoming[:3],hitter,jnp)
-    origin=racket.ready_pose(b,jnp) if racket_origin is None else racket_origin
     hand_sign=jnp.where(back,profile.handedness,-profile.handedness)
     def constrained(_):
         return racket.solve_impact(incoming,desired_launch,origin,contact,velocity,racket.stroke_body(b,kind,jnp),impairment,jnp.maximum(0.,preparation_window-preparation),
