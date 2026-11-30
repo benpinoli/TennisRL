@@ -3,8 +3,27 @@ import numpy as np
 from .fatigue import effective_body
 
 
+def timed_arrival_speed(distance, projected_velocity, time_to_target, acceleration, braking, cap, xp=np):
+    """Bounded accelerate/brake-then-cruise solution for a 1D arrival deadline.
+
+    For reachable straight-line targets, integrate the acceleration ramp and
+    terminal cruise to d. A clipped command remains physically bounded for
+    unreachable or reverse-momentum cases. Recompute every dynamics step.
+    """
+    t=xp.maximum(time_to_target,1e-5)
+    a=xp.maximum(acceleration,1e-5)
+    b=xp.maximum(braking,1e-5)
+    v=projected_velocity
+    delta=distance-v*t
+    ar=xp.sqrt(xp.maximum(0.,(a*t)**2-2*a*xp.maximum(delta,0.)))
+    br=xp.sqrt(xp.maximum(0.,(b*t)**2+2*b*xp.minimum(delta,0.)))
+    up=2*a*xp.maximum(delta,0.)/xp.maximum(a*t+ar,1e-8)
+    down=-2*b*xp.minimum(delta,0.)/xp.maximum(b*t+br,1e-8)
+    return xp.clip(v+xp.where(delta>=0.,up,-down),0.,cap)
+
+
 def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params=None,
-            split_fraction=0.,split_peak=0.,traction=np.inf,run_through=False):
+            split_fraction=0.,split_peak=0.,traction=np.inf,run_through=False,time_to_target=-1.):
     """One time step of movement toward target with bounded acceleration.
 
     Movement may continue during reaction delay by passing a distant target
@@ -19,7 +38,9 @@ def advance(position, velocity, target, dt, body, fatigue, xp=np, fatigue_params
     speed = xp.linalg.norm(velocity)
     axis_limit = b.max_speed*xp.sqrt(direction[0]**2 + (b.lateral_speed_fraction*direction[1])**2)
     desired_speed = xp.minimum(axis_limit,xp.sqrt(2*b.braking*distance))
-    desired_speed = xp.where(run_through & (distance>.005),axis_limit,desired_speed)
+    timed=timed_arrival_speed(distance,xp.dot(velocity,direction),time_to_target,b.acceleration,b.braking,axis_limit,xp)
+    run_speed=xp.where(time_to_target>=0.,timed,axis_limit)
+    desired_speed = xp.where(run_through & (distance>.005),run_speed,desired_speed)
     unturned_desired=direction*desired_speed
     heading = xp.arctan2(velocity[1],velocity[0])
     target_heading = xp.arctan2(direction[1],direction[0])

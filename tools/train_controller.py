@@ -9,7 +9,7 @@ from tennisrl.players.profiles import sample_population
 from tennisrl.evaluation.rollout import sample_batch
 from tennisrl.training import controller as c,ppo,checkpoint,domain
 from tennisrl.policies import network
-from tools.train import sample_pair_batch,source_revision
+from tools.train import sample_pair_batch,source_revision,recover_metrics
 
 def write(path,value):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(value,indent=2)+'\n');tmp.replace(path)
@@ -22,23 +22,23 @@ def main():
     p.add_argument('--out',type=Path,required=True);p.add_argument('--backup',type=Path,required=True)
     p.add_argument('--tactics',type=Path,required=True);p.add_argument('--points',type=int,default=1000000)
     p.add_argument('--batch',type=int,default=128);p.add_argument('--chunk',type=int,default=8)
-    p.add_argument('--seed',type=int,default=51);p.add_argument('--resume',action='store_true')
+    p.add_argument('--seed',type=int,default=51);p.add_argument('--resume',action='store_true');p.add_argument('--timed-run',action='store_true')
     a=p.parse_args();out=a.out;backup=a.backup;out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
     tactics,tmeta=checkpoint.load_policy(a.tactics)
     digest=hashlib.sha256(a.tactics.read_bytes()).hexdigest()
     _,profiles=sample_population(a.seed+1000,44);population=stack_profiles(*profiles)
-    world=World(max_shots=24,split_step_mode=4);key=jax.random.key(a.seed)
+    world=World(max_shots=24,split_step_mode=4,run_through_mode=int(a.timed_run));key=jax.random.key(a.seed)
     template=jnp.zeros(a.batch,jnp.int32);pairs=sample_pair_batch(key,population,template)
     states=sample_batch(jax.random.split(key,a.batch),pairs,world,coverage=1)
     sample=jax.tree.map(lambda x:x[0],states); pair=jax.tree.map(lambda x:x[0],pairs)
     params=c.initialize(c.features(sample,sample.ball,pair,world).shape[0])
     opt=ppo.adam_init(params);bank=network.bank_from(params,4);count=1;next_slot=1;start=0
     target=math.ceil(a.points/a.batch)
-    config=dict(geometry_version=11,split_step_mode=4,policy_model='controller_multinomial',batch=a.batch,chunk=a.chunk,seed=a.seed,tactics_sha256=digest,tactics_points=tmeta['cumulative_points'],intent_labels=c.LABELS,source_revision=source_revision(),target_points=target*a.batch)
+    config=dict(geometry_version=12 if a.timed_run else 11,run_through_mode=int(a.timed_run),split_step_mode=4,policy_model='controller_multinomial',batch=a.batch,chunk=a.chunk,seed=a.seed,tactics_sha256=digest,tactics_points=tmeta['cumulative_points'],intent_labels=c.LABELS,source_revision=source_revision(),target_points=target*a.batch)
     if a.resume:
         params,opt,bank,key,meta=checkpoint.load(out/'latest.npz')
-        assert meta['config']['tactics_sha256']==digest and meta['config']['batch']==a.batch and meta['config']['seed']==a.seed
-        start=meta['update'];count=meta['bank_count'];next_slot=meta['bank_next']
+        assert meta['config']['tactics_sha256']==digest and meta['config']['batch']==a.batch and meta['config']['seed']==a.seed and meta['config'].get('run_through_mode',0)==int(a.timed_run)
+        start=meta['update'];count=meta['bank_count'];next_slot=meta['bank_next'];recover_metrics(out,start)
     elif (out/'latest.npz').exists():raise ValueError('Use --resume')
     write(out/'config.json',config)
     stop=False
@@ -47,6 +47,7 @@ def main():
         stop=True
     signal.signal(signal.SIGTERM,halt);signal.signal(signal.SIGINT,halt)
     def status(phase,i,**extra):
+        if 'sha256' not in extra and (out/'latest.npz').exists():extra['sha256']=hashlib.sha256((out/'latest.npz').read_bytes()).hexdigest()
         data=dict(phase=phase,points_checkpointed=i*a.batch,target_points=target*a.batch,update=i,pid=os.getpid(),**extra)
         write(out/'status.json',data);write(backup/'status.json',data)
     def save(i):
@@ -90,11 +91,11 @@ def main():
             k=jax.random.key(seed);kp,kr,ks,kroll=jax.random.split(k,4)
             pairs=sample_pair_batch(kp,population,template);states=sample_batch(jax.random.split(kr,a.batch),pairs,world,coverage=prior)
             sides=jax.random.randint(ks,(a.batch,),0,2);opp=jnp.zeros(a.batch,jnp.int32)
-            rows=[]
+            rows=[]; outcomes=[]
             for policy in (control,params):
                 f,tr=jax.device_get(c.collect(kroll,policy,bank,tactics,states,pairs,sides,opp,world,24,a.chunk,True))
-                actor=tr.actor;ret=actor&tr.contact
+                outcomes.append(np.where(f.winner<0,-1,(f.winner==np.asarray(sides)).astype(int)));actor=tr.actor;ret=actor&tr.contact
                 rows.append(dict(wins=int(np.sum(f.winner==np.asarray(sides))),resolved=int(np.sum(f.winner>=0)),decisions=int(actor.sum()),returns=int(ret.sum()),moving_contacts=int(np.sum(ret&(tr.receiver_contact_speed>2.))),forward_contacts=int(np.sum(ret&(tr.receiver_depth_delta<-.2))),racket_overlimit=int(tr.racket_overlimit.sum())))
-            results.append(dict(prior=prior,seed=seed,control=rows[0],learned=rows[1]))
+            results.append(dict(prior=prior,seed=seed,control=rows[0],learned=rows[1],paired_gain=int(np.sum((outcomes[0]==0)&(outcomes[1]==1))),paired_loss=int(np.sum((outcomes[0]==1)&(outcomes[1]==0))),paired_resolved=int(np.sum((outcomes[0]>=0)&(outcomes[1]>=0)))))
     write(out/'audit.json',results);write(backup/'audit.json',results);status('completed_target',target)
 if __name__=='__main__':main()

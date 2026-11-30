@@ -3,7 +3,7 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 import numpy as np
-from tennisrl.env.rally import step,prepare_attempt,simulate_exchange,forecast_intercept,_receiver_window
+from tennisrl.env.rally import step,prepare_attempt,simulate_exchange,forecast_intercept,_receiver_window,_stage_attempt,_stage_flight
 from tennisrl.env.state import World,Reason,validate_state,observe,get_profile
 from tennisrl.policies import grid,network,scripted,context
 from tennisrl.players.profiles import Stroke
@@ -22,14 +22,14 @@ def record_exchange(key,state,action,profiles,world=World()):
 
 
 @jax.jit
-def record_exchange_diagnostic(key,state,action,profiles,world=World()):
+def record_exchange_diagnostic(key,state,action,profiles,world=World(),intent=0):
     """Read-only receiver audit from the recorded actual integration steps."""
     prepared,execution,_,flight_key=prepare_attempt(key,state,action,profiles,world)
     receiver=1-state.hitter
     rp=get_profile(profiles,receiver)
     result,trace=simulate_exchange(execution.launch,prepared,state.hitter,profiles,
-                         action.recovery*(1-2*state.hitter),world,flight_key,record=True)
-    forecast=forecast_intercept(execution.launch,prepared,receiver,rp,world)
+                         action.recovery*(1-2*state.hitter),world,flight_key,record=True,intent=intent)
+    forecast=forecast_intercept(execution.launch,prepared,receiver,rp,world,intent=intent)
     rb,wait,_=_receiver_window(rp,prepared.fatigue[receiver],prepared.readiness[receiver])
     imp=effective_fatigue(prepared.fatigue[receiver],rp.fatigue,jnp)
     reaction=rb.reaction_time*(1-rp.anticipation)
@@ -58,7 +58,7 @@ def record_exchange_diagnostic(key,state,action,profiles,world=World()):
         ready=matched&(margins>=-1e-6)
         best=jnp.argmax(jnp.where(matched,margins,-jnp.inf))
         nearest=jnp.where(jnp.any(matched),best,jnp.argmin(gap))
-        timing=(~forecast.found)|(e.time>=forecast.planned_time-.05)|jnp.any(ready&(kinds==int(Stroke.VOLLEY)))
+        timing=(~forecast.found)|(e.time>=forecast.planned_time-.05)|((intent==0)&jnp.any(ready&(kinds==int(Stroke.VOLLEY))))
         on_side=ball[0]*(2*receiver-1)>0
         active=(e.reason==int(Reason.ACTIVE))&on_side
         return (jnp.min(gap),margins[nearest],kinds[nearest],jnp.any(matched),
@@ -69,6 +69,8 @@ def record_exchange_diagnostic(key,state,action,profiles,world=World()):
 
 choose_jit=jax.jit(choose)
 decode_jit=jax.jit(grid.decode)
+controller_attempt=jax.jit(_stage_attempt)
+controller_flight=jax.jit(_stage_flight)
 
 
 def _frame(ball,positions,velocities,fatigue,time,shot,hitter,bounces,event=""):
@@ -78,7 +80,8 @@ def _frame(ball,positions,velocities,fatigue,time,shot,hitter,bounces,event=""):
                 bounces=int(bounces),event=event)
 
 
-def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_stride=None,defense_diagnostics=False):
+def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_stride=None,defense_diagnostics=False,
+                 controller_params=None,controller_side=-1,first_attempt_keys=None):
     """One fully simulated point with actual physics samples and action metadata.
 
     The same splitting convention as evaluation.policies.point is used.
@@ -96,10 +99,25 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
     individuals=[jax.tree.map(lambda a:a[i],host_profiles) for i in range(2)]
     while not bool(state.done):
         key,k1,k2=jax.random.split(key,3)
+        if not shots and first_attempt_keys is not None:k1,k2=first_attempt_keys
         hitter=int(state.hitter)
         choice=choose_jit(k1,kinds[hitter],bank,state,profiles,world,greedy)
         action=decode_jit(choice,state,profiles)
-        next_state,info=step(k2,state,action,profiles,world)
+        intent=jnp.int32(0);controller_probs=None
+        if controller_params is None:
+            next_state,info=step(k2,state,action,profiles,world)
+        else:
+            from tennisrl.training import controller as controller_policy
+            ok,prepared,fkey,fallback,info=controller_attempt(k2,state,action,profiles,world)
+            if bool(ok):
+                if 1-hitter==controller_side:
+                    x=controller_policy.features(prepared,info.launch,profiles,world)
+                    logits,_=controller_policy.forward(controller_params,x)
+                    controller_probs=np.asarray(jax.nn.softmax(logits)).tolist()
+                    intent=jax.random.categorical(jax.random.fold_in(k2,421),logits).astype(jnp.int32)
+                next_state,info=controller_flight(fkey,prepared,action,profiles,world,info,intent)
+            else:
+                next_state=fallback
         n=int(next_state.shot_count)
         start=float(state.elapsed)
         sign=1-2*hitter
@@ -129,13 +147,19 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
             if obs.shape[-1]>=111:row["preparation_margins_s"]={n:float(obs[101+i]) for i,n in enumerate(context.STROKE_MARGIN_NAMES)}
             if network.is_multinomial(params):
                 row["active_context"]=[name for name,v in zip(context.FEATURE_NAMES,np.asarray(context.features(obs))) if v>.5]
+        if controller_params is not None:
+            from tennisrl.training import controller as controller_policy
+            row["receiver_intent"]=controller_policy.LABELS[int(intent)]
+            row["receiver_intent_probs"]=controller_probs
+            row["receiver_contact_speed_mps"]=float(jnp.linalg.norm(next_state.velocities[1-hitter])) if info.contact else None
+            row["receiver_contact_depth_delta_m"]=float((next_state.positions[1-hitter,0]-state.positions[1-hitter,0])*(1-2*hitter)) if info.contact else None
         shots.append(row)
         if not info.launched:
             frames.append(_frame(state.ball,state.positions,state.velocities,next_state.fatigue,
                                  start,n,hitter,state.incoming_bounces,row["reason"]))
         else:
-            if defense_diagnostics:
-                result,trace,forecast,wait,motor_wait,peak,diagnostics=jax.device_get(record_exchange_diagnostic(k2,state,action,profiles,world))
+            if defense_diagnostics or controller_params is not None:
+                result,trace,forecast,wait,motor_wait,peak,diagnostics=jax.device_get(record_exchange_diagnostic(k2,state,action,profiles,world,intent))
             else:
                 result,trace=jax.device_get(record_exchange(k2,state,action,profiles,world))
             # Compare recorded final state's physical fields with original transition.

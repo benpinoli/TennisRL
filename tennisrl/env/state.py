@@ -44,6 +44,7 @@ class World(NamedTuple):
     lateral_noise_model: int=1  # 0 V7 shared multiplier; 1 V8 axis-specific lateral noise
     split_step_mode: int=0  # 0 V8; 1 V9 joint; 2 pulse only; 3 onset only; 4 V10 active first stride
     shoe_traction: float=.85  # distinct from ball/court friction, provisional
+    run_through_mode: int=0  # 0 V11 unpaced pursuit; 1 V12 time-synchronized running
 
 
 class RallyState(NamedTuple):

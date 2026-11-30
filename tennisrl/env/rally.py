@@ -302,7 +302,9 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         fraction,normal_excess=split_step.mean_drive(e.time,t,world.split_step_mode,jnp)
         traction=traction_g*(1+normal_excess)
         running=(intent>0)&((jnp.maximum(0,intent-1)%2)==1)&(e.time<=forecast.planned_time+.05)&(e.time>=motor_wait)&(e.readiness[receiver]<=0)
-        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue,fraction,peak,traction,running)
+        time_to_target=jnp.where(world.run_through_mode==1,jnp.maximum(0.,forecast.planned_time-e.time),-1.)
+        running=running&((world.run_through_mode==0)|(e.time<forecast.planned_time))
+        rpos,rvel,re=advance(rpos,rvel,rtarget,duration,rp.body,e.fatigue[receiver],jnp,rp.fatigue,fraction,peak,traction,running,time_to_target)
         # Legacy controller accelerated in the old direction during reaction.
         # The margin controller truly coasts until new visual information can
         # affect motion; a recovering player brakes instead.
