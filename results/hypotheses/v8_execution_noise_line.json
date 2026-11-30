@@ -1,0 +1,462 @@
+{
+  "seed": 41123,
+  "n_per_cell": 256,
+  "aim_m": [
+    10.4,
+    3.35
+  ],
+  "model": "v8",
+  "lateral_scale": 1.0,
+  "depth_scale": 1.0,
+  "scope": "Forced default-player or low-fatigue synthetic population forehands and slices. Waist contact (.62 height), stationary, zero pressure, eye-level ready, .65 s preparation, 19 m/s incoming, 2200 rpm, aim given in report. Target errors include every attempted shot; actual landing errors are conditional on successful contact and reaching ground, including outs. Same state and PRNG across noise cells. Noise==0 also removes random contact misses; .0001 keeps them while nearly eliminating continuous noise.",
+  "results": [
+    {
+      "n": 256,
+      "launched": 253,
+      "ground": 253,
+      "legal": 251,
+      "net": 0,
+      "out": 2,
+      "launch_mph": 43.49999237060547,
+      "legal_70mph": 0,
+      "legal_80mph": 0,
+      "difficulty": 0.28789472579956055,
+      "multiplier": 1.2878949642181396,
+      "conditional_sd_median": {
+        "depth_m": 0.6181894540786743,
+        "lateral_m": 0.15076756477355957,
+        "pace_fraction": 0.032197367399930954,
+        "spin_rpm": 193.1842041015625
+      },
+      "mean_random_miss_probability": 0.013269380666315556,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.043111372739076614,
+          -0.01884111762046814
+        ],
+        "std_m": [
+          0.6053035259246826,
+          0.15124915540218353
+        ],
+        "p95_abs_m": [
+          1.2633659839630127,
+          0.29814279079437256
+        ],
+        "within_one_foot_lateral": 0.953125
+      },
+      "actual_landing_error_all_ground": {
+        "n": 253,
+        "mean_m": [
+          -0.2232641577720642,
+          -0.03680180013179779
+        ],
+        "std_m": [
+          0.574225902557373,
+          0.1547522097826004
+        ],
+        "p95_abs_m": [
+          1.215495228767395,
+          0.31663474440574646
+        ],
+        "within_one_foot_lateral": 0.9446640316205533
+      },
+      "context": "default_fresh",
+      "stroke": "FOREHAND",
+      "pace": 0.22,
+      "noise": 1.0
+    },
+    {
+      "n": 256,
+      "launched": 252,
+      "ground": 252,
+      "legal": 245,
+      "net": 0,
+      "out": 7,
+      "launch_mph": 79.01587677001953,
+      "legal_70mph": 245,
+      "legal_80mph": 91,
+      "difficulty": 0.5868297815322876,
+      "multiplier": 1.5868299007415771,
+      "conditional_sd_median": {
+        "depth_m": 0.7616782188415527,
+        "lateral_m": 0.15582384169101715,
+        "pace_fraction": 0.03967074304819107,
+        "spin_rpm": 238.02444458007812
+      },
+      "mean_random_miss_probability": 0.020144226029515266,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.05311804264783859,
+          -0.019472990185022354
+        ],
+        "std_m": [
+          0.7458012700080872,
+          0.15632158517837524
+        ],
+        "p95_abs_m": [
+          1.556607961654663,
+          0.3081415891647339
+        ],
+        "within_one_foot_lateral": 0.94140625
+      },
+      "actual_landing_error_all_ground": {
+        "n": 252,
+        "mean_m": [
+          -0.13701440393924713,
+          -0.034961167722940445
+        ],
+        "std_m": [
+          0.7325298190116882,
+          0.15917788445949554
+        ],
+        "p95_abs_m": [
+          1.5173736810684204,
+          0.3151089549064636
+        ],
+        "within_one_foot_lateral": 0.9404761904761905
+      },
+      "context": "default_fresh",
+      "stroke": "FOREHAND",
+      "pace": 0.95,
+      "noise": 1.0
+    },
+    {
+      "n": 256,
+      "launched": 252,
+      "ground": 252,
+      "legal": 247,
+      "net": 0,
+      "out": 5,
+      "launch_mph": 35.20691680908203,
+      "legal_70mph": 0,
+      "legal_80mph": 0,
+      "difficulty": 0.3252280354499817,
+      "multiplier": 1.3252278566360474,
+      "conditional_sd_median": {
+        "depth_m": 0.689118504524231,
+        "lateral_m": 0.17458632588386536,
+        "pace_fraction": 0.046382978558540344,
+        "spin_rpm": 251.79331970214844
+      },
+      "mean_random_miss_probability": 0.021074745804071426,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.04805782064795494,
+          -0.021817702800035477
+        ],
+        "std_m": [
+          0.6747540235519409,
+          0.1751440316438675
+        ],
+        "p95_abs_m": [
+          1.4083211421966553,
+          0.3452444076538086
+        ],
+        "within_one_foot_lateral": 0.9140625
+      },
+      "actual_landing_error_all_ground": {
+        "n": 252,
+        "mean_m": [
+          -0.06220583990216255,
+          -0.014552760869264603
+        ],
+        "std_m": [
+          0.6605004668235779,
+          0.17706242203712463
+        ],
+        "p95_abs_m": [
+          1.3643255233764648,
+          0.3443533778190613
+        ],
+        "within_one_foot_lateral": 0.9087301587301587
+      },
+      "context": "default_fresh",
+      "stroke": "SLICE",
+      "pace": 0.22,
+      "noise": 1.0
+    },
+    {
+      "n": 256,
+      "launched": 252,
+      "ground": 217,
+      "legal": 206,
+      "net": 35,
+      "out": 11,
+      "launch_mph": 54.28023147583008,
+      "legal_70mph": 0,
+      "legal_80mph": 0,
+      "difficulty": 0.624163031578064,
+      "multiplier": 1.6241627931594849,
+      "conditional_sd_median": {
+        "depth_m": 0.8445647358894348,
+        "lateral_m": 0.1802746206521988,
+        "pace_fraction": 0.05684570595622063,
+        "spin_rpm": 308.5909729003906
+      },
+      "mean_random_miss_probability": 0.03165486827492714,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.058898359537124634,
+          -0.02252856083214283
+        ],
+        "std_m": [
+          0.8269602060317993,
+          0.18085050582885742
+        ],
+        "p95_abs_m": [
+          1.725999355316162,
+          0.3564930558204651
+        ],
+        "within_one_foot_lateral": 0.90625
+      },
+      "actual_landing_error_all_ground": {
+        "n": 217,
+        "mean_m": [
+          -0.09722571820020676,
+          -0.04856816306710243
+        ],
+        "std_m": [
+          0.7889073491096497,
+          0.18485762178897858
+        ],
+        "p95_abs_m": [
+          1.6604454517364502,
+          0.3834882080554962
+        ],
+        "within_one_foot_lateral": 0.9032258064516129
+      },
+      "context": "default_fresh",
+      "stroke": "SLICE",
+      "pace": 0.95,
+      "noise": 1.0
+    },
+    {
+      "n": 256,
+      "launched": 252,
+      "ground": 252,
+      "legal": 247,
+      "net": 0,
+      "out": 5,
+      "launch_mph": 43.62641906738281,
+      "legal_70mph": 0,
+      "legal_80mph": 0,
+      "difficulty": 0.287839412689209,
+      "multiplier": 1.458007574081421,
+      "conditional_sd_median": {
+        "depth_m": 0.6655399799346924,
+        "lateral_m": 0.16231538355350494,
+        "pace_fraction": 0.03466354310512543,
+        "spin_rpm": 207.98126220703125
+      },
+      "mean_random_miss_probability": 0.015016864985227585,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.04529810696840286,
+          -0.01820153370499611
+        ],
+        "std_m": [
+          0.7172121405601501,
+          0.16929218173027039
+        ],
+        "p95_abs_m": [
+          1.3854246139526367,
+          0.33153676986694336
+        ],
+        "within_one_foot_lateral": 0.91796875
+      },
+      "actual_landing_error_all_ground": {
+        "n": 252,
+        "mean_m": [
+          -0.3181496858596802,
+          -0.05480808764696121
+        ],
+        "std_m": [
+          0.8453781008720398,
+          0.19027680158615112
+        ],
+        "p95_abs_m": [
+          1.8372105360031128,
+          0.38806989789009094
+        ],
+        "within_one_foot_lateral": 0.8928571428571429
+      },
+      "context": "low_fatigue_population",
+      "stroke": "FOREHAND",
+      "pace": 0.22,
+      "noise": 1.0
+    },
+    {
+      "n": 256,
+      "launched": 252,
+      "ground": 252,
+      "legal": 244,
+      "net": 0,
+      "out": 8,
+      "launch_mph": 79.06096649169922,
+      "legal_70mph": 188,
+      "legal_80mph": 111,
+      "difficulty": 0.5867743492126465,
+      "multiplier": 1.796442985534668,
+      "conditional_sd_median": {
+        "depth_m": 0.8200446367263794,
+        "lateral_m": 0.16775983572006226,
+        "pace_fraction": 0.04271066188812256,
+        "spin_rpm": 256.26397705078125
+      },
+      "mean_random_miss_probability": 0.0227974746376276,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.05581439286470413,
+          -0.018812093883752823
+        ],
+        "std_m": [
+          0.8836938142776489,
+          0.17496971786022186
+        ],
+        "p95_abs_m": [
+          1.7069215774536133,
+          0.34265339374542236
+        ],
+        "within_one_foot_lateral": 0.90625
+      },
+      "actual_landing_error_all_ground": {
+        "n": 252,
+        "mean_m": [
+          -0.2743111252784729,
+          -0.04452662914991379
+        ],
+        "std_m": [
+          0.9165401458740234,
+          0.17707781493663788
+        ],
+        "p95_abs_m": [
+          1.7567126750946045,
+          0.3561723530292511
+        ],
+        "within_one_foot_lateral": 0.9126984126984127
+      },
+      "context": "low_fatigue_population",
+      "stroke": "FOREHAND",
+      "pace": 0.95,
+      "noise": 1.0
+    },
+    {
+      "n": 256,
+      "launched": 252,
+      "ground": 252,
+      "legal": 246,
+      "net": 0,
+      "out": 6,
+      "launch_mph": 35.42597579956055,
+      "legal_70mph": 0,
+      "legal_80mph": 0,
+      "difficulty": 0.3251727223396301,
+      "multiplier": 1.5002740621566772,
+      "conditional_sd_median": {
+        "depth_m": 0.7370402812957764,
+        "lateral_m": 0.18672755360603333,
+        "pace_fraction": 0.04960848391056061,
+        "spin_rpm": 269.3031921386719
+      },
+      "mean_random_miss_probability": 0.02344335988163948,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.06277686357498169,
+          -0.022077126428484917
+        ],
+        "std_m": [
+          0.759943962097168,
+          0.19381259381771088
+        ],
+        "p95_abs_m": [
+          1.5044682025909424,
+          0.40797293186187744
+        ],
+        "within_one_foot_lateral": 0.89453125
+      },
+      "actual_landing_error_all_ground": {
+        "n": 252,
+        "mean_m": [
+          -0.07186384499073029,
+          -0.016029251739382744
+        ],
+        "std_m": [
+          0.7525762319564819,
+          0.196374773979187
+        ],
+        "p95_abs_m": [
+          1.50511634349823,
+          0.40523406863212585
+        ],
+        "within_one_foot_lateral": 0.8809523809523809
+      },
+      "context": "low_fatigue_population",
+      "stroke": "SLICE",
+      "pace": 0.22,
+      "noise": 1.0
+    },
+    {
+      "n": 256,
+      "launched": 252,
+      "ground": 177,
+      "legal": 169,
+      "net": 75,
+      "out": 8,
+      "launch_mph": 54.73871612548828,
+      "legal_70mph": 0,
+      "legal_80mph": 0,
+      "difficulty": 0.6241077184677124,
+      "multiplier": 1.8387093544006348,
+      "conditional_sd_median": {
+        "depth_m": 0.9032666087150574,
+        "lateral_m": 0.1928103268146515,
+        "pace_fraction": 0.06079679727554321,
+        "spin_rpm": 330.03973388671875
+      },
+      "mean_random_miss_probability": 0.03521319106221199,
+      "sampled_target_error": {
+        "n": 256,
+        "mean_m": [
+          -0.07694020122289658,
+          -0.022796574980020523
+        ],
+        "std_m": [
+          0.9313753247261047,
+          0.20012736320495605
+        ],
+        "p95_abs_m": [
+          1.8438770771026611,
+          0.42126530408859253
+        ],
+        "within_one_foot_lateral": 0.87890625
+      },
+      "actual_landing_error_all_ground": {
+        "n": 177,
+        "mean_m": [
+          -0.2242063581943512,
+          -0.06643391400575638
+        ],
+        "std_m": [
+          0.9763520359992981,
+          0.20748716592788696
+        ],
+        "p95_abs_m": [
+          2.015984058380127,
+          0.4356040358543396
+        ],
+        "within_one_foot_lateral": 0.847457627118644
+      },
+      "context": "low_fatigue_population",
+      "stroke": "SLICE",
+      "pace": 0.95,
+      "noise": 1.0
+    }
+  ]
+}

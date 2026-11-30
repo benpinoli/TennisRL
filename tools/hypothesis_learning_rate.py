@@ -7,7 +7,7 @@ from tennisrl.evaluation.rollout import sample_batch
 from tennisrl.policies import network,grid,scripted
 from tools.train import sample_pair_batch
 from tools.hypothesis_probe import control_batch
-run=Path('runs/racket_v7_scale');file=run/'checkpoint_00300.npz';params,opt,bank,key,meta=checkpoint.load(file);cfg=meta['config'];b=cfg['batch'];world=World(max_shots=cfg['horizon'],intercept_mode=2,noise_scale=cfg['noise']);_,profiles=sample_population(cfg['seed']+1000,cfg['population'],fatigue_response_spread=cfg['fatigue_response_spread']);population=stack_profiles(*profiles)
+run=Path('runs/racket_v7_scale');file=run/'checkpoint_00300.npz';params,opt,bank,key,meta=checkpoint.load(file);cfg=meta['config'];b=cfg['batch'];world=World(max_shots=cfg['horizon'],intercept_mode=2,noise_scale=cfg['noise'],lateral_noise_model=0);_,profiles=sample_population(cfg['seed']+1000,cfg['population'],fatigue_response_spread=cfg['fatigue_response_spread']);population=stack_profiles(*profiles)
 _,kp,kr,ks,ko,kh,kb,kroll=jax.random.split(key,8);pairs=sample_pair_batch(kp,population,jnp.zeros(b,jnp.int32));ew,_=domain.sample_world(jax.random.fold_in(kp,1337),world);states=sample_batch(jax.random.split(kr,b),pairs,ew,coverage=1);sides=jax.random.randint(ks,(b,),0,2,dtype=jnp.int32);baseline=jax.random.randint(ko,(b,),0,scripted.N_BASELINES-1,dtype=jnp.int32);historic=jax.random.uniform(kh,(b,))<cfg['historical_fraction'];bid=jax.random.randint(kb,(b,),0,meta['bank_count'],dtype=jnp.int32);opponents=jnp.where(historic,bid+scripted.N_BASELINES,baseline)
 final,trace=ppo.collect(kroll,params,bank,states,pairs,sides,opponents,ew,cfg['horizon']);data=ppo.dataset_from(final,trace,sides)
 # Same initial actor, same immutable rollout, same Adam state; no live modifications.

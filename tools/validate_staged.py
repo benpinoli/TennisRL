@@ -7,7 +7,7 @@ from tennisrl.env import rally
 from tennisrl.evaluation.rollout import sample_batch
 from tennisrl.policies import scripted
 from tools.train import sample_pair_batch
-run=pathlib.Path('/workspace/TennisRL-v7/runs/racket_v7_scale');model=run/'checkpoint_02400.npz';params,opt,bank,_,meta=checkpoint.load(model);cfg=meta['config'];batch=cfg['batch'];world=World(max_shots=cfg['horizon'],intercept_mode=2,noise_scale=cfg['noise']);_,profiles=sample_population(cfg['seed']+1000,cfg['population'],fatigue_response_spread=cfg['fatigue_response_spread']);population=stack_profiles(*profiles)
+run=pathlib.Path('/workspace/TennisRL-v7/runs/racket_v7_scale');model=run/'checkpoint_02400.npz';params,opt,bank,_,meta=checkpoint.load(model);cfg=meta['config'];batch=cfg['batch'];world=World(max_shots=cfg['horizon'],intercept_mode=2,noise_scale=cfg['noise'],lateral_noise_model=0);_,profiles=sample_population(cfg['seed']+1000,cfg['population'],fatigue_response_spread=cfg['fatigue_response_spread']);population=stack_profiles(*profiles)
 def args(seed):
  key=jax.random.key(seed);_,kp,kr,ks,ko,kh,kb,kroll=jax.random.split(key,8);pairs=sample_pair_batch(kp,population,jnp.zeros(batch,jnp.int32));ew,_=domain.sample_world(jax.random.fold_in(kp,1337),world);states=sample_batch(jax.random.split(kr,batch),pairs,ew,coverage=1);sides=jax.random.randint(ks,(batch,),0,2,dtype=jnp.int32);base=jax.random.randint(ko,(batch,),0,scripted.N_BASELINES-1,dtype=jnp.int32);history=jax.random.uniform(kh,(batch,))<cfg['historical_fraction'];ids=jax.random.randint(kb,(batch,),0,meta['bank_count'],dtype=jnp.int32);opponents=jnp.where(history,ids+scripted.N_BASELINES,base);return (kroll,params,bank,states,pairs,sides,opponents,ew,cfg['horizon'])
 

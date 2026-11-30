@@ -52,15 +52,18 @@ def measure(key,params,states,profiles,world,opponent):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('model',type=Path);p.add_argument('--points',type=int,default=512);p.add_argument('--seed',type=int,default=12023);p.add_argument('--opponent',choices=['self','safe','adaptive','deep','angle'],default='self');p.add_argument('--out',type=Path);p.add_argument('--noise',type=float,default=1.);args=p.parse_args()
-    params,meta=checkpoint.load_policy(args.model);world=World(max_shots=24,noise_scale=args.noise)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('model',type=Path);p.add_argument('--points',type=int,default=512);p.add_argument('--seed',type=int,default=12023);p.add_argument('--opponent',choices=['self','safe','adaptive','deep','angle'],default='self');p.add_argument('--out',type=Path);p.add_argument('--noise',type=float,default=1.);p.add_argument('--execution-model',choices=['native','v7','v8'],default='native');args=p.parse_args()
+    params,meta=checkpoint.load_policy(args.model)
+    native=int(meta.get("config",{}).get("geometry_version",7)>=8)
+    model=native if args.execution_model=="native" else int(args.execution_model=="v8")
+    world=World(max_shots=24,noise_scale=args.noise,lateral_noise_model=model)
     profiles=profile_pairs(args.seed+1000,args.points);key=jax.random.key(args.seed);keys=jax.random.split(key,args.points)
     outputs={}
     for name,wide in [('standard',0),('mixed',1),('stress',2)]:
         states=sample_batch(keys,profiles,world,.05,.65,wide)
         outputs[name]=measure(key,params,states,profiles,world,args.opponent)
         print(name,'point attempts',outputs[name]['attempt_distribution'],'85+ mph unreturned',outputs[name]['unreturned_85mph'],flush=True)
-    payload={'checkpoint_points':meta.get('cumulative_points'),'seed':args.seed,'noise':args.noise,'opponent':args.opponent,'scope':'Synthetic held-out points, no selection; unreturned final strike is a proxy for winner. Physical and statistical validation against tracking is not complete.','results':outputs}
+    payload={'checkpoint_points':meta.get('cumulative_points'),'seed':args.seed,'noise':args.noise,'lateral_noise_model':model,'opponent':args.opponent,'scope':'Synthetic held-out points, no selection; unreturned final strike is a proxy for winner. Physical and statistical validation against tracking is not complete.','results':outputs}
     if args.out:args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(payload,indent=2)+'\n')
     else:print(json.dumps(payload,indent=2))
 

@@ -9,6 +9,20 @@ from tennisrl.players.movement import reach_radius
 from tennisrl.players import racket,strike_zone
 
 
+LATERAL_NOISE_SCALE_V8 = .37
+LATERAL_PACE_COEFFICIENT_V8 = .05
+
+
+def lateral_error_multiplier(raw_difficulty, difficulty, pace, sigma, model):
+    """V8 changes only lateral placement noise; V7 remains a control.
+
+    Remove most of the shared 0.35*p² pace penalty from this axis,
+    retaining all other conditional difficulty factors and correlations.
+    """
+    lateral_difficulty = jnp.clip(raw_difficulty-(.35-LATERAL_PACE_COEFFICIENT_V8)*pace**2,0.,3.)
+    return jnp.where(model==1,sigma*LATERAL_NOISE_SCALE_V8*(1+lateral_difficulty)/(1+difficulty),sigma)
+
+
 class Action(NamedTuple):
     """Hitter-centric intent. Rotate both horizontal axes for player 1.
 
@@ -115,7 +129,7 @@ def preferred_stroke(hitter, player, ball, position, bounce_count):
 
 def execute(key, action, incoming, position, velocity, fatigue, pressure, profile,
             hitter, bounce_count, ball, air, noise_scale=1., preparation_window=1.,
-            racket_origin=None, racket_mode=0):
+            racket_origin=None, racket_mode=0, lateral_noise_model=1):
     """Conditional intention-to-execution distribution with bounded output."""
     table=profile.strokes
     kind=jnp.clip(action.stroke,0,len(Stroke)-1)
@@ -137,16 +151,18 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     specialized=specialized|((kind==int(Stroke.OVERHEAD))&(incoming[2]<b.height*.9))
     preparation=table.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2])
     insufficient=jnp.maximum(0.,preparation-preparation_window)/jnp.maximum(preparation,.01)
-    difficulty=jnp.clip(.27*jnp.maximum(0.,reach-.35)+.24*height_error+.35*motion/profile.balance+
+    raw_difficulty=(.27*jnp.maximum(0.,reach-.35)+.24*height_error+.35*motion/profile.balance+
                         .16*incoming_speed/35+.11*incoming_spin/4500+
-                        .30*wrong_side+.3*specialized+.35*pace**2+.6*insufficient,0.,3.)
+                        .30*wrong_side+.3*specialized+.35*pace**2+.6*insufficient)
+    difficulty=jnp.clip(raw_difficulty,0.,3.)
     side_specific=(kind!=int(Stroke.FOREHAND))&(kind!=int(Stroke.BACKHAND))&(kind!=int(Stroke.RUNAROUND))
     side_error=jnp.where(side_specific&(side<0),jnp.clip(table.depth_sigma[int(Stroke.BACKHAND)]/table.depth_sigma[int(Stroke.FOREHAND)],.7,1.6),1.)
     sigma=error_factor*(1+difficulty)*(1+profile.pressure_sensitivity*pressure)*side_error/jnp.maximum(profile.timing_precision,.1)
     z=jax.random.normal(key,(7,),dtype=incoming.dtype)*noise_scale
     # Positive depth/lateral correlation; no clipping to court lines.
     depth_error=table.depth_sigma[kind]*sigma*z[0]
-    lateral_error=table.lateral_sigma[kind]*sigma*(.18*z[0]+.983666*z[1])
+    lateral_sigma=lateral_error_multiplier(raw_difficulty,difficulty,pace,sigma,lateral_noise_model)
+    lateral_error=table.lateral_sigma[kind]*lateral_sigma*(.18*z[0]+.983666*z[1])
     sampled_target=(jnp.clip(action.target,jnp.array([.1,-6.]),jnp.array([15.,6.]))+
                     jnp.stack((depth_error,lateral_error)))*forward
     target=jnp.concatenate((sampled_target,jnp.reshape(jnp.asarray(ball.radius,dtype=incoming.dtype),(1,))))

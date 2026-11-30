@@ -1,4 +1,4 @@
-"""Run v7 to 1M points; extend to 5M iff held-out launched shots are mostly slices.
+"""Run V8 to 1M points; extend to 5M iff held-out launched shots are mostly slices.
 
 Only the predeclared evaluation gate controls the second stage. Checkpoints,
 metrics and audit JSON are retained. SIGTERM pauses the current training child

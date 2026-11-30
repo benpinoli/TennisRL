@@ -45,7 +45,8 @@ def main():
     world = World(dt=cfg["dt"], max_shots=cfg["horizon"], noise_scale=cfg["noise"],
                   intercept_mode={"earliest": 0, "margin": 1, "flexibility": 2}[cfg["controller"]],
                   strike_mode=int(cfg["strike_mode"] == "narrow"),
-                  racket_mode=int(cfg["racket_mode"] == "physical"))
+                  racket_mode=int(cfg["racket_mode"] == "physical"),
+                  lateral_noise_model=int(cfg.get("geometry_version",7)>=8))
     _, profiles = sample_population(cfg["seed"] + 1000, cfg["population"],
                                     fatigue_response_spread=cfg["fatigue_response_spread"])
     population = stack_profiles(*profiles)

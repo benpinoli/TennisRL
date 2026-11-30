@@ -41,6 +41,7 @@ class World(NamedTuple):
     intercept_mode: int=2  # 0 earliest, 1 margin, 2 action flexibility
     strike_mode: int=1  # 1 narrow two-shell model; 0 historical circle audit
     racket_mode: int=1  # 1 bounded racket motion + passive impact; 0 legacy audit
+    lateral_noise_model: int=1  # 0 V7 shared multiplier; 1 V8 axis-specific lateral noise
 
 
 class RallyState(NamedTuple):

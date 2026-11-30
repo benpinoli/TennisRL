@@ -359,7 +359,7 @@ def prepare_attempt(key,state,action,profiles,world):
     execution=execute(k1,action,state.ball,state.positions[hitter],state.velocities[hitter],
                       state.fatigue[hitter],state.pressure[hitter],profile,hitter,
                       state.incoming_bounces,world.ball,world.air,world.noise_scale,state.preparation_window,
-                      state.racket_origins[hitter],world.racket_mode)
+                      state.racket_origins[hitter],world.racket_mode,world.lateral_noise_model)
     wrong_hand=(world.strike_mode==1)&(((action.stroke==int(Stroke.FOREHAND))|(action.stroke==int(Stroke.RUNAROUND)))&(hand!=0)|((action.stroke==int(Stroke.BACKHAND))&(hand!=1)))
     wrong_family=(world.racket_mode==1)&(hand<0)&(family_hand<0)
     execution=execution._replace(missed=execution.missed|wrong_hand|wrong_family)

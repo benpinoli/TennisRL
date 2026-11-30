@@ -7,7 +7,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from tennisrl.env.action import Action
+from tennisrl.env.action import Action, lateral_error_multiplier
 from tennisrl.env.rally import prepare_attempt
 from tennisrl.env.state import World, stack_profiles, get_profile
 from tennisrl.evaluation.rollout import sample_batch
@@ -38,7 +38,7 @@ def sample(keys, states, profiles, world, pace, kind, spin, aim):
                 hit, ground, legal, hit&(f.event==int(Event.NET)),
                 jnp.linalg.norm(e.launch[3:6])*2.23694, e.difficulty, m,
                 p.strokes.depth_sigma[kind]*m*world.noise_scale,
-                p.strokes.lateral_sigma[kind]*m*world.noise_scale,
+                p.strokes.lateral_sigma[kind]*lateral_error_multiplier(e.difficulty,e.difficulty,pace,m,world.lateral_noise_model)*world.noise_scale,
                 p.strokes.pace_sigma[kind]*m*world.noise_scale,
                 p.strokes.spin_sigma[kind]*m*world.noise_scale, e.failure_prob)
     return jax.vmap(one)(keys, states, profiles)
@@ -73,17 +73,18 @@ def main():
     p.add_argument("--paces", type=float, nargs="+", default=[.22,.48,.74,.95])
     p.add_argument("--noise-levels",type=float,nargs="+",default=[0.,.0001,.25,.5,1.])
     p.add_argument("--lateral-scale",type=float,default=1.)
+    p.add_argument("--model",choices=["v7","v8"],default="v7")
     p.add_argument("--depth-scale",type=float,default=1.)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
-    world = World()
+    world = World(lateral_noise_model=int(a.model=="v8"))
     aim = jnp.asarray(a.aim, jnp.float32)
     k1,k2 = jax.random.split(jax.random.key(a.seed))
     keys = jax.random.split(k2,a.n)
     default = default_profile()
     same = stack_profiles(default, default)
     same = jax.tree.map(lambda x:jnp.broadcast_to(x,(a.n,)+x.shape),same)
-    report = {"seed":a.seed,"n_per_cell":a.n,"aim_m":a.aim,"lateral_scale":a.lateral_scale,"depth_scale":a.depth_scale,"scope":"Forced default-player or low-fatigue synthetic population forehands and slices. Waist contact (.62 height), stationary, zero pressure, eye-level ready, .65 s preparation, 19 m/s incoming, 2200 rpm, aim given in report. Target errors include every attempted shot; actual landing errors are conditional on successful contact and reaching ground, including outs. Same state and PRNG across noise cells. Noise==0 also removes random contact misses; .0001 keeps them while nearly eliminating continuous noise.","results":[]}
+    report = {"seed":a.seed,"n_per_cell":a.n,"aim_m":a.aim,"model":a.model,"lateral_scale":a.lateral_scale,"depth_scale":a.depth_scale,"scope":"Forced default-player or low-fatigue synthetic population forehands and slices. Waist contact (.62 height), stationary, zero pressure, eye-level ready, .65 s preparation, 19 m/s incoming, 2200 rpm, aim given in report. Target errors include every attempted shot; actual landing errors are conditional on successful contact and reaching ground, including outs. Same state and PRNG across noise cells. Noise==0 also removes random contact misses; .0001 keeps them while nearly eliminating continuous noise.","results":[]}
     for name,pairs in [("default_fresh",same),("low_fatigue_population",profile_pairs(a.seed+1000,a.n))]:
         pairs=pairs._replace(strokes=pairs.strokes._replace(lateral_sigma=pairs.strokes.lateral_sigma*a.lateral_scale,depth_sigma=pairs.strokes.depth_sigma*a.depth_scale))
         states=sample_batch(jax.random.split(k1,a.n),pairs,world,0.,.15,1)
