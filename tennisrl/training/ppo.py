@@ -10,7 +10,7 @@ import jax
 import jax.numpy as jnp
 from tennisrl.env.state import observe,World
 from tennisrl.physics import core
-from tennisrl.env.rally import batch_step,batch_step_grouped
+from tennisrl.env.rally import batch_step,batch_step_grouped,batch_step_staged
 from tennisrl.policies import grid,scripted,network
 
 
@@ -72,8 +72,8 @@ def adam_step(params,gradient,optimizer,config):
     return params,Adam(first,second,count),grad_norm
 
 
-@partial(jax.jit,static_argnames=("horizon","simulation_chunk"))
-def collect(key,params,bank,states,profiles,learner_sides,opponents,world=World(),horizon=24,simulation_chunk=0):
+@partial(jax.jit,static_argnames=("horizon","simulation_chunk","simulation_staged"))
+def collect(key,params,bank,states,profiles,learner_sides,opponents,world=World(),horizon=24,simulation_chunk=0,simulation_staged=False):
     """Collect independent points against scripted or historical opponents.
 
     Opponent IDs < N_BASELINES are scripted. Higher IDs index frozen
@@ -100,7 +100,13 @@ def collect(key,params,bank,states,profiles,learner_sides,opponents,world=World(
             opp_choice=jnp.where((opponents<scripted.N_BASELINES)[:,None],script_choice,learned_choice)
             choice=jnp.where(actor[:,None],learner_choice,opp_choice)
             actions=jax.vmap(grid.decode)(choice,states,profiles)
-            nxt,info=(batch_step_grouped(jax.random.split(kstep,batch),states,actions,profiles,world,simulation_chunk) if simulation_chunk else batch_step(jax.random.split(kstep,batch),states,actions,profiles,world))
+            physics_keys=jax.random.split(kstep,batch)
+            if simulation_staged:
+                nxt,info=batch_step_staged(physics_keys,states,actions,profiles,world,simulation_chunk)
+            elif simulation_chunk:
+                nxt,info=batch_step_grouped(physics_keys,states,actions,profiles,world,simulation_chunk)
+            else:
+                nxt,info=batch_step(physics_keys,states,actions,profiles,world)
             trace=Trace(obs,choice,lp,values,active,actor,info.launched,info.contact,
                         info.physics_steps,jnp.where(info.launched,jnp.linalg.norm(info.launch[:,3:6],axis=-1),0.),
                         info.racket_speed,info.racket_limit,info.racket_limited,info.racket_feasible,

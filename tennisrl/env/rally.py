@@ -432,3 +432,57 @@ def batch_step_grouped(keys,states,actions,profiles,world=World(),chunk=8):
                             lambda _:(s,jax.vmap(_empty_info)(s)),None)
     result=jax.lax.map(take,grouped);inverse=jnp.argsort(order)
     return jax.tree.map(lambda x:x.reshape((n,)+x.shape[2:])[inverse],result)
+
+
+def _stage_attempt(key,state,action,profiles,world):
+    hitter=state.hitter
+    receiver=1-hitter
+    s,execution,valid,k2=prepare_attempt(key,state,action,profiles,world)
+    missed=execution.missed|(~valid)
+    info=StepInfo(~missed,execution.launch,execution.sampled_target,jnp.zeros(3,state.ball.dtype),
+                  jnp.bool_(False),jnp.float32(0),jnp.bool_(False),execution.difficulty,
+                  execution.failure_prob,execution.residual,execution.speed_limited,jnp.int32(0),
+                  execution.racket_speed,execution.racket_limit,execution.racket_preparation,execution.swing_length,
+                  execution.racket_feasible,execution.racket_limited,execution.face_normal,execution.torso_yaw,execution.elbow_angle)
+    reason=jnp.where(valid,int(Reason.MISSED_CONTACT),int(Reason.INVALID_CONTACT)).astype(jnp.int32)
+    fallback=s._replace(done=jnp.bool_(True),winner=jnp.where(valid,receiver,-1).astype(jnp.int32),reason=reason)
+    fallback=jax.tree.map(lambda a,b:jnp.where(state.done,a,b),state,fallback)
+    info=jax.tree.map(lambda a,b:jnp.where(state.done,a,b),_empty_info(state),info)
+    return (~state.done)&(~missed),s,k2,fallback,info
+
+
+def _stage_flight(k2,s,action,profiles,world,info):
+    hitter=s.hitter
+    receiver=1-hitter
+    e=simulate_exchange(info.launch,s,hitter,profiles,action.recovery*(1-2*hitter),world,k2)
+    limit=(s.shot_count>=world.max_shots)&e.contact
+    reason=jnp.where(limit,int(Reason.SHOT_LIMIT),e.reason).astype(jnp.int32)
+    done=(reason!=int(Reason.ACTIVE))
+    # A net event after one legal bounce is treated as a no-return win
+    # in this version (advanced over-net spin-back rule is deferred).
+    winner=outcome(reason,e.bounces,hitter)
+    next_state=RallyState(e.ball,e.positions,e.velocities,e.fatigue,e.readiness,
+                  s.pressure,jnp.where(e.contact,receiver,hitter).astype(jnp.int32),
+                  e.bounces,e.preparation_window,s.elapsed+e.time,s.shot_count,done,
+                  winner.astype(jnp.int32),reason,e.racket_origins)
+    return next_state,info._replace(first_landing=e.landing,landed=e.landed,
+                       duration=e.time,contact=e.contact,physics_steps=e.steps)
+
+
+@partial(jax.jit, static_argnames=("chunk",))
+def batch_step_staged(keys,states,actions,profiles,world=World(),chunk=8):
+    """Prepare all attempts then dispatch flight only for successful launches."""
+    n=states.done.shape[0]
+    if n%chunk:raise ValueError("chunk must divide batch size")
+    success,s,k2,fallback,info=jax.vmap(lambda k,x,a,p:_stage_attempt(k,x,a,p,world))(keys,states,actions,profiles)
+    order=jnp.argsort((~success).astype(jnp.int32),stable=True)
+    def pack(x):return x[order].reshape((n//chunk,chunk)+x.shape[1:])
+    grouped=jax.tree.map(pack,(success,s,k2,actions,profiles,fallback,info))
+    def take(g):
+        ok,st,kk,a,p,fb,inf=g
+        def fly(_):
+            results=jax.vmap(lambda k,x,a,p,i:_stage_flight(k,x,a,p,world,i))(kk,st,a,p,inf)
+            return jax.tree.map(lambda x,y:jnp.where(ok.reshape((chunk,)+(1,)*(x.ndim-1)),x,y),results,(fb,inf))
+        return jax.lax.cond(jnp.any(ok),fly,lambda _:(fb,inf),None)
+    result=jax.lax.map(take,grouped);inverse=jnp.argsort(order)
+    return jax.tree.map(lambda x:x.reshape((n,)+x.shape[2:])[inverse],result)

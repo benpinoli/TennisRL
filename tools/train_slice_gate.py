@@ -27,7 +27,7 @@ def latest(out):
     return blob,meta
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',required=True,type=Path);p.add_argument('--backup',required=True,type=Path);p.add_argument('--first-target',type=int,default=1_000_000);p.add_argument('--second-target',type=int,default=5_000_000);p.add_argument('--audit-points',type=int,default=512);p.add_argument('--simulation-chunk',type=int,default=0);a=p.parse_args();out=a.out.resolve();backup=a.backup.resolve();out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',required=True,type=Path);p.add_argument('--backup',required=True,type=Path);p.add_argument('--first-target',type=int,default=1_000_000);p.add_argument('--second-target',type=int,default=5_000_000);p.add_argument('--audit-points',type=int,default=512);p.add_argument('--simulation-chunk',type=int,default=0);p.add_argument('--simulation-staged',action='store_true');a=p.parse_args();out=a.out.resolve();backup=a.backup.resolve();out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
     first=math.ceil(a.first_target/BATCH);second=math.ceil(a.second_target/BATCH);stop=False;child=None;last=-1
     def sig(signum,frame):
         nonlocal stop
@@ -56,6 +56,7 @@ def main():
         _,meta=latest(out);current=meta['update'] if meta else 0
         if current>=target:return True
         cmd=[sys.executable,'-u','-m','tools.train','--policy-model','multinomial','--updates',str(target-current),'--batch','128','--horizon','24','--population','44','--history-size','4','--history-interval','20','--self-play-start','20','--randomize-world','--coverage','--save-every','25','--log-every','25','--seed','51','--controller','flexibility','--simulation-chunk',str(a.simulation_chunk),'--out',str(out)]
+        if a.simulation_staged:cmd.append('--simulation-staged')
         if meta:cmd.extend(['--resume',str(out/'latest.npz')])
         return call(cmd,f'training_to_{target*BATCH}', 'training.log')
     def audit(target):
