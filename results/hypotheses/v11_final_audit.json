@@ -1,0 +1,266 @@
+[
+  {
+    "prior": 0,
+    "seed": 12023,
+    "control": {
+      "wins": 69,
+      "resolved": 128,
+      "decisions": 82,
+      "returns": 30,
+      "moving_contacts": 4,
+      "forward_contacts": 7,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 71,
+      "resolved": 128,
+      "decisions": 84,
+      "returns": 29,
+      "moving_contacts": 4,
+      "forward_contacts": 6,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 0,
+    "seed": 12024,
+    "control": {
+      "wins": 69,
+      "resolved": 128,
+      "decisions": 89,
+      "returns": 41,
+      "moving_contacts": 5,
+      "forward_contacts": 16,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 70,
+      "resolved": 128,
+      "decisions": 87,
+      "returns": 39,
+      "moving_contacts": 5,
+      "forward_contacts": 15,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 0,
+    "seed": 12025,
+    "control": {
+      "wins": 68,
+      "resolved": 128,
+      "decisions": 95,
+      "returns": 52,
+      "moving_contacts": 13,
+      "forward_contacts": 12,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 69,
+      "resolved": 128,
+      "decisions": 95,
+      "returns": 51,
+      "moving_contacts": 12,
+      "forward_contacts": 12,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 0,
+    "seed": 12026,
+    "control": {
+      "wins": 61,
+      "resolved": 128,
+      "decisions": 80,
+      "returns": 29,
+      "moving_contacts": 2,
+      "forward_contacts": 9,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 63,
+      "resolved": 128,
+      "decisions": 80,
+      "returns": 28,
+      "moving_contacts": 1,
+      "forward_contacts": 8,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 1,
+    "seed": 12023,
+    "control": {
+      "wins": 70,
+      "resolved": 128,
+      "decisions": 104,
+      "returns": 54,
+      "moving_contacts": 8,
+      "forward_contacts": 12,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 72,
+      "resolved": 128,
+      "decisions": 100,
+      "returns": 49,
+      "moving_contacts": 8,
+      "forward_contacts": 14,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 1,
+    "seed": 12024,
+    "control": {
+      "wins": 67,
+      "resolved": 128,
+      "decisions": 91,
+      "returns": 48,
+      "moving_contacts": 5,
+      "forward_contacts": 12,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 68,
+      "resolved": 128,
+      "decisions": 89,
+      "returns": 46,
+      "moving_contacts": 5,
+      "forward_contacts": 11,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 1,
+    "seed": 12025,
+    "control": {
+      "wins": 62,
+      "resolved": 128,
+      "decisions": 89,
+      "returns": 53,
+      "moving_contacts": 11,
+      "forward_contacts": 16,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 68,
+      "resolved": 128,
+      "decisions": 89,
+      "returns": 50,
+      "moving_contacts": 10,
+      "forward_contacts": 17,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 1,
+    "seed": 12026,
+    "control": {
+      "wins": 55,
+      "resolved": 128,
+      "decisions": 104,
+      "returns": 49,
+      "moving_contacts": 7,
+      "forward_contacts": 16,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 59,
+      "resolved": 128,
+      "decisions": 103,
+      "returns": 48,
+      "moving_contacts": 7,
+      "forward_contacts": 15,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 2,
+    "seed": 12023,
+    "control": {
+      "wins": 61,
+      "resolved": 128,
+      "decisions": 83,
+      "returns": 21,
+      "moving_contacts": 2,
+      "forward_contacts": 4,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 60,
+      "resolved": 128,
+      "decisions": 84,
+      "returns": 21,
+      "moving_contacts": 2,
+      "forward_contacts": 4,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 2,
+    "seed": 12024,
+    "control": {
+      "wins": 66,
+      "resolved": 128,
+      "decisions": 74,
+      "returns": 18,
+      "moving_contacts": 1,
+      "forward_contacts": 3,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 67,
+      "resolved": 128,
+      "decisions": 74,
+      "returns": 18,
+      "moving_contacts": 1,
+      "forward_contacts": 3,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 2,
+    "seed": 12025,
+    "control": {
+      "wins": 69,
+      "resolved": 128,
+      "decisions": 67,
+      "returns": 24,
+      "moving_contacts": 5,
+      "forward_contacts": 10,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 70,
+      "resolved": 128,
+      "decisions": 73,
+      "returns": 29,
+      "moving_contacts": 6,
+      "forward_contacts": 12,
+      "racket_overlimit": 0
+    }
+  },
+  {
+    "prior": 2,
+    "seed": 12026,
+    "control": {
+      "wins": 60,
+      "resolved": 128,
+      "decisions": 77,
+      "returns": 25,
+      "moving_contacts": 5,
+      "forward_contacts": 13,
+      "racket_overlimit": 0
+    },
+    "learned": {
+      "wins": 62,
+      "resolved": 128,
+      "decisions": 77,
+      "returns": 25,
+      "moving_contacts": 5,
+      "forward_contacts": 13,
+      "racket_overlimit": 0
+    }
+  }
+]
