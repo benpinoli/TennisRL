@@ -446,3 +446,7 @@ compute and coverage on untouched states. Avoid blanket mapped
 priority or legalizing outcomes by injecting target velocity. Only
 promote if ordinary legal defense improves with zero checked
 violations, then run user-approved fixed 200k joint policy pilot.
+
+#### V17 replay observation — apparent second elbow
+
+The FK chain has one elbow flexion coordinate and a wrist with forearm pronation, flexion and deviation; racket shaft attaches directly at the wrist. The earlier pelvis-to-shoulder diagonal looked like an extra arm segment. Visualization now labels the anatomical joints, distinguishes forearm from racket, draws a torso reference, and displays elbow flexion and forearm-to-racket angle. No physics or trajectory changes. Three certified replay cases (81, 2, 64) have contact elbow flexion 64.2°, 67.0°, 74.6° and forearm-to-racket angles 17.5°, 6.7°, 18.1°; peak forearm-to-racket angles through their saved paths 80.6°, 80.8°, 67.9°. The latter are not independently measured wrist angles (racket orientation also includes wrist deviation); they flag a biomechanical validation question. Existing independent wrist flexion/deviation bounds and direct wrist-to-racket attachment are provisional. Test a measured coupled wrist range and anatomically accurate hand/grip representation before treating an extreme bend as human-valid. Do not alter limits just to improve the animation.
