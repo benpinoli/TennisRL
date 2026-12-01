@@ -31,22 +31,24 @@ def metrics(final,tr,sides,opp):
       receiver_decisions=int(recv.sum()),returns=int(ret.sum()),moving_contacts=int((ret&(flight.receiver_speed>2.)).sum()),settled_contacts=int((ret&(flight.receiver_speed<.75)).sum()),
       forward_contacts=int((ret&(flight.receiver_depth_delta<-.2)).sum()),mean_contact_speed_mps=float(flight.receiver_speed[ret].mean()) if ret.any() else None,
       controller_intent_counts=np.bincount(ctrl.choices[...,0][recv],minlength=controller.N_INTENTS).tolist(),tactical_choice_counts=[[int(((tact.choices[...,i]==j)&actor).sum()) for j in range(n)] for i,n in enumerate(grid.SIZES)],
-      racket_overlimit=int(flight.racket_overlimit.sum()),physics_steps=int(flight.physics_steps.sum()))
+      racket_overlimit=int(flight.racket_overlimit.sum()),new_contact_attempts=int((actor&flight.witness_attempt).sum()),new_contact_launches=int((launch&flight.witness_attempt).sum()),physics_steps=int(flight.physics_steps.sum()))
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True);p.add_argument('--backup',type=Path,required=True);p.add_argument('--tactics',type=Path,required=True);p.add_argument('--controller',type=Path,required=True);p.add_argument('--points',type=int,default=1_000_000);p.add_argument('--batch',type=int,default=128);p.add_argument('--chunk',type=int,default=8);p.add_argument('--seed',type=int,default=51);p.add_argument('--footwork',type=int,default=6);p.add_argument('--resume',action='store_true');p.add_argument('--no-audit',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True);p.add_argument('--backup',type=Path,required=True);p.add_argument('--tactics',type=Path,required=True);p.add_argument('--controller',type=Path,required=True);p.add_argument('--points',type=int,default=1_000_000);p.add_argument('--batch',type=int,default=128);p.add_argument('--chunk',type=int,default=8);p.add_argument('--seed',type=int,default=51);p.add_argument('--footwork',type=int,default=6);p.add_argument('--functional-mode',type=int,choices=[1,2,3,4,5],default=None);p.add_argument('--resume',action='store_true');p.add_argument('--no-audit',action='store_true');a=p.parse_args()
     out=a.out;backup=a.backup;out.mkdir(parents=True,exist_ok=True);backup.mkdir(parents=True,exist_ok=True)
     ft,tm=checkpoint.load_policy(a.tactics);fc,cm=checkpoint.load_policy(a.controller)
     t,c=ft,fc;to,co=ppo.adam_init(t),ppo.adam_init(c);tb,cb=network.bank_from(t,4),network.bank_from(c,4);count=1;next_slot=1;start=0
-    key=jax.random.key(a.seed);target=math.ceil(a.points/a.batch);world=World(max_shots=24,split_step_mode=4,run_through_mode=1,footwork_experiment=a.footwork)
+    key=jax.random.key(a.seed);target=math.ceil(a.points/a.batch);world=World(max_shots=24,split_step_mode=4,run_through_mode=1,footwork_experiment=a.footwork,functional_mode=a.functional_mode)
     _,profiles=sample_population(a.seed+1000,44);population=stack_profiles(*profiles);template=jnp.zeros(a.batch,jnp.int32)
-    config=dict(geometry_version=14,footwork_experiment=a.footwork,split_step_mode=4,run_through_mode=1,policy_model='joint_multinomial',seed=a.seed,batch=a.batch,chunk=a.chunk,tactics_source_points=tm['cumulative_points'],controller_source_points=cm['cumulative_points'],tactics_sha256=sha(a.tactics),controller_sha256=sha(a.controller),target_points=target*a.batch,source_revision=source_revision(),learning_rate=.0008,entropy=.012,epochs=4)
+    config=dict(geometry_version=18 if a.functional_mode is not None else 14,footwork_experiment=a.footwork,split_step_mode=4,run_through_mode=1,policy_model='joint_multinomial',seed=a.seed,batch=a.batch,chunk=a.chunk,tactics_source_points=tm['cumulative_points'],controller_source_points=cm['cumulative_points'],tactics_sha256=sha(a.tactics),controller_sha256=sha(a.controller),target_points=target*a.batch,source_revision=source_revision(),learning_rate=.0008,entropy=.012,epochs=4)
+    if a.functional_mode is not None:config["functional_mode"]=a.functional_mode
     manifest=out/'latest.json'
     if a.resume:
         m=json.loads(manifest.read_text());assert m['tactical_sha256']==sha(out/m['tactical']) and m['controller_sha256']==sha(out/m['controller'])
         t,to,tb,key,mt=checkpoint.load(out/m['tactical']);c,co,cb,kc,mc=checkpoint.load(out/m['controller'])
         assert mt==mc and np.array_equal(jax.random.key_data(key),jax.random.key_data(kc))
         old=mt['config'];assert all(old[k]==config[k] for k in ('tactics_sha256','controller_sha256','seed','batch','chunk','footwork_experiment','target_points'))
+        assert old.get('functional_mode')==config.get('functional_mode')
         start=mt['update'];count=mt['bank_count'];next_slot=mt['bank_next'];recover_metrics(out,start)
     elif manifest.exists():raise ValueError('Existing checkpoints: use --resume')
     write(out/'config.json',config);stop=False

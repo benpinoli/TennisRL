@@ -1,0 +1,5 @@
+{
+  "candidate": "functional_mode=4 (coupled continuous reach, quality/precision and dynamic balance refinement)",
+  "gate": "at least 50% actual captured states with a verified legal reply, zero audited collision/cap violations; on independent 106301-series frozen matched points, contact fraction no worse than control by more than 3 percentage points and wins no worse by more than 2 percentage points, >=99% resolved, and new-contact activations; controlled comfortable versus jammed/moving/fatigued responses must show plausible direction of effects. No real-world calibration claim.",
+  "training_if_pass": "fixed 200064 points, batch128, seed51, both policies warm-start final V14, mode4 both sides, unchanged point-win reward, separate mirrored weights. Existing same legacy-aligned independent initial-state prior; expanded contacts emerge during exchanges. Fixed held-out audit."
+}

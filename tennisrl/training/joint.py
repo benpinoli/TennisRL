@@ -7,7 +7,7 @@ from tennisrl.env.state import observe,get_profile
 from tennisrl.env.rally import _stage_attempt,_stage_flight
 from tennisrl.policies import network,grid,scripted
 from tennisrl.training import controller
-from tennisrl.players import strike_zone,contact_map,racket
+from tennisrl.players import strike_zone,contact_map,racket,functional
 from tennisrl.players.fatigue import effective_fatigue
 
 # 0 frozen pair, 1 frozen tactics + fixed receiver, 2..5 scripted + fixed,
@@ -43,8 +43,13 @@ def collect(key,tactics,ctrl,tbank,cbank,frozen_tactics,frozen_ctrl,states,profi
     def body(carry,_):
         s,key=carry;key,kt,ko,ks,kp,kc,kr=jax.random.split(key,7)
         def active(_):
+            def local_world(side):
+                w=world
+                if world.contact_map is not None:w=w._replace(contact_map_side=jnp.where(world.contact_map_side==-2,side,world.contact_map_side))
+                if world.functional_mode is not None:w=w._replace(functional_side=jnp.where(world.functional_side==-2,side,world.functional_side))
+                return w
             active=~s.done;th=(s.hitter==sides)&active
-            obs=jax.vmap(lambda x,p:observe(x,p,x.hitter,world=world))(s,profiles)
+            obs=jax.vmap(lambda x,p,l:observe(x,p,x.hitter,world=local_world(l)))(s,profiles,sides)
             logits,val=network.forward(tactics,obs);flog,_=network.forward(frozen_tactics,obs);hlog,_=jax.vmap(network.forward)(tp,obs)
             choice,lp,_=jax.vmap(lambda k,l:grid.sample_logits(k,l,False,tactics.action_w))(jax.random.split(kt,n),logits)
             opp_logits=jnp.where(hist[:,None],hlog,flog)
@@ -52,9 +57,6 @@ def collect(key,tactics,ctrl,tbank,cbank,frozen_tactics,frozen_ctrl,states,profi
             oc,_,_=jax.vmap(lambda k,l,w:grid.sample_logits(k,l,False,w))(jax.random.split(ko,n),opp_logits,opp_w)
             scripts=jax.vmap(scripted.choose)(jax.random.split(ks,n),jnp.clip(opponents-2,0,3),s,profiles)
             oc=jnp.where(((opponents>=2)&(opponents<HISTORY_START))[:,None],scripts,oc)
-            def local_world(side):
-                if world.contact_map is None:return world
-                return world._replace(contact_map_side=jnp.where(world.contact_map_side==-2,side,world.contact_map_side))
             actions=jax.vmap(lambda ch,x,p,l:grid.decode(ch,x,p,local_world(l)))(jnp.where(th[:,None],choice,oc),s,profiles,sides)
             attempt_inputs=(jax.random.split(kp,n),s,actions,profiles,sides)
             if world.contact_map is None:
@@ -67,6 +69,11 @@ def collect(key,tactics,ctrl,tbank,cbank,frozen_tactics,frozen_ctrl,states,profi
                     return _stage_attempt(k,x,a,p,local_world(l))
                 ok,st,k2,fb,info=jax.lax.map(one,attempt_inputs)
             def witness(x,p,l):
+                if world.functional_mode is not None:
+                    h=x.hitter;pr=get_profile(p,h);w=local_world(l)
+                    old,_=strike_zone.matching_options(x.positions[h],x.ball[:3],pr.body,x.fatigue[h],pr.handedness,h,x.incoming_bounces,jnp,pr.fatigue,world.ball.radius)
+                    new,_=functional.matching(w,h,x.positions[h],x.ball,pr,x.fatigue[h],x.incoming_bounces,jnp)
+                    return (~x.done)&functional.expanded(w,h,jnp)&(~jnp.any(old))&jnp.any(new)
                 if world.contact_map is None:return jnp.bool_(False)
                 h=x.hitter;pr=get_profile(p,h);m=contact_map.for_player(local_world(l),h,jnp)
                 old,_=strike_zone.matching_options(x.positions[h],x.ball[:3],pr.body,x.fatigue[h],pr.handedness,h,x.incoming_bounces,jnp,pr.fatigue,world.ball.radius)

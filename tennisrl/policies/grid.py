@@ -4,7 +4,7 @@ import jax.numpy as jnp
 from tennisrl.env.action import Action, preferred_stroke
 from tennisrl.env.state import get_profile,World
 from tennisrl.players.profiles import Stroke
-from tennisrl.players import strike_zone,racket,contact_map
+from tennisrl.players import strike_zone,racket,contact_map,functional
 from tennisrl.players.fatigue import effective_fatigue
 
 # Inclusive choice counts for independent categorical heads.
@@ -29,9 +29,11 @@ def decode(choice,state,profiles,world=None):
     auto=preferred_stroke(state.hitter,p,state.ball,state.positions[state.hitter],state.incoming_bounces)
     cmap=contact_map.for_player(world,state.hitter,jnp) if world is not None else None
     matched,kinds=strike_zone.matching_options(state.positions[state.hitter],state.ball[:3],p.body,state.fatigue[state.hitter],p.handedness,state.hitter,state.incoming_bounces,jnp,p.fatigue,capability=cmap)
+    if world is not None and world.functional_mode is not None:
+        matched,kinds=functional.matching(world,state.hitter,state.positions[state.hitter],state.ball,p,state.fatigue[state.hitter],state.incoming_bounces,jnp)
     local=racket.local_contact(state.positions[state.hitter],state.ball[:3],state.hitter,jnp)
     imp=effective_fatigue(state.fatigue[state.hitter],p.fatigue,jnp)
-    times=jax.vmap(lambda k:racket.stroke_ready_time(state.racket_origins[state.hitter],local,p.body,imp,p.strokes,k,jnp,p.handedness))(kinds)
+    times=jax.vmap(lambda k:functional.timing(world,state.hitter,state.racket_origins[state.hitter],local,p.body,imp,p.strokes,k,p.handedness,jnp))(kinds)
     times=contact_map.ready_vector(times,cmap,p.body,p.handedness,state.racket_origins[state.hitter],imp,jnp)
     ready=matched&(times<=state.preparation_window+1e-5)
     fallback=kinds[jnp.argmax(jnp.where(ready,1.,-1.))]

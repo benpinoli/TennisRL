@@ -11,7 +11,7 @@ import jax.numpy as jnp
 import numpy as np
 from tennisrl.physics import Ball, Atmosphere, Court, Surface, HARD
 from tennisrl.players.movement import can_reach
-from tennisrl.players import strike_zone,racket
+from tennisrl.players import functional,strike_zone,racket
 from tennisrl.players.profiles import Profile
 from tennisrl.players.fatigue import effective_body,effective_fatigue
 
@@ -50,6 +50,8 @@ class World(NamedTuple):
     contact_map: object=None  # optional exact-profile offline witness patches
     contact_map_plan_mode: int=0  # 1 diagnostic-only mapped priority, never default
     footwork_side: int=-1  # -1 both; otherwise experimental player only
+    functional_mode: object=None  # 1 functional impact with legacy shells; 2 continuous volume; 3 coupled forward/lateral reach; 4 refined quality/precision; 5 comfort-aware ranking
+    functional_side: int=-1  # -1 both; -2 focal side resolved by joint collector
 
 
 class RallyState(NamedTuple):
@@ -271,6 +273,8 @@ def validate_state(state,profiles,world=World()):
         else:
             valid=can_reach(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,
                            np.asarray(state.fatigue[hitter]),np,p.fatigue)
+        if world.functional_mode is not None:
+            valid=np.any(functional.matching(world,hitter,np.asarray(state.positions[hitter]),np.asarray(state.ball),p,np.asarray(state.fatigue[hitter]),state.incoming_bounces,np)[0])
         if not valid:
             raise ValueError("Contact outside hitter's current strike zone")
         if float(state.readiness[hitter])>1e-5:
@@ -278,7 +282,8 @@ def validate_state(state,profiles,world=World()):
         if world.racket_mode==1:
             contact=racket.local_contact(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),hitter,np)
             matched,kinds=strike_zone.matching_options(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),p.body,np.asarray(state.fatigue[hitter]),p.handedness,hitter,state.incoming_bounces,np,p.fatigue,world.ball.radius)
-            required=min([float(racket.stroke_ready_time(np.asarray(state.racket_origins[hitter]),contact,p.body,np.asarray(state.fatigue[hitter]),p.strokes,k,np,p.handedness)) for k,ok in zip(kinds,matched) if ok],default=float("inf"))
+            if world.functional_mode is not None:matched,kinds=functional.matching(world,hitter,np.asarray(state.positions[hitter]),np.asarray(state.ball),p,np.asarray(state.fatigue[hitter]),state.incoming_bounces,np)
+            required=min([float(functional.timing(world,hitter,np.asarray(state.racket_origins[hitter]),contact,p.body,np.asarray(state.fatigue[hitter]),p.strokes,k,p.handedness,np)) for k,ok in zip(kinds,matched) if ok],default=float("inf"))
             if float(state.preparation_window)+1e-3<float(required):
                 raise ValueError("Insufficient physical racket preparation for contact snapshot")
 
@@ -317,7 +322,7 @@ def observe(state,profiles,observer,oracle=False,world=World()):
     local=racket.local_contact(state.positions[observer],state.ball[:3],observer,jnp)
     impairment=effective_fatigue(state.fatigue[observer],p.fatigue,jnp)
     kinds=jnp.arange(10,dtype=jnp.int32)
-    times=jax.vmap(lambda k:racket.stroke_ready_time(state.racket_origins[observer],local,p.body,impairment,p.strokes,k,jnp,p.handedness))(kinds)
+    times=jax.vmap(lambda k:functional.timing(world,observer,state.racket_origins[observer],local,p.body,impairment,p.strokes,k,p.handedness,jnp))(kinds)
     margins=state.preparation_window-times
     return jnp.concatenate((ball,state.positions[observer]*sign/pos_scale,
                             state.positions[other]*sign/pos_scale,

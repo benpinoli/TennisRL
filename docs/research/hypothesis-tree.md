@@ -450,3 +450,71 @@ violations, then run user-approved fixed 200k joint policy pilot.
 #### V17 replay observation — apparent second elbow
 
 The FK chain has one elbow flexion coordinate and a wrist with forearm pronation, flexion and deviation; racket shaft attaches directly at the wrist. The earlier pelvis-to-shoulder diagonal looked like an extra arm segment. Visualization now labels the anatomical joints, distinguishes forearm from racket, draws a torso reference, and displays elbow flexion and forearm-to-racket angle. No physics or trajectory changes. Three certified replay cases (81, 2, 64) have contact elbow flexion 64.2°, 67.0°, 74.6° and forearm-to-racket angles 17.5°, 6.7°, 18.1°; peak forearm-to-racket angles through their saved paths 80.6°, 80.8°, 67.9°. The latter are not independently measured wrist angles (racket orientation also includes wrist deviation); they flag a biomechanical validation question. Existing independent wrist flexion/deviation bounds and direct wrist-to-racket attachment are provisional. Test a measured coupled wrist range and anatomically accurate hand/grip representation before treating an extreme bend as human-valid. Do not alter limits just to improve the animation.
+
+### E35 / E36 — V18 functional shot capability pivot
+
+User chose functional reach/shot outcomes rather than anatomically
+unvalidated torque trajectories. Keep ball flight/bounce, fatigue,
+movement, score and point reward. Continuous stroke-specific regions
+on both sides in front of the body; central compact contacts, reduced
+quality near body and at uncomfortable heights; speed/spin capability,
+preparation, recoil/abstract recovery, Gaussian execution uncertainty
+conditional on player and state. Reduced-order passive effective
+racket impact shares one linear/angular impulse, with energy, Coulomb,
+restitution and head-speed bounds. No joint pose claimed or legal
+landing oracle. Mode1 kernel alone, mode2 broader inward region.
+104301-series 576 focal matched frozen V14 points: control/narrow/
+expanded wins 293/288/299, contacts 177/179/195, launches 853/892/903,
+five+ 5/10/12, expanded 174 new contacts and 157 launches,
+no cap violations. Symmetric 105301-series 576 matched points:
+contacts 204/265/282, launches 910/1035/1075, five+ 11/28/34,
+251 newly admitted attempts/233 launches. Fixed intent lattice on
+actual prior V17 captures mode2 71/103 and 82/115 verified legal
+options, all audited launches physically consistent. 28/103 geometry
+misses often .70–.85m ahead; test coupled forward reach separately.
+
+### E37 — coupled forward/lateral contact volume
+
+Mode3 extends forward reach to .92m (height scaled) while constraining
+the actual combined forward/lateral distance by the old height-
+dependent outer radius; prevents rectangular corner overreach.
+115 captured contacts 95 legal (82.6%), no geometry exclusions,
+zero audited violations. Independent 106301-series 576 focal match:
+control/narrow/mode3 wins 310/310/289, contacts 206/227/243, launches
+897/951/978, five+ 11/25/26, 211 newly admitted attempts/190 launches.
+No cap violations. Frozen V14 win deficit despite contact coverage.
+
+### E38 — functional precision, dynamic balance and overhead comfort
+
+Mode4 explicitly scales uncertainty by reduced positional quality;
+motion reduces power (max 18% drive/10% compact by balance), overhead
+comfort over shoulder. Controlled fresh comfortable FH 78.8mph,
+2740RPM vs high-spin intent 71.8mph/3759RPM; jammed FH 37.2mph,
+running FH at 5.5m/s 68.9mph, fatigued FH 55.5mph. Lateral landing
+SD in 256 noisy executions .147m comfortable, .241m jammed,
+.199m moving, .301m fatigued. Center slice 33.1mph, net volley
+31.8mph, overhead 71.1mph. Preparation times are functional synthetic
+priors, not measured humans (center volley placement .064s after
+separately modeled reaction, needs calibration). 93/115 captured
+contacts have legal options, 39,439 actual impulses independently
+checked zero violations. Same 106301 ordinary points: wins 269 vs
+310, contacts 248/477 vs 206/430, launches 976 vs 897, five+ 21 vs 11,
+218 new attempts/190 launches, no cap violations. Quality behaves
+more plausibly but frozen-policy win gate fails.
+
+### E39 — comfort-aware interception ablation
+
+Fixed mode5 score caps unused reach slack .60m and adds 1.0*(Q-1)
+among physical feasible candidates; same mode4 functional model and
+reward. Fresh 109301-series 576 matched points legacy/mode4/mode5:
+wins 291/245/246, contacts 192/225/229, launches 872/937/955, five+
+8/22/22, focal mean mph 50.61/42.71/42.60; new attempts 207/204 and
+launches 182/181; no cap violations. The fixed comfort ranking does
+not recover the frozen-policy loss. Hypothesis not supported.
+Predeclared cross-physics qualification fails, do not launch 200k
+production pilot. V18 remains opt-in, no earlier weights changed.
+Next distinct scientific experiment: adaptation of tactics and
+movement under identical V18 mechanics (same-physics matched
+frozen-vs-trained comparison), not tuning reward or forcibly
+preferring central contacts. Real player calibration remains
+essential. See [V18 model and audits](v18-functional-capabilities.md).

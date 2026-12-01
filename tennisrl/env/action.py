@@ -2,7 +2,7 @@
 from typing import NamedTuple
 import jax
 import jax.numpy as jnp
-from tennisrl.players import contact_map,joint_impact
+from tennisrl.players import contact_map,joint_impact,functional
 from tennisrl.physics import core
 from tennisrl.players.profiles import Stroke
 from tennisrl.players.fatigue import execution_factors, effective_body, effective_fatigue
@@ -130,7 +130,7 @@ def preferred_stroke(hitter, player, ball, position, bounce_count):
 
 def execute(key, action, incoming, position, velocity, fatigue, pressure, profile,
             hitter, bounce_count, ball, air, noise_scale=1., preparation_window=1.,
-            racket_origin=None, racket_mode=0, lateral_noise_model=1,capability=None,central=False):
+            racket_origin=None, racket_mode=0, lateral_noise_model=1,capability=None,central=False,functional_active=None):
     """Conditional intention-to-execution distribution with bounded output."""
     table=profile.strokes
     kind=jnp.clip(action.stroke,0,len(Stroke)-1)
@@ -153,6 +153,20 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     preparation=table.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2])
     contact=racket.local_contact(position,incoming[:3],hitter,jnp)
     origin=racket.ready_pose(b,jnp) if racket_origin is None else racket_origin
+    quality=jnp.float32(1.)
+    refined=jnp.bool_(False)
+    if functional_active is not None:
+        refined=jnp.asarray(functional_active)>=4
+        functional_active=jnp.asarray(functional_active)>0
+        q=functional.quality(contact,b,table,kind,profile.handedness,jnp,refined)
+        # Functional dynamic-balance prior; compact redirects need less
+        # kinetic-chain transfer than driven groundstrokes.
+        compact=(kind==2)|(kind==3)|(kind==5)|(kind==6)|(kind==8)
+        motion_quality=1.-jnp.where(compact,.10,.18)*jnp.clip(motion/jnp.maximum(profile.balance,.5),0.,1.)**2
+        q=q*jnp.where(refined,motion_quality,1.)
+        quality=jnp.where(functional_active,q,1.)
+        preparation=jnp.where(functional_active,functional.ready_time(origin,contact,b,impairment,table,kind,profile.handedness,jnp),preparation)
+        spin_factor=spin_factor*(.55+.45*quality)
     if capability is not None:
         # A witnessed joint trajectory already budgets preparation time.
         # Do not impose a second legacy stroke-table timing penalty.
@@ -165,11 +179,12 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     insufficient=jnp.maximum(0.,preparation-preparation_window)/jnp.maximum(preparation,.01)
     raw_difficulty=(.27*jnp.maximum(0.,reach-.35)+.24*height_error+.35*motion/profile.balance+
                         .16*incoming_speed/35+.11*incoming_spin/4500+
-                        .30*wrong_side+.3*specialized+.35*pace**2+.6*insufficient)
+                        .30*wrong_side+.3*specialized+.35*pace**2+.6*insufficient+.65*(1-quality))
     difficulty=jnp.clip(raw_difficulty,0.,3.)
     side_specific=(kind!=int(Stroke.FOREHAND))&(kind!=int(Stroke.BACKHAND))&(kind!=int(Stroke.RUNAROUND))
     side_error=jnp.where(side_specific&(side<0),jnp.clip(table.depth_sigma[int(Stroke.BACKHAND)]/table.depth_sigma[int(Stroke.FOREHAND)],.7,1.6),1.)
     sigma=error_factor*(1+difficulty)*(1+profile.pressure_sensitivity*pressure)*side_error/jnp.maximum(profile.timing_precision,.1)
+    sigma=sigma*jnp.where(refined,1.+.90*(1-quality),1.)
     z=jax.random.normal(key,(7,),dtype=incoming.dtype)*noise_scale
     # Positive depth/lateral correlation; no clipping to court lines.
     depth_error=table.depth_sigma[kind]*sigma*z[0]
@@ -184,7 +199,7 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     back=side<0
     side_pace=jnp.where(general&back,jnp.clip(table.max_speed[int(Stroke.BACKHAND)]/table.max_speed[int(Stroke.FOREHAND)],.65,1.25),1.)
     max_speed=table.max_speed[kind]*pace_factor*profile.strength*side_pace
-    max_speed=max_speed*jnp.clip(1-.12*difficulty,.65,1.)
+    max_speed=max_speed*jnp.clip(1-.12*difficulty,.65,1.)*quality
     h_min=jnp.minimum(table.min_speed[kind],max_speed*.75)
     desired=h_min+pace*(max_speed*.91-h_min)
     horizontal_speed=jnp.clip(desired*(1+table.pace_sigma[kind]*sigma*z[2]),2.,max_speed)
@@ -213,7 +228,10 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     def legacy(_):
         zero=jnp.zeros(3,incoming.dtype);scalar=jnp.float32(0.)
         return racket.Impact(desired_launch,zero,zero,zero,zero,scalar,scalar,scalar,jnp.bool_(True),jnp.bool_(False),contact,scalar)
-    impact=jax.lax.cond(racket_mode==1,constrained,legacy,operand=None)
+    def old_impact(_):return jax.lax.cond(racket_mode==1,constrained,legacy,operand=None)
+    if functional_active is not None:
+        impact=jax.lax.cond(functional_active,lambda _:functional.impact(incoming,desired_launch,contact,velocity,b,impairment,preparation_window,preparation,table,kind,quality,max_speed,spin_factor,hitter,ball),old_impact,None)
+    else:impact=old_impact(None)
     if capability is not None:
         # For a newly reachable patch, choose only a stored witness motion.
         # The physical collision, not the requested tactical launch, is used.
@@ -259,18 +277,24 @@ def execute(key, action, incoming, position, velocity, fatigue, pressure, profil
     limited=limited|impact.limited
     # A failed contact is distinct from a successfully struck ball landing out.
     failure=jnp.clip(table.failure_prob[kind]*(1+difficulty)**2*error_factor*
-                     (1+profile.pressure_sensitivity*pressure),0.,.65)
+                     (1+profile.pressure_sensitivity*pressure)*jnp.where(refined,1.+.80*(1-quality),1.),0.,.65)
     # Independent uniform variate derived from the final normal.
     uniform=jax.scipy.special.ndtr(z[6]/jnp.maximum(noise_scale,1e-8))
     invalid_family=(~strike_zone.height_eligible(incoming[2],b,kind,jnp))|((kind==int(Stroke.VOLLEY))&(bounce_count>0))|((kind==int(Stroke.HALF_VOLLEY))&((bounce_count==0)|(incoming[2]>.40*b.height)|(incoming[5]<0.)))|((kind==int(Stroke.OVERHEAD))&(incoming[2]<.90*b.height))
     timing_required=racket.stroke_ready_time(origin,contact,b,impairment,table,kind,jnp,profile.handedness)
+    if functional_active is not None:timing_required=jnp.where(functional_active,preparation,timing_required)
     timing_ok=(racket_mode==0)|(preparation_window+1e-5>=timing_required)
     timing_ok=jnp.where(central,preparation_window+1e-5>=impact.preparation_required,timing_ok)
     missed=((uniform<failure)&(noise_scale>0))|(~impact.feasible)|(~timing_ok)|((racket_mode==1)&((jnp.linalg.norm(impact.impulse)<1e-6)|invalid_family))
     workload=table.energy[kind]*(.28+.55*pace**2+.12*difficulty)
     recovery=table.recovery[kind]*(1+.5*impairment[0]+.5*impairment[1])*(1+.25*difficulty)
     recovery=jnp.maximum(recovery,impact.braking_time)
-    _,yaw,elbow=racket.joint_geometry(contact,impact.face_normal,b,jnp.maximum(0.,preparation_window-preparation),kind,hand_sign,hitter,jnp)
+    def joint_diag(_):
+        _,yaw,elbow=racket.joint_geometry(contact,impact.face_normal,b,jnp.maximum(0.,preparation_window-preparation),kind,hand_sign,hitter,jnp)
+        return yaw,elbow
+    if functional_active is not None:yaw,elbow=jax.lax.cond(functional_active,lambda _:(jnp.float32(0.),jnp.float32(0.)),joint_diag,None)
+    else:yaw,elbow=joint_diag(None)
+    functional_selected=jnp.bool_(False) if functional_active is None else functional_active
     return Execution(launch,sampled_target,missed,failure,difficulty,workload,
                      recovery,preparation,residual,limited,jnp.linalg.norm(impact.racket_velocity-jnp.concatenate((velocity,jnp.zeros(1,velocity.dtype))))*jnp.where(racket_mode==1,1.,0.),impact.speed_limit,
-                     jnp.where(central,impact.preparation_required,jnp.where(racket_mode==1,jnp.maximum(impact.preparation_required+preparation,timing_required),impact.preparation_required)),impact.swing_length,impact.feasible & timing_ok,impact.limited,impact.followthrough,impact.face_normal,yaw,elbow,impact.racket_velocity)
+                     jnp.where(central|functional_selected,impact.preparation_required,jnp.where(racket_mode==1,jnp.maximum(impact.preparation_required+preparation,timing_required),impact.preparation_required)),impact.swing_length,impact.feasible & timing_ok,impact.limited,impact.followthrough,impact.face_normal,yaw,elbow,impact.racket_velocity)

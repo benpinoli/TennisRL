@@ -7,7 +7,7 @@ from tennisrl.env.rally import step,prepare_attempt,simulate_exchange,forecast_i
 from tennisrl.env.state import World,Reason,validate_state,observe,get_profile
 from tennisrl.policies import grid,network,scripted,context
 from tennisrl.players.profiles import Stroke
-from tennisrl.players import strike_zone,racket,split_step
+from tennisrl.players import strike_zone,racket,split_step,functional
 from tennisrl.players.fatigue import effective_fatigue,effective_body
 from tennisrl.physics import core
 from .policies import choose
@@ -41,19 +41,22 @@ def record_exchange_diagnostic(key,state,action,profiles,world=World(),intent=0)
         ball=e.ball;position=e.positions[receiver];fat=e.fatigue[receiver]
         offsets,width,depth,height_ok,kinds=strike_zone.options(ball[2],rp.body,fat,
             rp.handedness,receiver,e.bounces,jnp,rp.fatigue,world.ball.radius)
+        if world.functional_mode is not None:offsets,width,depth,height_ok,kinds=functional.options(world,receiver,ball[2],rp,fat,e.bounces,jnp)
         delta=ball[:2]-position;err=delta-offsets
-        base=jnp.tile(offsets[:2,1],4)
-        compact=jnp.array([False,False,True,True,True,True,False,False])
+        base=jnp.tile(offsets[:2,1],offsets.shape[0]//2)
+        compact=jnp.tile(jnp.array([False,False,True,True,True,True,False,False]),offsets.shape[0]//8)
         lo=jnp.minimum(base,offsets[:,1])-width/2;hi=jnp.maximum(base,offsets[:,1])+width/2
         lateral_gap=jnp.where(compact,jnp.maximum(jnp.maximum(lo-delta[1],delta[1]-hi),0.),
                               jnp.maximum(jnp.abs(err[:,1])-width/2,0.))
+        if world.functional_mode is not None:lateral_gap=jnp.where(functional.expanded(world,receiver,jnp),jnp.maximum(jnp.abs(err[:,1])-width/2,0.),lateral_gap)
         gap=jnp.hypot(jnp.maximum(jnp.abs(err[:,0])-depth/2,0.),lateral_gap)
         gap=jnp.where(height_ok,gap,jnp.inf)
         matched,_=strike_zone.matching_options(position,ball[:3],rp.body,fat,rp.handedness,
                                                receiver,e.bounces,jnp,rp.fatigue,world.ball.radius)
+        if world.functional_mode is not None:matched,_=functional.matching(world,receiver,position,ball,rp,fat,e.bounces,jnp)
         local=racket.local_contact(position,ball[:3],receiver,jnp)
         impairment=effective_fatigue(fat,rp.fatigue,jnp)
-        times=jax.vmap(lambda k:racket.stroke_ready_time(origin,local,rp.body,impairment,rp.strokes,k,jnp,rp.handedness))(kinds)
+        times=jax.vmap(lambda k:functional.timing(world,receiver,origin,local,rp.body,impairment,rp.strokes,k,rp.handedness,jnp))(kinds)
         margins=jnp.maximum(0.,e.time-wait)-times
         ready=matched&(margins>=-1e-6)
         best=jnp.argmax(jnp.where(matched,margins,-jnp.inf))
@@ -104,7 +107,7 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
         if not shots and first_attempt_keys is not None:k1,k2=first_attempt_keys
         hitter=int(state.hitter)
         choice=choose_jit(k1,kinds[hitter],bank,state,profiles,world,greedy)
-        action=decode_jit(choice,state,profiles)
+        action=decode_jit(choice,state,profiles,world)
         intent=jnp.int32(0);controller_probs=None
         if controller_params is None:
             next_state,info=step(k2,state,action,profiles,world)
@@ -139,6 +142,10 @@ def record_point(key,state,profiles,kinds,bank,world=World(),greedy=False,frame_
         row["contact_side"]=int(strike_zone.contact_side(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),
             individuals[hitter].body,np.asarray(state.fatigue[hitter]),individuals[hitter].handedness,hitter,np,
             individuals[hitter].fatigue,world.ball.radius,int(action.stroke))) if world.strike_mode==1 else None
+        if world.functional_mode is not None:
+            pr=individuals[hitter]
+            old,_=strike_zone.matching_options(np.asarray(state.positions[hitter]),np.asarray(state.ball[:3]),pr.body,np.asarray(state.fatigue[hitter]),pr.handedness,hitter,state.incoming_bounces,np,pr.fatigue,world.ball.radius)
+            row["functional_model"]=bool(functional.enabled(world,hitter,np));row["functional_new_contact"]=bool(row["functional_model"] and not np.any(old))
         policy_id=int(kinds[hitter])
         if policy_id>=scripted.N_BASELINES:
             params=network.bank_get(bank,policy_id-scripted.N_BASELINES)

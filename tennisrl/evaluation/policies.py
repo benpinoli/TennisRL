@@ -28,7 +28,7 @@ def point(key,state,profiles,kinds,bank,world=World(),greedy=False):
         key,k1,k2=jax.random.split(key,3)
         s=result.state
         choice=choose(k1,kinds[s.hitter],bank,s,profiles,world,greedy)
-        nxt,info=step(k2,s,grid.decode(choice,s,profiles),profiles,world)
+        nxt,info=step(k2,s,grid.decode(choice,s,profiles,world),profiles,world)
         return key,accumulate(result,nxt,info)
     return jax.lax.while_loop(cond,body,initial)[1]
 

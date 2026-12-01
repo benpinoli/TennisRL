@@ -6,7 +6,7 @@ import jax.numpy as jnp
 from tennisrl.physics import core,Event
 from tennisrl.players.fatigue import effective_body,effective_fatigue,evolve,stroke_load
 from tennisrl.players.movement import advance,reach_radius,can_reach,movement_effort
-from tennisrl.players import strike_zone,racket,split_step,contact_map
+from tennisrl.players import strike_zone,racket,split_step,contact_map,functional
 from tennisrl.players.profiles import Stroke
 from .state import RallyState, StepInfo, Reason, World, get_profile
 from .action import execute,preferred_stroke
@@ -183,6 +183,8 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
         def narrow(_):
             offsets,widths,depth,height_ok,kinds=strike_zone.options(ball[2],profile.body,fatigue,
                 profile.handedness,receiver,bounces,jnp,profile.fatigue,world.ball.radius,cmap)
+            if world.functional_mode is not None:
+                offsets,widths,depth,height_ok,kinds=functional.options(world,receiver,ball[2],profile,fatigue,bounces,jnp)
             targets=ball[:2]-offsets
             bounded=jax.vmap(lambda p:_bound(p,jnp.zeros(2,ball.dtype),side,world)[0])(targets)
             delta=bounded-drift
@@ -197,7 +199,7 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             travel=jax.vmap(lambda v,scale:jax.lax.cond((world.racket_mode==1)&(~running),lambda _: _stopping_travel(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),lambda _: _travel_distance(move_time,v,travel_body._replace(max_speed=body.max_speed*scale)),operand=None))(projected,anisotropy)
             required=jnp.maximum(prep,profile.strokes.preparation[kinds]*(1+.3*impairment[1]+.3*impairment[2]))
             local=jax.vmap(lambda p:racket.local_contact(p,ball[:3],receiver,jnp))(bounded)
-            compact=jax.vmap(lambda c,k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp,profile.handedness))(local,kinds)
+            compact=jax.vmap(lambda c,k:functional.timing(world,receiver,origin,c,body,impairment,profile.strokes,k,profile.handedness,jnp))(local,kinds)
             compact=contact_map.ready_vector(compact,cmap,profile.body,profile.handedness,origin,impairment,jnp)
             required=jnp.where(world.racket_mode==1,compact,required)
             slack=travel-dist+.5*jnp.minimum(widths,depth)-.10*jnp.maximum(0.,jnp.linalg.norm(vel)-projected)
@@ -209,7 +211,18 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
             # advantage is already represented by the stroke-specific table.
             bonus=jnp.tile(jnp.array([profile.forehand_preference*.45,0.]),4)
             if cmap is not None:bonus=jnp.concatenate((bonus,jnp.zeros(kinds.shape[0]-8)))
+            if world.functional_mode is not None:
+                bonus=jnp.concatenate((bonus,bonus[:8]))
+                fq=jax.vmap(lambda c,k:functional.quality(c,body,profile.strokes,k,profile.handedness,jnp,world.functional_mode>=4))(local,kinds)
+                quality=jnp.where(functional.enabled(world,receiver,jnp),.5*quality+.5*fq,quality)
             scores=jnp.minimum(slack,1.6)+.28*quality+bonus-.22*t
+            if world.functional_mode is not None:
+                # E39: excess reach margin is not a reason to accept a weak
+                # contact when a sufficiently safe comfortable stance exists.
+                # One fixed, preregistered ranking ablation, no reward change.
+                prefer=functional.enabled(world,receiver,jnp)&(world.functional_mode>=5)
+                comfortable=jnp.minimum(slack,.60)+.28*quality+1.0*(fq-1.)+bonus-.22*t
+                scores=jnp.where(prefer,comfortable,scores)
             def flexibility(_):
                 # At each feasible stance count distinct ready families, not
                 # candidate hand positions. This preserves tactical options
@@ -217,7 +230,8 @@ def forecast_intercept(launch,state,receiver,profile,world,initial_bounces=0,rea
                 def at_stance(pos,c):
                     matched,options=strike_zone.matching_options(pos,ball[:3],profile.body,fatigue,
                         profile.handedness,receiver,bounces,jnp,profile.fatigue,world.ball.radius,cmap)
-                    times=jax.vmap(lambda k:racket.stroke_ready_time(origin,c,body,impairment,profile.strokes,k,jnp,profile.handedness))(options)
+                    if world.functional_mode is not None:matched,options=functional.matching(world,receiver,pos,ball,profile,fatigue,bounces,jnp)
+                    times=jax.vmap(lambda k:functional.timing(world,receiver,origin,c,body,impairment,profile.strokes,k,profile.handedness,jnp))(options)
                     times=contact_map.ready_vector(times,cmap,profile.body,profile.handedness,origin,impairment,jnp)
                     ready=matched&(times<=available+preparation_credit+1e-6)
                     return jnp.sum(jnp.stack((jnp.any(ready&((options==0)|(options==1))),jnp.any(ready&(options==2)),jnp.any(ready&(options==5)),jnp.any(ready&(options==7)))))
@@ -338,6 +352,7 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
             predicted=ball.at[:2].add(ball[3:5]*.045)
             offsets,_,_,eligible,_=strike_zone.options(ball[2],rp.body,e.fatigue[receiver],
                 rp.handedness,receiver,bounces,jnp,rp.fatigue,world.ball.radius,cmap)
+            if world.functional_mode is not None:offsets,_,_,eligible,_=functional.options(world,receiver,ball[2],rp,e.fatigue[receiver],bounces,jnp)
             follow=predicted[:2]-offsets[forecast.hand]
             # After the chosen window, attempt a later interception on the
             # nearest feasible side if still alive.
@@ -406,7 +421,8 @@ def simulate_exchange(launch,state,hitter,profiles,recovery_target,world,key,
         prep=jnp.maximum(base_prep,rp.strokes.preparation[kind]*(1+.3*impairment[1]+.3*impairment[2]))
         local=racket.local_contact(rpos,ball[:3],receiver,jnp)
         matched,kinds=strike_zone.matching_options(rpos,ball[:3],rp.body,rf,rp.handedness,receiver,bounces,jnp,rp.fatigue,world.ball.radius,cmap)
-        ready_times=jax.vmap(lambda k:racket.stroke_ready_time(receiver_origin,local,rp.body,impairment,rp.strokes,k,jnp,rp.handedness))(kinds)
+        if world.functional_mode is not None:matched,kinds=functional.matching(world,receiver,rpos,ball,rp,rf,bounces,jnp)
+        ready_times=jax.vmap(lambda k:functional.timing(world,receiver,receiver_origin,local,rp.body,impairment,rp.strokes,k,rp.handedness,jnp))(kinds)
         ready_times=contact_map.ready_vector(ready_times,cmap,rp.body,rp.handedness,receiver_origin,impairment,jnp)
         available=preparation_credit+jnp.maximum(0.,t-reaction_wait)
         prepared=matched&(ready_times<=available+1e-6)
@@ -471,6 +487,10 @@ def prepare_attempt(key,state,action,profiles,world):
                                   profile.handedness,hitter,jnp,profile.fatigue,world.ball.radius)
     family_hand=strike_zone.contact_side(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],profile.handedness,hitter,jnp,profile.fatigue,world.ball.radius,action.stroke)
     union,_=strike_zone.matching_options(state.positions[hitter],state.ball[:3],profile.body,state.fatigue[hitter],profile.handedness,hitter,state.incoming_bounces,jnp,profile.fatigue,world.ball.radius)
+    functional_active=None
+    if world.functional_mode is not None:
+        functional_active=jnp.where(functional.enabled(world,hitter,jnp),world.functional_mode,0)
+        union,_=functional.matching(world,hitter,state.positions[hitter],state.ball,profile,state.fatigue[hitter],state.incoming_bounces,jnp)
     central=jnp.bool_(False)
     if cmap is not None:
         local=racket.local_contact(state.positions[hitter],state.ball[:3],hitter,jnp)
@@ -483,9 +503,13 @@ def prepare_attempt(key,state,action,profiles,world):
     execution=execute(k1,action,state.ball,state.positions[hitter],state.velocities[hitter],
                       state.fatigue[hitter],state.pressure[hitter],profile,hitter,
                       state.incoming_bounces,world.ball,world.air,world.noise_scale,state.preparation_window,
-                      state.racket_origins[hitter],world.racket_mode,world.lateral_noise_model,cmap,central)
+                      state.racket_origins[hitter],world.racket_mode,world.lateral_noise_model,cmap,central,functional_active)
     wrong_hand=(world.strike_mode==1)&(((action.stroke==int(Stroke.FOREHAND))|(action.stroke==int(Stroke.RUNAROUND)))&(hand!=0)|((action.stroke==int(Stroke.BACKHAND))&(hand!=1)))
     wrong_family=(world.racket_mode==1)&(hand<0)&(family_hand<0)
+    if world.functional_mode is not None:
+        explicit_wrong=~functional.stroke_eligible(world,hitter,state.positions[hitter],state.ball,profile,state.fatigue[hitter],state.incoming_bounces,action.stroke,jnp)
+        wrong_hand=jnp.where(functional.expanded(world,hitter,jnp),explicit_wrong,wrong_hand)
+        wrong_family=jnp.where(functional.expanded(world,hitter,jnp),False,wrong_family)
     execution=execution._replace(missed=execution.missed|((wrong_hand|wrong_family)&(~central)))
     fatigue=state.fatigue.at[hitter].set(stroke_load(state.fatigue[hitter],execution.workload,profile.fatigue,jnp))
     readiness=state.readiness.at[hitter].set(execution.recovery_delay)
