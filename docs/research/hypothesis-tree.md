@@ -389,3 +389,60 @@ coverage and eventually two-arm closure and full body; do not discard
 legacy shell kernel until validated replacements exist. The hypothesis
 is that conditional joint impact rather than unconditional generic
 velocity templates yields substantially more reachable legal replies.
+
+### E32 — incoming-ball-conditioned inverse joint impact (V17)
+
+Hold original single-arm physics, body/patch limits, fatigue, friction,
+restitution, and point reward fixed. Invert the sticking candidate
+impulse for desired legal outgoing velocity, solve bounded joint rates
+and optional face IK at contact, search direct/staged/fixed-waypoint
+prep trajectory, and re-evaluate actual passive collision/spin, actual
+postimpact recoil, and legal first flight. Development 20 E31 states:
+6→11→14 solved with improved path search; freeze solver hash/parameters
+before independent 100301-series evaluation. 103 actual mapped-only
+contacts from 576 first states, V16 exhaustive fixed templates 2/103
+legal. Inverse initial 67/103; independent 481/81 strict 55/103
+(53.4%, passes prior 50% capability gate). Of 12 rejects: 11 preparation
+window rounding excesses .29–4.73 microseconds; 1 dense load failure.
+Deterministically clamp only those 11 durations and repeat the full
+third check without new optimization: 66/103 (64.1%, exact 95% CI
+54.0–73.3%), 64 paired gains/0 losses vs V16, one load candidate
+still rejected. Accepted 66 no observed constraint violations.
+Speed 18.95–37.26 mph median 27.75, spin magnitude 297–3757 RPM
+median 1390, prep median 1.259 s (not optimized for time).
+Conditional capability hypothesis supported in this surrogate, not
+an unbiased defense rate or proof of human feasibility.
+
+Offline search median 4.65 s/state, not suitable for training. Compiled
+JAX analytic load/path check agrees with all 67 dense third-check
+path results (corrected durations), warm median 12.54 ms; bounded rate
+kernel .464 ms with all 67 geometric velocity residuals <=.06 m/s.
+End-to-end online solver not yet integrated. See
+[V17 derivation and qualification](v17-inverse-impact.md).
+
+### E33 — conservative compression of inverse development motions
+
+On full E31 development data 62/82 initially solved, 58/62 converted to
+nominal, no-impact follow-through and fatigue-checked reusable
+templates. Append to V16 only; never use E32 held-out certificates.
+Fresh 101301-series 115 mapped contacts, static V16 2 legal options
+vs compressed 17 (14.8%, 15 gains/0 losses), 79→87 physical options.
+Forced priority actual 528 matched launches: mapped legal replies
+1→9, all legal replies 78→83, still far inferior to normal ranking 180.
+Normal 576 paired points on independent 102301-series: identical
+299 wins, 225/460 contacts, 928 launches, zero mapped attempts,
+zero cap violations, no paired winner changes. Deployable compression
+fails conditional 50% and ordinary improvement gate. No 200k training
+started; no prior weights modified. E32 supports inverse optimization,
+not the finite approximation.
+
+### E34 proposed — compiled continuous conditional search and movement
+
+Use the validated JAX rate and path kernels for bounded vectorized
+candidate search against actual incoming ball and preparation windows.
+Precompute development-only face/geometry variants, solve actual
+terminal rate and verify whole path/impact on device; measure end-to-end
+compute and coverage on untouched states. Avoid blanket mapped
+priority or legalizing outcomes by injecting target velocity. Only
+promote if ordinary legal defense improves with zero checked
+violations, then run user-approved fixed 200k joint policy pilot.

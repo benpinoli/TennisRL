@@ -1,0 +1,16 @@
+{
+  "scope": "E32 frozen holdout protocol: independent 100301 series; no tuning on holdout; one constructed new legal option per captured state; success after independent 481/81 validation >=50%; no promotion without operational ordinary defense audit and validated runtime. Base V16 exact profiles/geometry and unchanged constraints.",
+  "holdout_seed": 100301,
+  "max_poses": 7,
+  "max_attempts": 520,
+  "max_solutions": 1,
+  "library_sha256": "064df56023c9794b35bc627efa6a320b3cd142d7c5a811d1e0076528257ef0ee",
+  "solver_sha256": "2c507906b366bb270389880c6a694fa238897393b57aeba7389d44c1b9411bc6",
+  "capture_sha256": "024af44f46f35663ba6f14f45ad0c65139b30189860734407a28fa34ab673226",
+  "development": {
+    "initial": 6,
+    "refined": 11,
+    "via": 14,
+    "n": 20
+  }
+}

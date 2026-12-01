@@ -45,11 +45,11 @@ def screen(keys,states,pairs,tactics,ctrl,world,m):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('library','tactics','controller','out'):p.add_argument('--'+k,type=Path,required=True)
-    p.add_argument('--batch',type=int,default=64);a=p.parse_args();raw=json.load(open(a.library));m=jax.tree.map(jnp.asarray,cm.load(a.library,joint_timing_difficulty=True));t,_=checkpoint.load_policy(a.tactics);c,_=checkpoint.load_policy(a.controller);_,pop=sample_population(1051,44);population=stack_profiles(*[pop[i] for i in raw['profile_ids']]);rows=[]
+    p.add_argument('--batch',type=int,default=64);p.add_argument('--seed',type=int,default=99101);a=p.parse_args();raw=json.load(open(a.library));m=jax.tree.map(jnp.asarray,cm.load(a.library,joint_timing_difficulty=True));t,_=checkpoint.load_policy(a.tactics);c,_=checkpoint.load_policy(a.controller);_,pop=sample_population(1051,44);population=stack_profiles(*[pop[i] for i in raw['profile_ids']]);rows=[]
     for sf,surface,traction in [('hard',HARD,.85),('clay',CLAY,.68),('grass',GRASS,.58)]:
         world=World(max_shots=24,split_step_mode=4,run_through_mode=1,footwork_experiment=6,surface=surface,shoe_traction=traction)
         for prior in (0,1,2):
-            seed=99101+100*('hard','clay','grass').index(sf)+10*prior;kp,ks,kk=jax.random.split(jax.random.key(seed),3)
+            seed=a.seed+100*('hard','clay','grass').index(sf)+10*prior;kp,ks,kk=jax.random.split(jax.random.key(seed),3)
             pairs=sample_pair_batch(kp,population,jnp.zeros(a.batch,jnp.int32));states=sample_batch(jax.random.split(ks,a.batch),pairs,world,coverage=prior)
             x=np.asarray(screen(jax.random.split(kk,a.batch),states,pairs,t,c,world,m));x=x[x[:,0]>0]
             def aggregate(y):
